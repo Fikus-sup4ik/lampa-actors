@@ -33,6 +33,12 @@ function show(res, back, onDone) {
     var closed = false
     var timer = null
 
+    // покрокова інструкція замість короткого тексту
+    var steps = t('actors_tg_steps').replace('{bot}', res.bot || 'bot').split('\n')
+    var box = $('<div class="actors-tg-steps"></div>')
+    steps.forEach(function (line) { box.append($('<div></div>').text(line)) })
+    html.find('.account-modal-split__text').empty().append(box)
+
     html.find('.account-modal-split__info').append(
         '<div class="actors-tg-link">' + escape(link) + '</div>' +
         // запасний шлях: деякі клієнти Telegram не передають параметр /start — код можна надіслати боту текстом

@@ -16,6 +16,8 @@ export interface AppDeps {
   botUsername: () => string
   // надіслати JSON-бекап у Telegram (етап d)
   sendBackup?: (chatId: number, json: string) => Promise<void>
+  // підтвердити в боті зміну підписок з ТВ
+  notifySubs?: (chatId: number, added: { id: number; name: string }[], removed: { id: number; name: string }[]) => Promise<void>
 }
 
 declare module 'fastify' {

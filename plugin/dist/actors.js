@@ -1,7 +1,7 @@
 /* Lampa Actors plugin v1.0.0 */
-(function (exports) {
+(function () {
 
-    var css = ".actors-screen { padding: 1.5em 1.5em 3em; }\r\n.actors-toolbar { display: flex; flex-wrap: wrap; margin-bottom: 1.2em; }\r\n.actors-btn {\r\n    padding: 0.6em 1.2em; margin: 0 0.8em 0.8em 0; border-radius: 1em;\r\n    background: rgba(255,255,255,0.1); font-size: 1.1em; line-height: 1.3;\r\n}\r\n.actors-btn.focus, .actors-btn.hover { background: #fff; color: #000; }\r\n.actors-btn--active { background: rgba(255,255,255,0.3); }\r\n.actors-empty { padding: 3em 1em; font-size: 1.3em; opacity: 0.7; text-align: center; }\r\n.actors-section-title { font-size: 1.5em; font-weight: 600; margin: 1em 0 0.6em; }\r\n\r\n.actors-grid { display: flex; flex-wrap: wrap; }\r\n.actors-tile {\r\n    position: relative; width: 11em; margin: 0 1.2em 1.6em 0;\r\n    border-radius: 1em; padding: 0.4em; box-sizing: border-box;\r\n}\r\n.actors-tile__photo {\r\n    width: 100%; padding-bottom: 127%; position: relative; border-radius: 0.8em;\r\n    overflow: hidden; background: rgba(255,255,255,0.06);\r\n}\r\n.actors-tile__photo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\r\n.actors-tile__name { margin-top: 0.6em; font-size: 1.1em; font-weight: 600; line-height: 1.25; }\r\n.actors-tile__sub { font-size: 0.9em; opacity: 0.6; margin-top: 0.2em; min-height: 1.1em; }\r\n.actors-tile.focus, .actors-tile.hover { background: rgba(255,255,255,0.12); }\r\n.actors-tile.focus .actors-tile__photo { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-tile--favorite .actors-tile__photo { box-shadow: 0 0 0 0.2em #f5c518; }\r\n\r\n.actors-badge {\r\n    position: absolute; top: 0.8em; padding: 0.15em 0.5em; border-radius: 0.5em;\r\n    font-size: 0.9em; font-weight: 700; line-height: 1.3;\r\n}\r\n.actors-badge--fav { left: 0.8em; background: #f5c518; color: #000; }\r\n.actors-badge--new { right: 0.8em; background: #e53935; color: #fff; }\r\n.actors-badge--rank { left: 0.8em; background: rgba(0,0,0,0.7); color: #fff; }\r\n.actors-badge--vote { right: 0.8em; background: rgba(0,0,0,0.75); color: #fff; }\r\n.actors-badge--seen { left: 0.8em; background: #43a047; color: #fff; }\r\n.actors-badge--label { left: 0.8em; top: auto; bottom: 4.6em; background: #1e88e5; color: #fff; }\r\n\r\n.actors-work {\r\n    position: relative; width: 10em; margin: 0 1.2em 1.6em 0; padding: 0.4em;\r\n    border-radius: 1em; box-sizing: border-box;\r\n}\r\n.actors-work__poster {\r\n    width: 100%; padding-bottom: 150%; position: relative; border-radius: 0.8em;\r\n    overflow: hidden; background: rgba(255,255,255,0.06);\r\n}\r\n.actors-work__poster img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\r\n.actors-work__title { margin-top: 0.6em; font-size: 1em; font-weight: 600; line-height: 1.25; }\r\n.actors-work__meta { font-size: 0.85em; opacity: 0.6; margin-top: 0.2em; }\r\n.actors-work.focus, .actors-work.hover { background: rgba(255,255,255,0.12); }\r\n.actors-work.focus .actors-work__poster { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-work--seen .actors-work__poster img { opacity: 0.55; }\r\n\r\n.button--actors-sub.actors-sub--active:not(.focus) { color: #f5c518; }\r\n\r\n.full-person { position: relative; }\r\n.actors-person__bell { display: none; position: absolute; top: 0.3em; right: 0.3em; font-size: 0.9em; }\r\n.actors-person--subscribed .actors-person__bell { display: block; }\r\n.actors-person--favorite .full-person__photo { box-shadow: 0 0 0 0.2em #f5c518; }\r\n\r\n.actors-stats { display: flex; flex-wrap: wrap; }\r\n.actors-stat {\r\n    width: 15em; margin: 0 1em 1em 0; padding: 1em; border-radius: 1em;\r\n    background: rgba(255,255,255,0.07); box-sizing: border-box;\r\n}\r\n.actors-stat.focus { background: rgba(255,255,255,0.2); }\r\n.actors-stat__label { opacity: 0.6; font-size: 0.9em; }\r\n.actors-stat__value { font-size: 1.5em; font-weight: 700; margin-top: 0.3em; }\r\n\r\n.actors-fav-block { display: flex; align-items: center; padding: 1em; border-radius: 1em; background: rgba(245,197,24,0.12); }\r\n.actors-tg-link { margin-top: 1em; font-size: 1.1em; word-break: break-all; opacity: 0.85; }\r\n\r\n.actors-seen-badge {\r\n    position: absolute; left: 0.5em; bottom: 0.5em; z-index: 2; padding: 0.15em 0.5em;\r\n    border-radius: 0.5em; background: #43a047; color: #fff; font-size: 0.8em; font-weight: 700;\r\n}\r\n.actors-more { display: inline-block; margin-top: 0.5em; }\r\n.actors-tg-code-hint { margin-top: 1em; opacity: 0.7; }\r\n.actors-tg-code { font-size: 2em; font-weight: 700; letter-spacing: 0.08em; font-family: monospace; margin-top: 0.2em; }\r\n\r\n/* ---------- власна сторінка актора ---------- */\r\n.actors-hero { position: relative; margin: -1.5em -1.5em 1.5em; padding: 2.5em 2em 2em; overflow: hidden; border-radius: 0 0 1.5em 1.5em; }\r\n.actors-hero__bg {\r\n    position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-size: cover; background-position: center 20%;\r\n    opacity: 0.35; filter: blur(2px);\r\n}\r\n.actors-hero::after {\r\n    content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0;\r\n    background: linear-gradient(90deg, rgba(10,10,20,0.95) 0%, rgba(10,10,20,0.75) 45%, rgba(10,10,20,0.35) 100%),\r\n                linear-gradient(0deg, rgba(10,10,20,0.9) 0%, rgba(10,10,20,0) 40%);\r\n}\r\n.actors-hero__body { position: relative; z-index: 1; display: flex; align-items: flex-start; }\r\n.actors-hero__photo {\r\n    flex: 0 0 15em; width: 15em; height: 21em; border-radius: 1.2em; overflow: hidden; margin-right: 2.2em;\r\n    box-shadow: 0 1em 3em rgba(0,0,0,0.6); background: rgba(255,255,255,0.06);\r\n}\r\n.actors-hero__photo img { width: 100%; height: 100%; object-fit: cover; }\r\n.actors-hero__info { flex: 1; min-width: 0; }\r\n.actors-hero__dept { text-transform: uppercase; letter-spacing: 0.15em; font-size: 0.85em; color: #f5c518; font-weight: 700; }\r\n.actors-hero__name { font-size: 3em; font-weight: 800; line-height: 1.1; margin-top: 0.15em; }\r\n.actors-hero__orig { font-size: 1.2em; opacity: 0.6; margin-top: 0.2em; }\r\n.actors-hero__meta { margin-top: 0.8em; font-size: 1.05em; opacity: 0.85; }\r\n.actors-hero__bio {\r\n    margin-top: 0.9em; max-width: 52em; line-height: 1.45; opacity: 0.8;\r\n    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;\r\n}\r\n.actors-hero__chips { margin-top: 1em; display: flex; flex-wrap: wrap; }\r\n.actors-chip {\r\n    padding: 0.3em 0.8em; margin: 0 0.6em 0.6em 0; border-radius: 2em; font-size: 0.95em;\r\n    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12);\r\n}\r\n.actors-hero__buttons { margin-top: 1em; display: flex; flex-wrap: wrap; }\r\n.actors-hbtn {\r\n    display: flex; align-items: center; padding: 0.65em 1.2em; margin: 0 0.7em 0.7em 0; border-radius: 0.9em;\r\n    background: rgba(255,255,255,0.12); font-size: 1.05em; font-weight: 600;\r\n}\r\n.actors-hbtn__ico { margin-right: 0.5em; }\r\n.actors-hbtn--primary { background: rgba(245,197,24,0.2); }\r\n.actors-hbtn--active .actors-hbtn__ico, .actors-hbtn--gold .actors-hbtn__ico { color: #f5c518; }\r\n.actors-hbtn.focus, .actors-hbtn.hover { background: #fff; color: #000; }\r\n\r\n.actors-row { margin-bottom: 1.6em; }\r\n.actors-row__head { display: flex; align-items: baseline; margin-bottom: 0.7em; }\r\n.actors-row__title { font-size: 1.5em; font-weight: 700; }\r\n.actors-row__count { margin-left: 0.6em; opacity: 0.45; font-size: 1.1em; }\r\n.actors-row__line { display: flex; flex-wrap: nowrap; padding: 0.4em 0.2em; }\r\n.actors-row__line .actors-work { flex: 0 0 10em; }\r\n.actors-more-tile {\r\n    flex: 0 0 9em; height: 14.5em; margin: 0.4em 1.2em 0 0; border-radius: 1em; display: flex; flex-direction: column;\r\n    align-items: center; justify-content: center; background: rgba(255,255,255,0.08); font-size: 1.2em; font-weight: 700;\r\n}\r\n.actors-more-tile span { opacity: 0.5; font-size: 0.8em; margin-top: 0.3em; }\r\n.actors-more-tile.focus { background: #fff; color: #000; }\r\n.actors-photo { flex: 0 0 9em; height: 13.5em; margin-right: 1em; border-radius: 1em; overflow: hidden; background: rgba(255,255,255,0.06); }\r\n.actors-photo img { width: 100%; height: 100%; object-fit: cover; }\r\n.actors-photo.focus { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-photo-full { text-align: center; }\r\n.actors-photo-full img { max-width: 100%; max-height: 75vh; border-radius: 1em; }\r\n.actors-work .actors-badge--label { top: 0.8em; bottom: auto; left: 0.8em; right: auto; background: rgba(30,136,229,0.95); }\r\n.actors-row__loading { opacity: 0.5; padding: 1em 0.2em 2em; }\r\n.actors-row__line .actors-tile { flex: 0 0 10em; width: 10em; margin-right: 1.2em; }\r\n";
+    var css = ".actors-screen { padding: 1.5em 1.5em 3em; }\r\n.actors-toolbar { display: flex; flex-wrap: wrap; margin-bottom: 1.2em; }\r\n.actors-btn {\r\n    padding: 0.6em 1.2em; margin: 0 0.8em 0.8em 0; border-radius: 1em;\r\n    background: rgba(255,255,255,0.1); font-size: 1.1em; line-height: 1.3;\r\n}\r\n.actors-btn.focus, .actors-btn.hover { background: #fff; color: #000; }\r\n.actors-btn--active { background: rgba(255,255,255,0.3); }\r\n.actors-empty { padding: 3em 1em; font-size: 1.3em; opacity: 0.7; text-align: center; }\r\n.actors-section-title { font-size: 1.5em; font-weight: 600; margin: 1em 0 0.6em; }\r\n\r\n.actors-grid { display: flex; flex-wrap: wrap; }\r\n.actors-tile {\r\n    position: relative; width: 11em; margin: 0 1.2em 1.6em 0;\r\n    border-radius: 1em; padding: 0.4em; box-sizing: border-box;\r\n}\r\n.actors-tile__photo {\r\n    width: 100%; padding-bottom: 127%; position: relative; border-radius: 0.8em;\r\n    overflow: hidden; background: rgba(255,255,255,0.06);\r\n}\r\n.actors-tile__photo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\r\n.actors-tile__name { margin-top: 0.6em; font-size: 1.1em; font-weight: 600; line-height: 1.25; }\r\n.actors-tile__sub { font-size: 0.9em; opacity: 0.6; margin-top: 0.2em; min-height: 1.1em; }\r\n.actors-tile.focus, .actors-tile.hover { background: rgba(255,255,255,0.12); }\r\n.actors-tile.focus .actors-tile__photo { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-tile--favorite .actors-tile__photo { box-shadow: 0 0 0 0.2em #f5c518; }\r\n\r\n.actors-badge {\r\n    position: absolute; top: 0.8em; padding: 0.15em 0.5em; border-radius: 0.5em;\r\n    font-size: 0.9em; font-weight: 700; line-height: 1.3;\r\n}\r\n.actors-badge--fav { left: 0.8em; background: #f5c518; color: #000; }\r\n.actors-badge--new { right: 0.8em; background: #e53935; color: #fff; }\r\n.actors-badge--rank { left: 0.8em; background: rgba(0,0,0,0.7); color: #fff; }\r\n.actors-badge--vote { right: 0.8em; background: rgba(0,0,0,0.75); color: #fff; }\r\n.actors-badge--seen { left: 0.8em; background: #43a047; color: #fff; }\r\n.actors-badge--label { left: 0.8em; top: auto; bottom: 4.6em; background: #1e88e5; color: #fff; }\r\n\r\n.actors-work {\r\n    position: relative; width: 10em; margin: 0 1.2em 1.6em 0; padding: 0.4em;\r\n    border-radius: 1em; box-sizing: border-box;\r\n}\r\n.actors-work__poster {\r\n    width: 100%; padding-bottom: 150%; position: relative; border-radius: 0.8em;\r\n    overflow: hidden; background: rgba(255,255,255,0.06);\r\n}\r\n.actors-work__poster img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\r\n.actors-work__title { margin-top: 0.6em; font-size: 1em; font-weight: 600; line-height: 1.25; }\r\n.actors-work__meta { font-size: 0.85em; opacity: 0.6; margin-top: 0.2em; }\r\n.actors-work.focus, .actors-work.hover { background: rgba(255,255,255,0.12); }\r\n.actors-work.focus .actors-work__poster { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-work--seen .actors-work__poster img { opacity: 0.55; }\r\n\r\n.button--actors-sub.actors-sub--active:not(.focus) { color: #f5c518; }\r\n\r\n.full-person { position: relative; }\r\n.actors-person__bell { display: none; position: absolute; top: 0.3em; right: 0.3em; font-size: 0.9em; }\r\n.actors-person--subscribed .actors-person__bell { display: block; }\r\n.actors-person--favorite .full-person__photo { box-shadow: 0 0 0 0.2em #f5c518; }\r\n\r\n.actors-stats { display: flex; flex-wrap: wrap; }\r\n.actors-stat {\r\n    width: 15em; margin: 0 1em 1em 0; padding: 1em; border-radius: 1em;\r\n    background: rgba(255,255,255,0.07); box-sizing: border-box;\r\n}\r\n.actors-stat.focus { background: rgba(255,255,255,0.2); }\r\n.actors-stat__label { opacity: 0.6; font-size: 0.9em; }\r\n.actors-stat__value { font-size: 1.5em; font-weight: 700; margin-top: 0.3em; }\r\n\r\n.actors-fav-block { display: flex; align-items: center; padding: 1em; border-radius: 1em; background: rgba(245,197,24,0.12); }\r\n.actors-tg-link { margin-top: 1em; font-size: 1.1em; word-break: break-all; opacity: 0.85; }\r\n\r\n.actors-seen-badge {\r\n    position: absolute; left: 0.5em; bottom: 0.5em; z-index: 2; padding: 0.15em 0.5em;\r\n    border-radius: 0.5em; background: #43a047; color: #fff; font-size: 0.8em; font-weight: 700;\r\n}\r\n.actors-more { display: inline-block; margin-top: 0.5em; }\r\n.actors-tg-code-hint { margin-top: 1em; opacity: 0.7; }\r\n.actors-tg-code { font-size: 2em; font-weight: 700; letter-spacing: 0.08em; font-family: monospace; margin-top: 0.2em; }\r\n\r\n/* ---------- власна сторінка актора ---------- */\r\n.actors-hero { position: relative; margin: -1.5em -1.5em 1.5em; padding: 2.5em 2em 2em; overflow: hidden; border-radius: 0 0 1.5em 1.5em; }\r\n.actors-hero__bg {\r\n    position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-size: cover; background-position: center 20%;\r\n    opacity: 0.35; filter: blur(2px);\r\n}\r\n.actors-hero::after {\r\n    content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0;\r\n    background: linear-gradient(90deg, rgba(10,10,20,0.95) 0%, rgba(10,10,20,0.75) 45%, rgba(10,10,20,0.35) 100%),\r\n                linear-gradient(0deg, rgba(10,10,20,0.9) 0%, rgba(10,10,20,0) 40%);\r\n}\r\n.actors-hero__body { position: relative; z-index: 1; display: flex; align-items: flex-start; }\r\n.actors-hero__photo {\r\n    flex: 0 0 15em; width: 15em; height: 21em; border-radius: 1.2em; overflow: hidden; margin-right: 2.2em;\r\n    box-shadow: 0 1em 3em rgba(0,0,0,0.6); background: rgba(255,255,255,0.06);\r\n}\r\n.actors-hero__photo img { width: 100%; height: 100%; object-fit: cover; }\r\n.actors-hero__info { flex: 1; min-width: 0; }\r\n.actors-hero__dept { text-transform: uppercase; letter-spacing: 0.15em; font-size: 0.85em; color: #f5c518; font-weight: 700; }\r\n.actors-hero__name { font-size: 3em; font-weight: 800; line-height: 1.1; margin-top: 0.15em; }\r\n.actors-hero__orig { font-size: 1.2em; opacity: 0.6; margin-top: 0.2em; }\r\n.actors-hero__meta { margin-top: 0.8em; font-size: 1.05em; opacity: 0.85; }\r\n.actors-hero__bio {\r\n    margin-top: 0.9em; max-width: 52em; line-height: 1.45; opacity: 0.8;\r\n    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;\r\n}\r\n.actors-hero__chips { margin-top: 1em; display: flex; flex-wrap: wrap; }\r\n.actors-chip {\r\n    padding: 0.3em 0.8em; margin: 0 0.6em 0.6em 0; border-radius: 2em; font-size: 0.95em;\r\n    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12);\r\n}\r\n.actors-hero__buttons { margin-top: 1em; display: flex; flex-wrap: wrap; }\r\n.actors-hbtn {\r\n    display: flex; align-items: center; padding: 0.65em 1.2em; margin: 0 0.7em 0.7em 0; border-radius: 0.9em;\r\n    background: rgba(255,255,255,0.12); font-size: 1.05em; font-weight: 600;\r\n}\r\n.actors-hbtn__ico { margin-right: 0.5em; }\r\n.actors-hbtn--primary { background: rgba(245,197,24,0.2); }\r\n.actors-hbtn--active .actors-hbtn__ico, .actors-hbtn--gold .actors-hbtn__ico { color: #f5c518; }\r\n.actors-hbtn.focus, .actors-hbtn.hover { background: #fff; color: #000; }\r\n\r\n.actors-row { margin-bottom: 1.6em; }\r\n.actors-row__head { display: flex; align-items: baseline; margin-bottom: 0.7em; }\r\n.actors-row__title { font-size: 1.5em; font-weight: 700; }\r\n.actors-row__count { margin-left: 0.6em; opacity: 0.45; font-size: 1.1em; }\r\n.actors-row__line { display: flex; flex-wrap: nowrap; padding: 0.4em 0.2em; }\r\n.actors-row__line .actors-work { flex: 0 0 10em; }\r\n.actors-more-tile {\r\n    flex: 0 0 9em; height: 14.5em; margin: 0.4em 1.2em 0 0; border-radius: 1em; display: flex; flex-direction: column;\r\n    align-items: center; justify-content: center; background: rgba(255,255,255,0.08); font-size: 1.2em; font-weight: 700;\r\n}\r\n.actors-more-tile span { opacity: 0.5; font-size: 0.8em; margin-top: 0.3em; }\r\n.actors-more-tile.focus { background: #fff; color: #000; }\r\n.actors-photo { flex: 0 0 9em; height: 13.5em; margin-right: 1em; border-radius: 1em; overflow: hidden; background: rgba(255,255,255,0.06); }\r\n.actors-photo img { width: 100%; height: 100%; object-fit: cover; }\r\n.actors-photo.focus { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-photo-full { text-align: center; }\r\n.actors-photo-full img { max-width: 100%; max-height: 75vh; border-radius: 1em; }\r\n.actors-work .actors-badge--label { top: 0.8em; bottom: auto; left: 0.8em; right: auto; background: rgba(30,136,229,0.95); }\r\n.actors-row__loading { opacity: 0.5; padding: 1em 0.2em 2em; }\r\n.actors-row__line .actors-tile { flex: 0 0 10em; width: 10em; margin-right: 1.2em; }\r\n\r\n.actors-tg-banner {\r\n    display: flex; align-items: center; justify-content: space-between; padding: 1em 1.3em; margin: 0 0 1.4em;\r\n    border-radius: 1em; background: linear-gradient(90deg, rgba(42,171,238,0.25), rgba(42,171,238,0.08)); font-size: 1.1em;\r\n}\r\n.actors-tg-banner__btn { padding: 0.5em 1.1em; border-radius: 0.8em; background: #2aabee; color: #fff; font-weight: 700; white-space: nowrap; margin-left: 1em; }\r\n.actors-tg-banner.focus { background: #fff; color: #000; }\r\n.actors-tg-banner--on { background: rgba(67,160,71,0.18); font-size: 1em; padding: 0.7em 1.1em; }\r\n.actors-tg-steps div { margin-bottom: 0.35em; line-height: 1.4; }\r\n";
 
     // Локалізація. Українська — мова за замовчуванням (фолбек), далі en, ru.
     // Lampa.Lang.translate() при відсутньому ключі падає на 'ru', тому для власних
@@ -452,6 +452,31 @@
         uk: 'Або надішліть боту цей код:',
         en: 'Or send this code to the bot:',
         ru: 'Или отправьте боту этот код:'
+      },
+      actors_tg_steps: {
+        uk: '1. Відскануйте QR-код камерою телефона\n2. Відкриється бот @{bot} у Telegram — натисніть «Start»\n3. Якщо бот лише привітався — надішліть йому код нижче\n\nПісля підключення бот надсилатиме сповіщення про нові ролі, анонси, релізи й дні народження ваших акторів, а також підтверджуватиме кожну підписку.',
+        en: '1. Scan the QR code with your phone camera\n2. The bot @{bot} opens in Telegram — press Start\n3. If the bot only says hello — send it the code below\n\nOnce connected, the bot will notify you about new roles, announcements, releases and birthdays of your actors, and confirm every subscription.',
+        ru: '1. Отсканируйте QR-код камерой телефона\n2. Откроется бот @{bot} в Telegram — нажмите «Start»\n3. Если бот только поздоровался — отправьте ему код ниже\n\nПосле подключения бот будет присылать уведомления о новых ролях, анонсах, релизах и днях рождения ваших актёров, а также подтверждать каждую подписку.'
+      },
+      actors_tg_banner: {
+        uk: 'Отримуйте сповіщення в Telegram про нові ролі, анонси й релізи ваших акторів',
+        en: 'Get Telegram notifications about new roles, announcements and releases of your actors',
+        ru: 'Получайте уведомления в Telegram о новых ролях, анонсах и релизах ваших актёров'
+      },
+      actors_tg_banner_on: {
+        uk: 'Telegram підключено — сповіщення приходять у бот',
+        en: 'Telegram connected — notifications go to the bot',
+        ru: 'Telegram подключён — уведомления приходят в бот'
+      },
+      actors_tg_hint: {
+        uk: 'Порада: підключіть Telegram (Налаштування → Актори), щоб бот повідомляв про нові ролі',
+        en: 'Tip: connect Telegram (Settings → Actors) to get notified about new roles',
+        ru: 'Совет: подключите Telegram (Настройки → Актёры), чтобы бот сообщал о новых ролях'
+      },
+      actors_tg_connect_descr: {
+        uk: 'QR-код → бот у Telegram → сповіщення про нові ролі, анонси, релізи й дні народження',
+        en: 'QR code → Telegram bot → notifications about new roles, announcements, releases and birthdays',
+        ru: 'QR-код → бот в Telegram → уведомления о новых ролях, анонсах, релизах и днях рождения'
       },
       actors_tg_expired: {
         uk: 'Код прострочено, спробуйте ще раз',
@@ -1329,6 +1354,14 @@
       var link = res.deep_link;
       var closed = false;
       var timer = null;
+
+      // покрокова інструкція замість короткого тексту
+      var steps = t('actors_tg_steps').replace('{bot}', res.bot || 'bot').split('\n');
+      var box = $('<div class="actors-tg-steps"></div>');
+      steps.forEach(function (line) {
+        box.append($('<div></div>').text(line));
+      });
+      html.find('.account-modal-split__text').empty().append(box);
       html.find('.account-modal-split__info').append('<div class="actors-tg-link">' + escape(link) + '</div>' +
       // запасний шлях: деякі клієнти Telegram не передають параметр /start — код можна надіслати боту текстом
       '<div class="actors-tg-code-hint">' + escape(t('actors_tg_code')) + '</div>' + '<div class="actors-tg-code">' + escape(res.code) + '</div>');
@@ -1448,7 +1481,8 @@
           type: 'button'
         },
         field: {
-          name: t('actors_tg_connect')
+          name: t('actors_tg_connect'),
+          description: t('actors_tg_connect_descr')
         },
         onRender: function onRender(item) {
           if (linked()) {
@@ -1737,11 +1771,28 @@
       var screen = createScreen(this);
       var mode = Lampa.Storage.get(KEY_SORT, 'date');
       var grid;
+
+      // банер Telegram: підключено — статус, ні — кнопка підключення
+      function banner() {
+        if (linked()) {
+          return $('<div class="actors-tg-banner actors-tg-banner--on"></div>').text('✅ ' + t('actors_tg_banner_on'));
+        }
+        var b = $('<div class="actors-tg-banner selector"><div class="actors-tg-banner__text"></div><div class="actors-tg-banner__btn"></div></div>');
+        b.find('.actors-tg-banner__text').text('🔔 ' + t('actors_tg_banner'));
+        b.find('.actors-tg-banner__btn').text(t('actors_tg_connect'));
+        b.on('hover:enter', function () {
+          if (!configured()) return Lampa.Noty.show(t('actors_tg_no_server'));
+          open(redraw);
+        });
+        screen.focusable(b);
+        return b;
+      }
       function draw() {
         screen.clear();
+        screen.body.append(banner());
         var subs = sorted(mode);
         if (!subs.length) {
-          screen.empty(t('actors_empty'));
+          screen.body.append($('<div class="actors-empty"></div>').text(t('actors_empty')));
           return;
         }
         grid = $('<div class="actors-grid"></div>');
@@ -3284,7 +3335,41 @@
     // Точка входу плагіна «Актори» для Lampa.
 
     var ICON = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' + '<circle cx="9" cy="8" r="3.6" stroke="currentColor" stroke-width="2"/>' + '<path d="M2.5 20c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' + '<path d="M17.5 4.5l1.1 2.2 2.4.35-1.75 1.7.42 2.4-2.17-1.14-2.17 1.14.42-2.4-1.75-1.7 2.4-.35z" fill="currentColor"/>' + '</svg>';
-    var MENU_ICON = ICON;
+
+    // Звідки завантажено плагін (напр. https://actors.example.com/actors.js). Якщо це наш сервер,
+    // адреса сервера в налаштуваннях заповниться сама. Визначаємо під час виконання скрипта.
+    var SCRIPT_ORIGIN = function () {
+      try {
+        var s = document.currentScript && document.currentScript.src;
+        var m = s && s.match(/^(https?:\/\/[^/]+)(\/.*)?\/actors\.js(\?.*)?$/i);
+        return m ? m[1] + (m[2] || '') : '';
+      } catch (e) {
+        return '';
+      }
+    }();
+    function detectServer() {
+      if (!SCRIPT_ORIGIN || base()) return;
+      var net = new Lampa.Reguest();
+      net.timeout(8000);
+      // це справді наш сервер, а не, наприклад, GitHub Pages?
+      net.silent(SCRIPT_ORIGIN + '/health', function (json) {
+        if (json && json.ok && !base()) Lampa.Storage.set('actors_server', SCRIPT_ORIGIN);
+      }, function () {});
+    }
+
+    // Підказка після підписки, якщо Telegram не підключено (не частіше разу на добу)
+    function tgHint() {
+      bus.follow('subscribe', function () {
+        if (linked()) return;
+        var last = Lampa.Storage.get('actors_tg_hint_at', 0);
+        var now = new Date().getTime();
+        if (now - last < 24 * 3600 * 1000) return;
+        Lampa.Storage.set('actors_tg_hint_at', now);
+        setTimeout(function () {
+          Lampa.Noty.show(t('actors_tg_hint'));
+        }, 1500);
+      });
+    }
     function addMenu() {
       var item = $('<li class="menu__item selector" data-action="actors_my">' + '<div class="menu__ico">' + ICON + '</div>' + '<div class="menu__text">' + t('actors_title') + '</div>' + '</li>');
       item.on('hover:enter', function () {
@@ -3308,6 +3393,8 @@
       init$1();
       init$4(ICON);
       init$5();
+      detectServer();
+      tgHint();
       addMenu();
     }
     function start() {
@@ -3318,8 +3405,4 @@
     }
     if (!window.actors_plugin_ready) start();
 
-    exports.MENU_ICON = MENU_ICON;
-
-    return exports;
-
-})({});
+})();

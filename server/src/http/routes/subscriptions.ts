@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import type { AppDeps } from '../app.js'
-import { deleteForDevice, listForDevice, mergeForDevice } from '../../core/subscriptions.js'
+import { deleteForDevice, listForDevice, mergeWithChanges } from '../../core/subscriptions.js'
 
 const item = z.object({
   id: z.coerce.number().int().positive(),
@@ -28,14 +28,24 @@ export function subscriptionRoutes(deps: AppDeps) {
     app.put('/subscriptions', async (req, reply) => {
       const body = putBody.safeParse(req.body)
       if (!body.success) return reply.code(400).send({ error: 'bad_request', details: body.error.issues })
-      const items = mergeForDevice(deps.db, req.device!.id, body.data.items)
-      return { items, server_time: Date.now() }
+      const res = mergeWithChanges(deps.db, req.device!.id, body.data.items)
+      // підтвердження в Telegram: «підписка на …» / «відписка від …» (не блокує відповідь)
+      const chatId = req.device!.chatId
+      if (chatId && deps.notifySubs && (res.added.length || res.removed.length)) {
+        deps.notifySubs(chatId, res.added, res.removed).catch((e) => req.log.warn({ err: e }, 'notifySubs failed'))
+      }
+      return { items: res.items, server_time: Date.now() }
     })
 
     app.delete('/subscriptions/:personId', async (req, reply) => {
       const p = z.object({ personId: z.coerce.number().int().positive() }).safeParse(req.params)
       if (!p.success) return reply.code(400).send({ error: 'bad_request' })
+      const before = listForDevice(deps.db, req.device!.id).find((x) => x.id === p.data.personId && !x.deleted)
       deleteForDevice(deps.db, req.device!.id, p.data.personId)
+      const chatId = req.device!.chatId
+      if (before && chatId && deps.notifySubs) {
+        deps.notifySubs(chatId, [], [{ id: before.id, name: before.name }]).catch((e) => req.log.warn({ err: e }, 'notifySubs failed'))
+      }
       // 200 з тілом: jQuery з dataType=json вважає порожню відповідь помилкою
       return { ok: true }
     })

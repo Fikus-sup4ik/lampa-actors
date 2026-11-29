@@ -38,7 +38,7 @@ export function init(icon) {
     Lampa.SettingsApi.addParam({
         component: COMPONENT,
         param: { name: 'actors_tg', type: 'button' },
-        field: { name: t('actors_tg_connect') },
+        field: { name: t('actors_tg_connect'), description: t('actors_tg_connect_descr') },
         onRender: function (item) {
             if (server.linked()) {
                 item.find('.settings-param__name').text(t('actors_tg_connected') + ' ✓')

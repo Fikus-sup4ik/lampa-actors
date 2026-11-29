@@ -3,7 +3,10 @@ import { openDb } from './db/client.js'
 import { buildApp } from './http/app.js'
 import { createBot } from './bot/bot.js'
 import { startJobs } from './jobs/index.js'
-import { telegramSender, logSender } from './jobs/sender.js'
+import { telegramSender, logSender, ChatGoneError } from './jobs/sender.js'
+import { formatSubsChange } from './bot/subsMessage.js'
+import { eq } from 'drizzle-orm'
+import { tgUsers } from './db/schema.js'
 
 async function main() {
   const config = loadConfig()
@@ -16,11 +19,28 @@ async function main() {
     botUsername = botUsername || bot.botInfo.username || ''
   }
 
+  // відправник повідомлень: Telegram або лог (BOT_DISABLED)
+  let sender = telegramSender(bot.api)
+
   const app = await buildApp({
     db, config,
     botUsername: () => botUsername || 'bot',
     sendBackup: config.BOT_DISABLED ? async (chatId, json) => { app.log.info({ chatId, bytes: json.length }, '[dry-run] backup') } : sendBackup,
+    // «Підписка: …» / «Відписка: …» одразу після дії на ТВ (без урахування тихих годин — це відповідь на дію)
+    notifySubs: async (chatId, added, removed) => {
+      const user = db.select().from(tgUsers).where(eq(tgUsers.chatId, chatId)).get()
+      if (!user || user.blocked) return
+      for (const html of formatSubsChange(user.lang, added, removed)) {
+        try {
+          await sender.text(chatId, html)
+        } catch (e) {
+          if (e instanceof ChatGoneError) db.update(tgUsers).set({ blocked: true }).where(eq(tgUsers.chatId, chatId)).run()
+          throw e
+        }
+      }
+    },
   })
+  if (config.BOT_DISABLED) sender = logSender(app.log)
   await app.listen({ port: config.PORT, host: config.HOST })
 
   if (!config.BOT_DISABLED) {
@@ -31,7 +51,6 @@ async function main() {
     app.log.warn('BOT_DISABLED=1: Telegram is off, messages go to the log')
   }
 
-  const sender = config.BOT_DISABLED ? logSender(app.log) : telegramSender(bot.api)
   const jobs = startJobs({ db, config, sender, log: app.log })
 
   const shutdown = async (sig: string) => {

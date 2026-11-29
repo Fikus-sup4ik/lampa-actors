@@ -45,7 +45,30 @@ export function shouldApply(existing: { updatedAt: number } | undefined, incomin
   return !existing || incoming.updated > existing.updatedAt
 }
 
+export interface MergeResult {
+  items: SubDTO[]
+  added: { id: number; name: string }[] // стали активними
+  removed: { id: number; name: string }[] // були активні — тепер видалені
+}
+
 export function mergeForDevice(db: DB, deviceId: string, items: SubDTO[], now = Date.now()): SubDTO[] {
+  return mergeWithChanges(db, deviceId, items, now).items
+}
+
+/** Злиття + які підписки реально з'явилися / зникли (для підтверджень у боті) */
+export function mergeWithChanges(db: DB, deviceId: string, items: SubDTO[], now = Date.now()): MergeResult {
+  const activeBefore = new Set(
+    db.select({ id: subscriptions.personId }).from(subscriptions)
+      .where(and(eq(subscriptions.deviceId, deviceId), eq(subscriptions.deleted, false))).all().map((r) => r.id),
+  )
+  mergeRows(db, deviceId, items, now)
+  const after = listForDevice(db, deviceId)
+  const added = after.filter((s) => !s.deleted && !activeBefore.has(s.id)).map((s) => ({ id: s.id, name: s.name }))
+  const removed = after.filter((s) => s.deleted && activeBefore.has(s.id)).map((s) => ({ id: s.id, name: s.name }))
+  return { items: after, added, removed }
+}
+
+function mergeRows(db: DB, deviceId: string, items: SubDTO[], now: number) {
   db.transaction((tx) => {
     const current = new Map(
       tx.select().from(subscriptions).where(eq(subscriptions.deviceId, deviceId)).all().map((r) => [r.personId, r]),
@@ -78,7 +101,6 @@ export function mergeForDevice(db: DB, deviceId: string, items: SubDTO[], now = 
         .where(and(eq(subscriptions.deviceId, deviceId), eq(subscriptions.personId, f.personId))).run()
     }
   })
-  return listForDevice(db, deviceId)
 }
 
 export function deleteForDevice(db: DB, deviceId: string, personId: number, now = Date.now()) {

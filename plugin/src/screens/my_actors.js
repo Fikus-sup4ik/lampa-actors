@@ -5,6 +5,8 @@ import * as store from '../store'
 import { t } from '../lang'
 import { createScreen, actorTile } from '../ui/screen'
 import { openActions } from '../ui/actions'
+import * as server from '../api/server'
+import * as telegram from '../ui/telegram_modal'
 
 var KEY_SORT = 'actors_sort'
 var extraButtons = []
@@ -24,11 +26,28 @@ export function MyActors(object) {
     var mode = Lampa.Storage.get(KEY_SORT, 'date')
     var grid
 
+    // банер Telegram: підключено — статус, ні — кнопка підключення
+    function banner() {
+        if (server.linked()) {
+            return $('<div class="actors-tg-banner actors-tg-banner--on"></div>').text('✅ ' + t('actors_tg_banner_on'))
+        }
+        var b = $('<div class="actors-tg-banner selector"><div class="actors-tg-banner__text"></div><div class="actors-tg-banner__btn"></div></div>')
+        b.find('.actors-tg-banner__text').text('🔔 ' + t('actors_tg_banner'))
+        b.find('.actors-tg-banner__btn').text(t('actors_tg_connect'))
+        b.on('hover:enter', function () {
+            if (!server.configured()) return Lampa.Noty.show(t('actors_tg_no_server'))
+            telegram.open(redraw)
+        })
+        screen.focusable(b)
+        return b
+    }
+
     function draw() {
         screen.clear()
+        screen.body.append(banner())
         var subs = store.sorted(mode)
         if (!subs.length) {
-            screen.empty(t('actors_empty'))
+            screen.body.append($('<div class="actors-empty"></div>').text(t('actors_empty')))
             return
         }
         grid = $('<div class="actors-grid"></div>')

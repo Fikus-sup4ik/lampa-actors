@@ -10,6 +10,7 @@ import * as settings from './settings'
 import * as sync from './sync'
 import { MyActors } from './screens/my_actors'
 import * as extras from './extras'
+import * as server from './api/server'
 
 var ICON = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
     '<circle cx="9" cy="8" r="3.6" stroke="currentColor" stroke-width="2"/>' +
@@ -17,7 +18,39 @@ var ICON = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="h
     '<path d="M17.5 4.5l1.1 2.2 2.4.35-1.75 1.7.42 2.4-2.17-1.14-2.17 1.14.42-2.4-1.75-1.7 2.4-.35z" fill="currentColor"/>' +
     '</svg>'
 
-export var MENU_ICON = ICON
+// Звідки завантажено плагін (напр. https://actors.example.com/actors.js). Якщо це наш сервер,
+// адреса сервера в налаштуваннях заповниться сама. Визначаємо під час виконання скрипта.
+var SCRIPT_ORIGIN = (function () {
+    try {
+        var s = document.currentScript && document.currentScript.src
+        var m = s && s.match(/^(https?:\/\/[^/]+)(\/.*)?\/actors\.js(\?.*)?$/i)
+        return m ? m[1] + (m[2] || '') : ''
+    } catch (e) {
+        return ''
+    }
+})()
+
+function detectServer() {
+    if (!SCRIPT_ORIGIN || server.base()) return
+    var net = new Lampa.Reguest()
+    net.timeout(8000)
+    // це справді наш сервер, а не, наприклад, GitHub Pages?
+    net.silent(SCRIPT_ORIGIN + '/health', function (json) {
+        if (json && json.ok && !server.base()) Lampa.Storage.set('actors_server', SCRIPT_ORIGIN)
+    }, function () {})
+}
+
+// Підказка після підписки, якщо Telegram не підключено (не частіше разу на добу)
+function tgHint() {
+    store.bus.follow('subscribe', function () {
+        if (server.linked()) return
+        var last = Lampa.Storage.get('actors_tg_hint_at', 0)
+        var now = new Date().getTime()
+        if (now - last < 24 * 3600 * 1000) return
+        Lampa.Storage.set('actors_tg_hint_at', now)
+        setTimeout(function () { Lampa.Noty.show(t('actors_tg_hint')) }, 1500)
+    })
+}
 
 function addMenu() {
     var item = $('<li class="menu__item selector" data-action="actors_my">' +
@@ -44,6 +77,8 @@ function init() {
     extras.init()
     settings.init(ICON)
     sync.init()
+    detectServer()
+    tgHint()
 
     addMenu()
 }

@@ -6,9 +6,26 @@ const dict = {
     en: '👋 Hi! I notify you about new works of the actors you follow in Lampa.\n\nTo connect a device open Lampa: Settings → Actors → "Connect Telegram" and scan the QR code.\n\nIf you see this message after scanning — just send the code shown in Lampa (12 characters).',
   },
   link_ok: {
-    uk: '✅ Пристрій підключено! Підписок на цьому пристрої: {n}.\nПерший знімок фільмографії робиться мовчки — повідомлення прийдуть лише про справді нові роботи.\n\n/help — список команд',
-    en: '✅ Device connected! Subscriptions on this device: {n}.\nThe first filmography snapshot is silent — you will only get truly new works.\n\n/help — commands',
+    uk: '✅ Пристрій підключено!\n\nЗараз підтягну ваші підписки з Lampa — прийде окреме повідомлення зі списком акторів. Далі я надсилатиму:\n🎬 нові ролі з постером і рейтингом\n📢 анонси та 🍿 день релізу\n🎂 дні народження акторів\n\nПерший знімок фільмографії робиться мовчки — повідомлення прийдуть лише про справді нові роботи.\n/help — список команд',
+    en: '✅ Device connected!\n\nI will now pull your subscriptions from Lampa — a separate message with the list will follow. Then I will send:\n🎬 new roles with poster and rating\n📢 announcements and 🍿 release day\n🎂 actor birthdays\n\nThe first filmography snapshot is silent — you will only get truly new works.\n/help — commands',
   },
+  subs_added_one: {
+    uk: '🔔 Підписка: <b>{name}</b>\nПовідомлятиму про нові ролі, анонси й релізи.',
+    en: '🔔 Following <b>{name}</b>\nI will notify you about new roles, announcements and releases.',
+  },
+  subs_added_many: {
+    uk: '🔔 Підписки з Lampa ({n}):\n{list}\n\nПовідомлятиму про нові ролі, анонси й релізи цих акторів.',
+    en: '🔔 Subscriptions from Lampa ({n}):\n{list}\n\nI will notify you about new roles, announcements and releases.',
+  },
+  subs_removed_one: {
+    uk: '🔕 Відписка: <b>{name}</b>. Більше не повідомлятиму про цього актора.',
+    en: '🔕 Unfollowed <b>{name}</b>. No more notifications about this actor.',
+  },
+  subs_removed_many: {
+    uk: '🔕 Відписки ({n}):\n{list}',
+    en: '🔕 Unfollowed ({n}):\n{list}',
+  },
+  subs_more: { uk: '…і ще {n}', en: '…and {n} more' },
   link_not_found: { uk: '❌ Код не знайдено. Згенеруйте новий у Lampa.', en: '❌ Code not found. Generate a new one in Lampa.' },
   link_expired: { uk: '⌛ Код прострочено. Згенеруйте новий у Lampa.', en: '⌛ The code has expired. Generate a new one in Lampa.' },
   link_used: { uk: '❌ Цей код уже використано іншим акаунтом.', en: '❌ This code was already used by another account.' },

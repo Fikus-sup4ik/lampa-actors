@@ -139,3 +139,12 @@
 .actors-work .actors-badge--label { top: 0.8em; bottom: auto; left: 0.8em; right: auto; background: rgba(30,136,229,0.95); }
 .actors-row__loading { opacity: 0.5; padding: 1em 0.2em 2em; }
 .actors-row__line .actors-tile { flex: 0 0 10em; width: 10em; margin-right: 1.2em; }
+
+.actors-tg-banner {
+    display: flex; align-items: center; justify-content: space-between; padding: 1em 1.3em; margin: 0 0 1.4em;
+    border-radius: 1em; background: linear-gradient(90deg, rgba(42,171,238,0.25), rgba(42,171,238,0.08)); font-size: 1.1em;
+}
+.actors-tg-banner__btn { padding: 0.5em 1.1em; border-radius: 0.8em; background: #2aabee; color: #fff; font-weight: 700; white-space: nowrap; margin-left: 1em; }
+.actors-tg-banner.focus { background: #fff; color: #000; }
+.actors-tg-banner--on { background: rgba(67,160,71,0.18); font-size: 1em; padding: 0.7em 1.1em; }
+.actors-tg-steps div { margin-bottom: 0.35em; line-height: 1.4; }
