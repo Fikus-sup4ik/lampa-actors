@@ -3,22 +3,16 @@ import { and, asc, eq, inArray, isNull, lt, notInArray, or, sql } from 'drizzle-
 import type { DB } from '../db/client.js'
 import { notifications, personCredits, persons } from '../db/schema.js'
 import { chatsForPerson, watchedPersonIds } from '../core/subscriptions.js'
-import { diffCredits, normalizeCredits, type StoredCredit, type TmdbCastCredit } from '../core/diff.js'
-import { Tmdb, TmdbNotFound } from '../tmdb/client.js'
+import { diffCredits, normalizeCredits, type StoredCredit } from '../core/diff.js'
+import { ApiNotFound } from '../tmdb/client.js'
+import type { CreditSource } from '../sources/index.js'
 
 const DETAILS_TTL = 30 * 86_400_000
-
-interface PersonDetails {
-  id: number
-  name: string
-  profile_path: string | null
-  birthday: string | null
-  deathday: string | null
-}
 
 export interface CheckOptions {
   maxAgeDays: number
   creditsTtlMs: number
+  lang?: string // мова назв для source.localize (напр. 'uk-UA')
   now?: () => number
 }
 
@@ -43,36 +37,53 @@ function rowToStored(r: CreditRow): StoredCredit {
   }
 }
 
-export async function refreshDetails(db: DB, tmdb: Tmdb, personId: number, now: number) {
-  const d = await tmdb.get<PersonDetails>(`person/${personId}`, {}, DETAILS_TTL)
+export async function refreshDetails(db: DB, source: CreditSource, personId: number, now: number) {
+  const d = await source.person(personId, DETAILS_TTL)
+  // TMDB віддає ім'я мовою TMDB_LANG — оновлюємо; Trakt лише англійською —
+  // тоді зберігаємо ім'я з підписки (Lampa вже показала його локалізованим)
+  const keepExisting = !!source.localize
   db.insert(persons).values({
-    id: personId, name: d.name || '', profilePath: d.profile_path || '', birthday: d.birthday, deathday: d.deathday, detailsCheckedAt: now,
+    id: personId, name: d.name, profilePath: d.profilePath, birthday: d.birthday, deathday: d.deathday, detailsCheckedAt: now,
   }).onConflictDoUpdate({
     target: persons.id,
-    set: { name: d.name || sql`${persons.name}`, profilePath: d.profile_path || '', birthday: d.birthday, deathday: d.deathday, detailsCheckedAt: now },
+    set: {
+      name: keepExisting || !d.name ? sql`CASE WHEN ${persons.name} = '' THEN ${d.name} ELSE ${persons.name} END` : d.name,
+      profilePath: d.profilePath, birthday: d.birthday, deathday: d.deathday, detailsCheckedAt: now,
+    },
   }).run()
 }
 
 /** Перевірити одного актора. Повертає кількість поставлених у чергу сповіщень. */
-export async function checkPerson(db: DB, tmdb: Tmdb, personId: number, opts: CheckOptions): Promise<number> {
+export async function checkPerson(db: DB, source: CreditSource, personId: number, opts: CheckOptions): Promise<number> {
   const now = (opts.now || Date.now)()
   const today = new Date(now).toISOString().slice(0, 10)
 
   let person = db.select().from(persons).where(eq(persons.id, personId)).get()
   if (!person || !person.detailsCheckedAt || now - person.detailsCheckedAt > DETAILS_TTL) {
-    await refreshDetails(db, tmdb, personId, now)
+    await refreshDetails(db, source, personId, now)
     person = db.select().from(persons).where(eq(persons.id, personId)).get()!
   }
 
-  const json = await tmdb.get<{ cast?: TmdbCastCredit[] }>(`person/${personId}/combined_credits`, {}, opts.creditsTtlMs)
-  const next = normalizeCredits(json.cast || [])
+  const next = normalizeCredits(await source.credits(personId, opts.creditsTtlMs))
 
   const prevRows = person.snapshotReady
     ? db.select().from(personCredits).where(eq(personCredits.personId, personId)).all()
     : null
   const prev = prevRows ? new Map(prevRows.map((r) => [r.creditKey, rowToStored(r)])) : null
 
+  // джерело з оригінальними назвами: зберігаємо вже перекладені назви, щоб не «відкотити» їх
+  if (source.localize && prev) {
+    for (const c of next) {
+      const old = prev.get(c.creditKey)
+      if (old && old.title) c.title = old.title
+    }
+  }
+
   const { upserts, events } = diffCredits(prev, next, { today, now, maxAgeDays: opts.maxAgeDays })
+  // переклад лише для нових подій (кілька запитів), а не для всієї фільмографії
+  if (source.localize && events.length && opts.lang) {
+    await source.localize(events.map((e) => e.credit), opts.lang).catch(() => {})
+  }
   const chats = events.length ? chatsForPerson(db, personId) : []
   let queued = 0
 
@@ -102,7 +113,7 @@ export interface RunResult { checked: number; queued: number; errors: number }
  * (запускається часто, щоб знімок з'являвся одразу після підписки).
  */
 export async function runCheck(
-  db: DB, tmdb: Tmdb, opts: CheckOptions & { onlyNew?: boolean; staleBeforeMs?: number; log?: (m: string, e?: unknown) => void },
+  db: DB, source: CreditSource, opts: CheckOptions & { onlyNew?: boolean; staleBeforeMs?: number; log?: (m: string, e?: unknown) => void },
 ): Promise<RunResult> {
   const ids = watchedPersonIds(db)
   // актор без жодної підписки: при новій підписці знімок треба зробити заново (мовчки),
@@ -122,12 +133,12 @@ export async function runCheck(
   const res: RunResult = { checked: 0, queued: 0, errors: 0 }
   for (const { id } of list) {
     try {
-      res.queued += await checkPerson(db, tmdb, id, opts)
+      res.queued += await checkPerson(db, source, id, opts)
       res.checked++
     } catch (e) {
       res.errors++
-      if (e instanceof TmdbNotFound) {
-        // актора видалено з TMDB — більше не перевіряємо часто
+      if (e instanceof ApiNotFound) {
+        // актора немає в джерелі — більше не перевіряємо часто
         db.update(persons).set({ lastCheckedAt: now, snapshotReady: true }).where(eq(persons.id, id)).run()
       }
       opts.log?.(`check person ${id} failed`, e)

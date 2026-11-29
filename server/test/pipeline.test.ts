@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { openDb, type DB } from '../src/db/client.js'
 import { Tmdb, TokenBucket } from '../src/tmdb/client.js'
+import { TmdbSource } from '../src/sources/index.js'
 import { runCheck } from '../src/jobs/checkCredits.js'
 import { runDispatch } from '../src/jobs/dispatch.js'
 import { runBirthdays } from '../src/jobs/birthdays.js'
@@ -37,7 +38,7 @@ let clock = Date.parse('2026-11-29T12:00:00Z') // 14:00 у Києві
 const now = () => clock
 
 function tmdb() {
-  return new Tmdb(db, { apiKey: 'k'.repeat(32), lang: 'uk-UA', ratePer10s: 1000, fetchImpl: fakeFetch, sleep: noPause })
+  return new TmdbSource(new Tmdb(db, { apiKey: 'k'.repeat(32), lang: 'uk-UA', ratePer10s: 1000, fetchImpl: fakeFetch, sleep: noPause }))
 }
 const check = () => runCheck(db, tmdb(), { maxAgeDays: 365, creditsTtlMs: 0, now })
 const dispatch = () => runDispatch(db, sender, { digestHour: 10, now, pause: noPause })

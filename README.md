@@ -51,10 +51,19 @@ lampa-actors/
 3. BotFather видасть **токен** виду `123456789:AA...`. Це значення `BOT_TOKEN`. Нікому його не показуйте.
 4. Необов'язково: `/setdescription` і `/setuserpic`. Список команд сервер виставляє сам під час запуску.
 
-## 2. Отримати ключ TMDB
+## 2. Джерело фільмографій: Trakt або TMDB
 
-1. Зареєструйтеся на [themoviedb.org](https://www.themoviedb.org/) → Settings → **API** → створіть ключ (тип Developer).
-2. Скопіюйте **API Key (v3)** або **API Read Access Token (v4)**. Підходить будь-який, це значення `TMDB_API_KEY`.
+Серверу потрібне одне з двох джерел. Обидва повертають TMDB ID робіт, тож посилання й Lampa працюють однаково.
+
+**Trakt (рекомендовано, без особистих даних).**
+1. Зареєструйтеся на [trakt.tv](https://trakt.tv) (лише email).
+2. Відкрийте [developer.trakt.tv/apps](https://developer.trakt.tv/apps), підключіть GitHub (Trakt вимагає це для створення застосунків; доступ лише до публічного логіна).
+3. «Створити додаток»: назва `Lampa Actors`, URI перенаправлення `urn:ietf:wg:oauth:2.0:oob`.
+4. Скопіюйте **Client ID** → `TRAKT_CLIENT_ID`. Секрет не потрібен.
+
+Назви Trakt віддає англійською; для нових робіт сервер окремо бере переклад (`TMDB_LANG`, за замовчуванням українська). Постери — з media.trakt.tv.
+
+**TMDB (альтернатива).** [themoviedb.org](https://www.themoviedb.org/) → Settings → API → ключ (для особистого використання безкоштовний, але форма вимагає контактні дані). **API Key (v3)** або **Read Access Token (v4)** → `TMDB_API_KEY`. Якщо задані обидва джерела, використовується TMDB.
 
 ## 3. Розгорнути сервер (Docker Compose)
 
@@ -63,7 +72,7 @@ lampa-actors/
 ```bash
 git clone <ваш-репозиторій> lampa-actors && cd lampa-actors
 cp .env.example .env
-nano .env            # BOT_TOKEN, TMDB_API_KEY, DOMAIN
+nano .env            # BOT_TOKEN, TRAKT_CLIENT_ID (або TMDB_API_KEY), DOMAIN
 docker compose up -d --build
 docker compose logs -f server
 ```
@@ -83,15 +92,17 @@ curl https://actors.example.com/health      # {"ok":true}
 | Змінна | За замовчуванням | Опис |
 |---|---|---|
 | `BOT_TOKEN` | — | токен від @BotFather (**обов'язково**) |
-| `TMDB_API_KEY` | — | ключ TMDB v3 або токен v4 (**обов'язково**) |
+| `TRAKT_CLIENT_ID` | — | Client ID застосунку Trakt (**потрібне це або `TMDB_API_KEY`**) |
+| `TMDB_API_KEY` | — | ключ TMDB v3 або токен v4; якщо задано, має пріоритет над Trakt |
 | `DOMAIN` | — | домен для Caddy/HTTPS |
 | `BOT_USERNAME` | з `getMe` | username бота для deep-link |
-| `TMDB_LANG` | `uk-UA` | мова назв у сповіщеннях |
+| `TMDB_LANG` | `uk-UA` | мова назв у сповіщеннях (для Trakt — мова перекладу) |
 | `CHECK_INTERVAL_HOURS` | `6` | як часто перевіряти фільмографію кожного актора |
 | `DEFAULT_TZ` | `Europe/Kyiv` | часовий пояс нових користувачів (`/tz`, щоб змінити) |
 | `DIGEST_HOUR` | `10` | година щоденного дайджесту |
 | `NEW_WORK_MAX_AGE_DAYS` | `365` | старіші «нові» роботи надходять без сповіщення |
 | `TMDB_RATE_PER_10S` | `35` | ліміт запитів до TMDB |
+| `TRAKT_RATE_PER_10S` | `15` | ліміт запитів до Trakt |
 | `CORS_ORIGIN` | `*` | дозволені origin через кому |
 | `LOG_LEVEL` | `info` | рівень логування |
 
@@ -184,7 +195,7 @@ node --env-file=.env.local --import tsx src/dev/link-cli.ts <код> <chatId>
 - TMDB з клієнта: `Lampa.Api.sources.tmdb.get` (ключ, мова `tmdb_lang` і проксі бере сама Lampa);
 - налаштування: `Lampa.SettingsApi`, QR: шаблон `modal_qr` + `Lampa.Utils.qrcode`.
 
-**Сервер.** Кожні `CHECK_INTERVAL_HOURS` сервер перевіряє `/person/{id}/combined_credits`, а для нових підписок робить перший знімок протягом ~2 хвилин. Логіка порівняння живе в чистій функції `server/src/core/diff.ts`. Події записуються в чергу `notifications`, і розсилка щохвилини доставляє їх з урахуванням тихих годин і дайджесту в часовому поясі користувача (`server/src/core/schedule.ts`). TMDB-клієнт має token-bucket, retry з експоненційним backoff (зокрема `Retry-After`) і кеш у SQLite.
+**Сервер.** Кожні `CHECK_INTERVAL_HOURS` сервер перевіряє фільмографію в джерелі (`server/src/sources/`: TMDB `combined_credits` або Trakt `people/{id}/movies|shows`), а для нових підписок робить перший знімок протягом ~2 хвилин. Логіка порівняння живе в чистій функції `server/src/core/diff.ts`. Події записуються в чергу `notifications`, і розсилка щохвилини доставляє їх з урахуванням тихих годин і дайджесту в часовому поясі користувача (`server/src/core/schedule.ts`). HTTP-клієнт джерел має token-bucket, retry з експоненційним backoff (зокрема `Retry-After`) і кеш у SQLite.
 
 ## Нюанси
 

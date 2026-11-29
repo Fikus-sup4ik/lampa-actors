@@ -3,7 +3,10 @@ import { z } from 'zod'
 const schema = z.object({
   BOT_TOKEN: z.string().min(10, 'BOT_TOKEN is required'),
   BOT_USERNAME: z.string().optional(), // якщо порожньо — береться з getMe
-  TMDB_API_KEY: z.string().min(10, 'TMDB_API_KEY is required (v3 key or v4 read token)'),
+  // Джерело фільмографій: TMDB (якщо є ключ) або Trakt (лише Client ID). Потрібне хоча б одне.
+  TMDB_API_KEY: z.string().optional().transform((v) => (v && v.length >= 10 && !/^REPLACE/i.test(v) ? v : undefined)),
+  TRAKT_CLIENT_ID: z.string().optional().transform((v) => (v && v.length >= 10 ? v : undefined)),
+  TRAKT_RATE_PER_10S: z.coerce.number().min(1).default(15),
   TMDB_LANG: z.string().default('uk-UA'),
   DATABASE_PATH: z.string().default('./data/actors.db'),
   PORT: z.coerce.number().default(8080),
@@ -27,6 +30,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!parsed.success) {
     const msg = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('\n')
     throw new Error('Invalid configuration:\n' + msg)
+  }
+  if (!parsed.data.TMDB_API_KEY && !parsed.data.TRAKT_CLIENT_ID) {
+    throw new Error('Invalid configuration:\nset TMDB_API_KEY or TRAKT_CLIENT_ID (source of filmographies)')
   }
   return parsed.data
 }

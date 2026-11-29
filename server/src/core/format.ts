@@ -10,8 +10,11 @@ export function tmdbUrl(c: Pick<StoredCredit, 'mediaType' | 'tmdbId'>) {
   return `https://www.themoviedb.org/${c.mediaType}/${c.tmdbId}`
 }
 
+// шлях TMDB (/abc.jpg) або повний URL (Trakt)
 export function posterUrl(path: string) {
-  return path ? `https://image.tmdb.org/t/p/w500${path}` : ''
+  if (!path) return ''
+  if (/^https?:\/\//.test(path)) return path
+  return `https://image.tmdb.org/t/p/w500${path}`
 }
 
 // Назва: для англомовного чату — оригінальна (сервер тягне TMDB у TMDB_LANG)
