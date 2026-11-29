@@ -2,8 +2,8 @@ export type Lang = 'uk' | 'en'
 
 const dict = {
   start_hello: {
-    uk: '👋 Привіт! Я надсилаю сповіщення про нові роботи акторів, на яких ви підписані в Lampa.\n\nЩоб підключити пристрій, відкрийте в Lampa: Налаштування → Актори → «Підключити Telegram» і відскануйте QR-код.',
-    en: '👋 Hi! I notify you about new works of the actors you follow in Lampa.\n\nTo connect a device open Lampa: Settings → Actors → "Connect Telegram" and scan the QR code.',
+    uk: '👋 Привіт! Я надсилаю сповіщення про нові роботи акторів, на яких ви підписані в Lampa.\n\nЩоб підключити пристрій, відкрийте в Lampa: Налаштування → Актори → «Підключити Telegram» і відскануйте QR-код.\n\nЯкщо після QR-коду бачите це повідомлення — просто надішліть сюди код з екрана Lampa (12 символів).',
+    en: '👋 Hi! I notify you about new works of the actors you follow in Lampa.\n\nTo connect a device open Lampa: Settings → Actors → "Connect Telegram" and scan the QR code.\n\nIf you see this message after scanning — just send the code shown in Lampa (12 characters).',
   },
   link_ok: {
     uk: '✅ Пристрій підключено! Підписок на цьому пристрої: {n}.\nПерший знімок фільмографії робиться мовчки — повідомлення прийдуть лише про справді нові роботи.\n\n/help — список команд',

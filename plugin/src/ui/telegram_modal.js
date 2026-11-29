@@ -34,7 +34,10 @@ function show(res, back, onDone) {
     var timer = null
 
     html.find('.account-modal-split__info').append(
-        '<div class="actors-tg-link">' + escape(link) + '</div>'
+        '<div class="actors-tg-link">' + escape(link) + '</div>' +
+        // запасний шлях: деякі клієнти Telegram не передають параметр /start — код можна надіслати боту текстом
+        '<div class="actors-tg-code-hint">' + escape(t('actors_tg_code')) + '</div>' +
+        '<div class="actors-tg-code">' + escape(res.code) + '</div>'
     )
 
     // Як у core/account/device.js opener(): на ТВ посилання не відкрити — лише QR

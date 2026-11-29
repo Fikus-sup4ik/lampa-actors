@@ -1,14 +1,17 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 
-const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+// Без схожих символів (0/O/o, 1/l/I), бо код іноді вводять вручну
+const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz'
 
 // Telegram /start payload: до 64 символів [A-Za-z0-9_-]
 export function randomCode(len = 12): string {
-  const bytes = randomBytes(len * 2)
+  const n = ALPHABET.length
+  const limit = 256 - (256 % n) // відкидаємо «хвіст», щоб не було зміщення розподілу
+  const bytes = randomBytes(len * 3)
   let out = ''
   for (let i = 0; i < bytes.length && out.length < len; i++) {
     const b = bytes[i]
-    if (b < 248) out += B62[b % 62] // без зміщення розподілу
+    if (b < limit) out += ALPHABET[b % n]
   }
   return out.length === len ? out : randomCode(len)
 }

@@ -69,6 +69,7 @@ var STRINGS = {
     actors_tg_disconnect:    { uk: 'Відключити Telegram на цьому пристрої', en: 'Disconnect Telegram on this device', ru: 'Отключить Telegram на этом устройстве' },
     actors_tg_scan:          { uk: 'Відскануйте QR-код телефоном або відкрийте посилання', en: 'Scan the QR code with your phone or open the link', ru: 'Отсканируйте QR-код телефоном или откройте ссылку' },
     actors_tg_text:          { uk: 'Бот надішле підтвердження, а це вікно закриється автоматично. Код діє 10 хвилин.', en: 'The bot will confirm and this window will close automatically. The code is valid for 10 minutes.', ru: 'Бот пришлёт подтверждение, а это окно закроется автоматически. Код действует 10 минут.' },
+    actors_tg_code:          { uk: 'Або надішліть боту цей код:', en: 'Or send this code to the bot:', ru: 'Или отправьте боту этот код:' },
     actors_tg_expired:       { uk: 'Код прострочено, спробуйте ще раз', en: 'Code expired, try again', ru: 'Код истёк, попробуйте ещё раз' },
     actors_tg_no_server:     { uk: 'Спершу вкажіть адресу сервера', en: 'Set the server address first', ru: 'Сначала укажите адрес сервера' },
     actors_server_error:     { uk: 'Сервер недоступний', en: 'Server unavailable', ru: 'Сервер недоступен' },

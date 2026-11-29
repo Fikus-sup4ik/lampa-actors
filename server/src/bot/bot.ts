@@ -9,6 +9,9 @@ import { listForChat, unsubscribeChat, listForDevice } from '../core/subscriptio
 import { parseQuiet, isValidTz } from '../core/quiet.js'
 import { tr } from './i18n.js'
 
+// одноразовий код прив'язки (див. core/ids.ts randomCode)
+const LINK_CODE_RE = /^[A-Za-z0-9]{12}$/
+
 export function createBot(db: DB, config: Config) {
   const bot = new Bot(config.BOT_TOKEN)
   // автоматичні повтори при 429 (flood wait) і мережевих збоях
@@ -23,25 +26,47 @@ export function createBot(db: DB, config: Config) {
   const setUser = (chatId: number, set: Partial<typeof tgUsers.$inferInsert>) =>
     db.update(tgUsers).set(set).where(eq(tgUsers.chatId, chatId)).run()
 
+  // лог вхідних оновлень: лише тип, чат і назва команди (без тексту повідомлень)
+  bot.use(async (ctx, next) => {
+    const text = ctx.message?.text || ''
+    const cmd = text.startsWith('/') ? text.split(/\s/)[0] : ''
+    const hasArg = cmd && text.trim().length > cmd.length
+    console.log(`[bot] update chat=${ctx.chat?.id ?? '-'} type=${ctx.chat?.type ?? '-'} ${cmd ? `cmd=${cmd}${hasArg ? ' +arg' : ''}` : ctx.callbackQuery ? 'callback' : 'message'}`)
+    await next()
+  })
+
   // лише приватні чати
   bot.use(async (ctx, next) => {
     if (ctx.chat && ctx.chat.type !== 'private') return
     await next()
   })
 
-  bot.command('start', async (ctx) => {
-    const code = (ctx.match || '').trim()
+  async function linkWithCode(ctx: Context, code: string) {
     const lang = langOf(ctx)
-    if (!code) return ctx.reply(tr(lang, 'start_hello'))
-    if (!/^[A-Za-z0-9_-]{4,64}$/.test(code)) return ctx.reply(tr(lang, 'link_not_found'))
-
-    const res = consumeLinkCode(db, code, ctx.chat.id, { tz: config.DEFAULT_TZ, lang })
+    const chatId = ctx.chat!.id
+    const res = consumeLinkCode(db, code, chatId, { tz: config.DEFAULT_TZ, lang })
     if (!res.ok) {
       const key = res.reason === 'expired' ? 'link_expired' : res.reason === 'used' ? 'link_used' : 'link_not_found'
       return ctx.reply(tr(lang, key))
     }
     const n = listForDevice(db, res.deviceId).filter((s) => !s.deleted).length
-    return ctx.reply(tr(user(ctx.chat.id)?.lang || lang, 'link_ok', { n }))
+    return ctx.reply(tr(user(chatId)?.lang || lang, 'link_ok', { n }))
+  }
+
+  bot.command(['start', 'link'], async (ctx) => {
+    const code = (ctx.match || '').trim()
+    const lang = langOf(ctx)
+    if (!code) return ctx.reply(tr(lang, 'start_hello'))
+    if (!LINK_CODE_RE.test(code)) return ctx.reply(tr(lang, 'link_not_found'))
+    return linkWithCode(ctx, code)
+  })
+
+  // Запасний шлях: деякі клієнти Telegram не передають параметр deep-link
+  // (чат уже існує, посилання відкрито через браузер) — код можна надіслати текстом
+  bot.on('message:text', async (ctx, next) => {
+    const text = ctx.message.text.trim()
+    if (text.startsWith('/') || !LINK_CODE_RE.test(text)) return next()
+    return linkWithCode(ctx, text)
   })
 
   bot.command('help', (ctx) => ctx.reply(tr(langOf(ctx), 'help')))
