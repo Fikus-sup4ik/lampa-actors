@@ -208,6 +208,40 @@ export function createBot(db: DB, config: Config) {
     ]
     await bot.api.setMyCommands(cmds('uk'))
     await bot.api.setMyCommands(cmds('en'), { language_code: 'en' })
+
+    // Профіль бота: назва, опис (екран до /start) і короткий опис (профіль, пошук)
+    const profile = {
+      uk: {
+        name: 'Актори · Lampa',
+        description:
+          '🎭 Сповіщення про нові ролі ваших улюблених акторів з Lampa.\n\n' +
+          '• нові фільми й серіали з постером, роллю та рейтингом\n' +
+          '• анонси та день релізу\n' +
+          '• дні народження акторів\n' +
+          '• щоденний дайджест і тихі години\n\n' +
+          'Щоб почати: Lampa → Налаштування → Актори → «Підключити Telegram» і відскануйте QR-код.',
+        short: 'Нові ролі ваших акторів з Lampa: релізи, анонси, дні народження. Підключення — QR-код у Lampa.',
+      },
+      en: {
+        name: 'Actors · Lampa',
+        description:
+          '🎭 Notifications about new roles of the actors you follow in Lampa.\n\n' +
+          '• new movies and series with poster, role and rating\n' +
+          '• announcements and release day\n' +
+          '• actor birthdays\n' +
+          '• daily digest and quiet hours\n\n' +
+          'To start: Lampa → Settings → Actors → "Connect Telegram" and scan the QR code.',
+        short: 'New roles of your actors from Lampa: releases, announcements, birthdays. Connect via QR in Lampa.',
+      },
+    }
+    for (const lang of ['uk', 'en'] as const) {
+      const p = profile[lang]
+      // uk — значення за замовчуванням (без language_code), en — для англомовних клієнтів
+      const other = lang === 'en' ? { language_code: 'en' as const } : {}
+      await bot.api.setMyName(p.name, other).catch(() => {}) // ліміт частоти зміни назви — не критично
+      await bot.api.setMyDescription(p.description, other)
+      await bot.api.setMyShortDescription(p.short, other)
+    }
   }
 
   return { bot, sendBackup, setCommands }
