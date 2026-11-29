@@ -1,0 +1,154 @@
+// Базовий екран: скрол + панель кнопок + контролер пульта.
+// Повна навігація стрілками/OK/Back через Lampa.Controller і глобальний Navigator.
+
+import { escape } from '../utils'
+
+export function createScreen(component, object) {
+    var scroll = new Lampa.Scroll({ mask: true, over: true, step: 250 })
+    var root = $('<div class="actors-screen"></div>')
+    var toolbar = $('<div class="actors-toolbar"></div>')
+    var body = $('<div class="actors-body"></div>')
+    var last = null
+    var alive = true
+
+    root.append(toolbar).append(body)
+    scroll.append(root)
+
+    var screen = {
+        scroll: scroll,
+        root: root,
+        toolbar: toolbar,
+        body: body,
+        network: new Lampa.Reguest(),
+        alive: function () { return alive },
+
+        // Кнопка панелі інструментів (сортування, фільтри, вкладки)
+        button: function (title, onEnter, extraClass) {
+            var b = $('<div class="actors-btn selector ' + (extraClass || '') + '">' + escape(title) + '</div>')
+            b.on('hover:enter', onEnter)
+            screen.focusable(b)
+            toolbar.append(b)
+            return b
+        },
+
+        // Реєструє елемент як фокусований з прокруткою до нього
+        focusable: function (el) {
+            el.on('hover:focus', function () {
+                last = el[0]
+                scroll.update(el, true)
+            })
+            return el
+        },
+
+        clear: function () {
+            body.empty()
+            last = null
+        },
+
+        empty: function (text) {
+            body.empty().append('<div class="actors-empty">' + escape(text) + '</div>')
+        },
+
+        // Перезібрати колекцію фокуса (після перерендеру)
+        refresh: function () {
+            if (Lampa.Controller.enabled().name === 'content') {
+                Lampa.Controller.collectionSet(scroll.render())
+                Lampa.Controller.collectionFocus(last || false, scroll.render())
+            }
+        },
+
+        start: function () {
+            Lampa.Controller.add('content', {
+                toggle: function () {
+                    Lampa.Controller.collectionSet(scroll.render())
+                    Lampa.Controller.collectionFocus(last || false, scroll.render())
+                },
+                left: function () {
+                    if (Navigator.canmove('left')) Navigator.move('left')
+                    else Lampa.Controller.toggle('menu')
+                },
+                right: function () { Navigator.move('right') },
+                up: function () {
+                    if (Navigator.canmove('up')) Navigator.move('up')
+                    else Lampa.Controller.toggle('head')
+                },
+                down: function () { if (Navigator.canmove('down')) Navigator.move('down') },
+                back: function () { Lampa.Activity.backward() }
+            })
+            Lampa.Controller.toggle('content')
+        },
+
+        destroy: function () {
+            alive = false
+            screen.network.clear()
+            scroll.destroy()
+            root.remove()
+        }
+    }
+
+    // Контракт Lampa-компонента
+    component.render = function () { return scroll.render() }
+    component.start = function () { screen.start() }
+    component.pause = function () {}
+    component.stop = function () {}
+    component.destroy = function () { screen.destroy() }
+
+    return screen
+}
+
+// Плитка актора
+export function actorTile(person, opts) {
+    opts = opts || {}
+    var img = person.profile_path ? Lampa.Api.img(person.profile_path, 'w276_and_h350_face') : './img/actor.svg'
+    var html = $(
+        '<div class="actors-tile selector">' +
+            '<div class="actors-tile__photo"><img src="./img/img_load.svg" /></div>' +
+            '<div class="actors-tile__name">' + escape(person.name) + '</div>' +
+            '<div class="actors-tile__sub">' + escape(opts.sub || '') + '</div>' +
+        '</div>'
+    )
+    if (person.favorite) html.addClass('actors-tile--favorite').append('<div class="actors-badge actors-badge--fav">&#9733;</div>')
+    if (opts.rank) html.append('<div class="actors-badge actors-badge--rank">' + opts.rank + '</div>')
+    if (person.new_count) html.append('<div class="actors-badge actors-badge--new">+' + person.new_count + '</div>')
+    if (opts.subscribed) html.addClass('actors-tile--subscribed')
+
+    var image = html.find('img')
+    image.on('load', function () { html.addClass('actors-tile--loaded') })
+    image.on('error', function () { image.attr('src', './img/actor.svg') })
+    image.attr('src', img)
+    return html
+}
+
+// Плитка фільму/серіалу
+export function workTile(credit, opts) {
+    opts = opts || {}
+    var title = credit.title || credit.name || ''
+    var y = (credit.release_date || credit.first_air_date || '').slice(0, 4)
+    var html = $(
+        '<div class="actors-work selector">' +
+            '<div class="actors-work__poster"><img src="./img/img_load.svg" /></div>' +
+            '<div class="actors-work__title">' + escape(title) + '</div>' +
+            '<div class="actors-work__meta">' + escape([y, opts.role || credit.character || ''].filter(Boolean).join(' · ')) + '</div>' +
+        '</div>'
+    )
+    if (credit.vote_average) html.append('<div class="actors-badge actors-badge--vote">' + (Math.round(credit.vote_average * 10) / 10) + '</div>')
+    if (opts.seen) html.addClass('actors-work--seen').append('<div class="actors-badge actors-badge--seen">&#10003; ' + escape(opts.seenText || '') + '</div>')
+    if (opts.label) html.append('<div class="actors-badge actors-badge--label">' + escape(opts.label) + '</div>')
+
+    var image = html.find('img')
+    image.on('error', function () { image.attr('src', './img/img_broken.svg') })
+    image.attr('src', credit.poster_path ? Lampa.Api.img(credit.poster_path, 'w300') : './img/img_broken.svg')
+
+    html.on('hover:enter', function () {
+        Lampa.Router.call('full', {
+            id: credit.id,
+            name: credit.name,
+            original_name: credit.original_name || (credit.media_type === 'tv' ? (credit.name || ' ') : undefined),
+            title: credit.title,
+            original_title: credit.original_title,
+            poster_path: credit.poster_path,
+            source: 'tmdb'
+        })
+    })
+    return html
+}

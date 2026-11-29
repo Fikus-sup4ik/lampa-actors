@@ -1,0 +1,1201 @@
+/* Lampa Actors plugin v1.0.0 */
+(function (exports) {
+
+    var css = ".actors-screen { padding: 1.5em 1.5em 3em; }\n.actors-toolbar { display: flex; flex-wrap: wrap; margin-bottom: 1.2em; }\n.actors-btn {\n    padding: 0.6em 1.2em; margin: 0 0.8em 0.8em 0; border-radius: 1em;\n    background: rgba(255,255,255,0.1); font-size: 1.1em; line-height: 1.3;\n}\n.actors-btn.focus, .actors-btn.hover { background: #fff; color: #000; }\n.actors-btn--active { background: rgba(255,255,255,0.3); }\n.actors-empty { padding: 3em 1em; font-size: 1.3em; opacity: 0.7; text-align: center; }\n.actors-section-title { font-size: 1.5em; font-weight: 600; margin: 1em 0 0.6em; }\n\n.actors-grid { display: flex; flex-wrap: wrap; }\n.actors-tile {\n    position: relative; width: 11em; margin: 0 1.2em 1.6em 0;\n    border-radius: 1em; padding: 0.4em; box-sizing: border-box;\n}\n.actors-tile__photo {\n    width: 100%; padding-bottom: 127%; position: relative; border-radius: 0.8em;\n    overflow: hidden; background: rgba(255,255,255,0.06);\n}\n.actors-tile__photo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\n.actors-tile__name { margin-top: 0.6em; font-size: 1.1em; font-weight: 600; line-height: 1.25; }\n.actors-tile__sub { font-size: 0.9em; opacity: 0.6; margin-top: 0.2em; min-height: 1.1em; }\n.actors-tile.focus, .actors-tile.hover { background: rgba(255,255,255,0.12); }\n.actors-tile.focus .actors-tile__photo { box-shadow: 0 0 0 0.25em #fff; }\n.actors-tile--favorite .actors-tile__photo { box-shadow: 0 0 0 0.2em #f5c518; }\n\n.actors-badge {\n    position: absolute; top: 0.8em; padding: 0.15em 0.5em; border-radius: 0.5em;\n    font-size: 0.9em; font-weight: 700; line-height: 1.3;\n}\n.actors-badge--fav { left: 0.8em; background: #f5c518; color: #000; }\n.actors-badge--new { right: 0.8em; background: #e53935; color: #fff; }\n.actors-badge--rank { left: 0.8em; background: rgba(0,0,0,0.7); color: #fff; }\n.actors-badge--vote { right: 0.8em; background: rgba(0,0,0,0.75); color: #fff; }\n.actors-badge--seen { left: 0.8em; background: #43a047; color: #fff; }\n.actors-badge--label { left: 0.8em; top: auto; bottom: 4.6em; background: #1e88e5; color: #fff; }\n\n.actors-work {\n    position: relative; width: 10em; margin: 0 1.2em 1.6em 0; padding: 0.4em;\n    border-radius: 1em; box-sizing: border-box;\n}\n.actors-work__poster {\n    width: 100%; padding-bottom: 150%; position: relative; border-radius: 0.8em;\n    overflow: hidden; background: rgba(255,255,255,0.06);\n}\n.actors-work__poster img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\n.actors-work__title { margin-top: 0.6em; font-size: 1em; font-weight: 600; line-height: 1.25; }\n.actors-work__meta { font-size: 0.85em; opacity: 0.6; margin-top: 0.2em; }\n.actors-work.focus, .actors-work.hover { background: rgba(255,255,255,0.12); }\n.actors-work.focus .actors-work__poster { box-shadow: 0 0 0 0.25em #fff; }\n.actors-work--seen .actors-work__poster img { opacity: 0.55; }\n\n.button--actors-sub.actors-sub--active:not(.focus) { color: #f5c518; }\n\n.full-person { position: relative; }\n.actors-person__bell { display: none; position: absolute; top: 0.3em; right: 0.3em; font-size: 0.9em; }\n.actors-person--subscribed .actors-person__bell { display: block; }\n.actors-person--favorite .full-person__photo { box-shadow: 0 0 0 0.2em #f5c518; }\n\n.actors-stats { display: flex; flex-wrap: wrap; }\n.actors-stat {\n    width: 15em; margin: 0 1em 1em 0; padding: 1em; border-radius: 1em;\n    background: rgba(255,255,255,0.07); box-sizing: border-box;\n}\n.actors-stat.focus { background: rgba(255,255,255,0.2); }\n.actors-stat__label { opacity: 0.6; font-size: 0.9em; }\n.actors-stat__value { font-size: 1.5em; font-weight: 700; margin-top: 0.3em; }\n\n.actors-fav-block { display: flex; align-items: center; padding: 1em; border-radius: 1em; background: rgba(245,197,24,0.12); }\n.actors-tg-link { margin-top: 1em; font-size: 1.1em; word-break: break-all; opacity: 0.85; }\n";
+
+    // Локалізація. Українська — мова за замовчуванням (фолбек), далі en, ru.
+    // Lampa.Lang.translate() при відсутньому ключі падає на 'ru', тому для власних
+    // рядків використовуємо t(), який падає на 'uk'.
+
+    var STRINGS = {
+      actors_title: {
+        uk: 'Мої актори',
+        en: 'My actors',
+        ru: 'Мои актёры'
+      },
+      actors_plugin_name: {
+        uk: 'Актори',
+        en: 'Actors',
+        ru: 'Актёры'
+      },
+      actors_subscribe: {
+        uk: 'Підписатися',
+        en: 'Subscribe',
+        ru: 'Подписаться'
+      },
+      actors_unsubscribe: {
+        uk: 'Відписатися',
+        en: 'Unsubscribe',
+        ru: 'Отписаться'
+      },
+      actors_subscribed: {
+        uk: 'Ви підписалися на',
+        en: 'Subscribed to',
+        ru: 'Вы подписались на'
+      },
+      actors_unsubscribed: {
+        uk: 'Ви відписалися від',
+        en: 'Unsubscribed from',
+        ru: 'Вы отписались от'
+      },
+      actors_favorite: {
+        uk: 'Улюблений актор',
+        en: 'Favorite actor',
+        ru: 'Любимый актёр'
+      },
+      actors_favorite_set: {
+        uk: 'Зробити улюбленим',
+        en: 'Make favorite',
+        ru: 'Сделать любимым'
+      },
+      actors_favorite_unset: {
+        uk: 'Прибрати з улюблених',
+        en: 'Remove from favorite',
+        ru: 'Убрать из любимых'
+      },
+      actors_rate: {
+        uk: 'Моя оцінка',
+        en: 'My rating',
+        ru: 'Моя оценка'
+      },
+      actors_rate_none: {
+        uk: 'Без оцінки',
+        en: 'No rating',
+        ru: 'Без оценки'
+      },
+      actors_best: {
+        uk: 'Найкращий актор для мене',
+        en: 'My best actor',
+        ru: 'Лучший актёр для меня'
+      },
+      actors_empty: {
+        uk: 'Ви ще ні на кого не підписані. Відкрийте сторінку актора й натисніть «Підписатися».',
+        en: 'No subscriptions yet. Open an actor page and press "Subscribe".',
+        ru: 'Вы ещё ни на кого не подписаны. Откройте страницу актёра и нажмите «Подписаться».'
+      },
+      actors_sort: {
+        uk: 'Сортування',
+        en: 'Sort',
+        ru: 'Сортировка'
+      },
+      actors_sort_name: {
+        uk: 'За ім\'ям',
+        en: 'By name',
+        ru: 'По имени'
+      },
+      actors_sort_date: {
+        uk: 'За датою підписки',
+        en: 'By subscription date',
+        ru: 'По дате подписки'
+      },
+      actors_sort_new: {
+        uk: 'За новими роботами',
+        en: 'By new works',
+        ru: 'По новым работам'
+      },
+      actors_sort_rating: {
+        uk: 'За моєю оцінкою',
+        en: 'By my rating',
+        ru: 'По моей оценке'
+      },
+      actors_new_works: {
+        uk: 'нових',
+        en: 'new',
+        ru: 'новых'
+      },
+      actors_open: {
+        uk: 'Відкрити сторінку',
+        en: 'Open page',
+        ru: 'Открыть страницу'
+      },
+      actors_actions: {
+        uk: 'Дії',
+        en: 'Actions',
+        ru: 'Действия'
+      },
+      actors_long_hint: {
+        uk: 'Утримуйте OK на акторі для підписки',
+        en: 'Hold OK on an actor to subscribe',
+        ru: 'Удерживайте OK на актёре для подписки'
+      },
+      actors_top: {
+        uk: 'Топ акторів',
+        en: 'Top actors',
+        ru: 'Топ актёров'
+      },
+      actors_top_day: {
+        uk: 'Тренд дня',
+        en: 'Trending today',
+        ru: 'Тренд дня'
+      },
+      actors_top_week: {
+        uk: 'Тренд тижня',
+        en: 'Trending this week',
+        ru: 'Тренд недели'
+      },
+      actors_top_popular: {
+        uk: 'Популярні',
+        en: 'Popular',
+        ru: 'Популярные'
+      },
+      actors_top_mine: {
+        uk: 'Мій рейтинг',
+        en: 'My ranking',
+        ru: 'Мой рейтинг'
+      },
+      actors_more: {
+        uk: 'Ще',
+        en: 'More',
+        ru: 'Ещё'
+      },
+      actors_feed: {
+        uk: 'Нове від моїх акторів',
+        en: 'New from my actors',
+        ru: 'Новое от моих актёров'
+      },
+      actors_common: {
+        uk: 'Спільні фільми',
+        en: 'Films together',
+        ru: 'Совместные фильмы'
+      },
+      actors_common_pick: {
+        uk: 'Оберіть другого актора',
+        en: 'Pick a second actor',
+        ru: 'Выберите второго актёра'
+      },
+      actors_common_none: {
+        uk: 'Спільних робіт не знайдено',
+        en: 'No shared works found',
+        ru: 'Совместных работ не найдено'
+      },
+      actors_common_need_two: {
+        uk: 'Потрібно щонайменше дві підписки',
+        en: 'At least two subscriptions are needed',
+        ru: 'Нужно минимум две подписки'
+      },
+      actors_stats: {
+        uk: 'Статистика актора',
+        en: 'Actor statistics',
+        ru: 'Статистика актёра'
+      },
+      actors_stats_works: {
+        uk: 'Кількість робіт',
+        en: 'Works',
+        ru: 'Количество работ'
+      },
+      actors_stats_movies: {
+        uk: 'Фільмів',
+        en: 'Movies',
+        ru: 'Фильмов'
+      },
+      actors_stats_tv: {
+        uk: 'Серіалів',
+        en: 'TV shows',
+        ru: 'Сериалов'
+      },
+      actors_stats_avg: {
+        uk: 'Середній рейтинг TMDB',
+        en: 'Average TMDB rating',
+        ru: 'Средний рейтинг TMDB'
+      },
+      actors_stats_best: {
+        uk: 'Найкращий фільм',
+        en: 'Best film',
+        ru: 'Лучший фильм'
+      },
+      actors_stats_latest: {
+        uk: 'Найновіша робота',
+        en: 'Latest work',
+        ru: 'Новейшая работа'
+      },
+      actors_stats_years: {
+        uk: 'Роки активності',
+        en: 'Years active',
+        ru: 'Годы активности'
+      },
+      actors_stats_seen: {
+        uk: 'Ви бачили',
+        en: 'You have seen',
+        ru: 'Вы видели'
+      },
+      actors_filmography: {
+        uk: 'Фільмографія з фільтрами',
+        en: 'Filtered filmography',
+        ru: 'Фильмография с фильтрами'
+      },
+      actors_filter_type: {
+        uk: 'Тип',
+        en: 'Type',
+        ru: 'Тип'
+      },
+      actors_filter_all: {
+        uk: 'Усі',
+        en: 'All',
+        ru: 'Все'
+      },
+      actors_filter_movie: {
+        uk: 'Фільми',
+        en: 'Movies',
+        ru: 'Фильмы'
+      },
+      actors_filter_tv: {
+        uk: 'Серіали',
+        en: 'TV shows',
+        ru: 'Сериалы'
+      },
+      actors_filter_years: {
+        uk: 'Роки',
+        en: 'Years',
+        ru: 'Годы'
+      },
+      actors_filter_rating: {
+        uk: 'Мінімальний рейтинг',
+        en: 'Minimum rating',
+        ru: 'Минимальный рейтинг'
+      },
+      actors_filter_lead: {
+        uk: 'Тільки головні ролі',
+        en: 'Leading roles only',
+        ru: 'Только главные роли'
+      },
+      actors_filter_any: {
+        uk: 'Будь-які',
+        en: 'Any',
+        ru: 'Любые'
+      },
+      actors_filter_yes: {
+        uk: 'Так',
+        en: 'Yes',
+        ru: 'Да'
+      },
+      actors_filter_no: {
+        uk: 'Ні',
+        en: 'No',
+        ru: 'Нет'
+      },
+      actors_seen: {
+        uk: 'Бачили',
+        en: 'Seen',
+        ru: 'Видели'
+      },
+      actors_nothing: {
+        uk: 'Нічого не знайдено',
+        en: 'Nothing found',
+        ru: 'Ничего не найдено'
+      },
+      actors_settings: {
+        uk: 'Актори',
+        en: 'Actors',
+        ru: 'Актёры'
+      },
+      actors_server: {
+        uk: 'Адреса сервера',
+        en: 'Server address',
+        ru: 'Адрес сервера'
+      },
+      actors_server_descr: {
+        uk: 'Потрібна лише для Telegram-сповіщень і синхронізації',
+        en: 'Needed only for Telegram notifications and sync',
+        ru: 'Нужен только для Telegram-уведомлений и синхронизации'
+      },
+      actors_tg_connect: {
+        uk: 'Підключити Telegram',
+        en: 'Connect Telegram',
+        ru: 'Подключить Telegram'
+      },
+      actors_tg_connected: {
+        uk: 'Telegram підключено',
+        en: 'Telegram connected',
+        ru: 'Telegram подключён'
+      },
+      actors_tg_disconnect: {
+        uk: 'Відключити Telegram на цьому пристрої',
+        en: 'Disconnect Telegram on this device',
+        ru: 'Отключить Telegram на этом устройстве'
+      },
+      actors_tg_scan: {
+        uk: 'Відскануйте QR-код телефоном або відкрийте посилання',
+        en: 'Scan the QR code with your phone or open the link',
+        ru: 'Отсканируйте QR-код телефоном или откройте ссылку'
+      },
+      actors_tg_text: {
+        uk: 'Бот надішле підтвердження, а це вікно закриється автоматично. Код діє 10 хвилин.',
+        en: 'The bot will confirm and this window will close automatically. The code is valid for 10 minutes.',
+        ru: 'Бот пришлёт подтверждение, а это окно закроется автоматически. Код действует 10 минут.'
+      },
+      actors_tg_expired: {
+        uk: 'Код прострочено, спробуйте ще раз',
+        en: 'Code expired, try again',
+        ru: 'Код истёк, попробуйте ещё раз'
+      },
+      actors_tg_no_server: {
+        uk: 'Спершу вкажіть адресу сервера',
+        en: 'Set the server address first',
+        ru: 'Сначала укажите адрес сервера'
+      },
+      actors_server_error: {
+        uk: 'Сервер недоступний',
+        en: 'Server unavailable',
+        ru: 'Сервер недоступен'
+      },
+      actors_sync_now: {
+        uk: 'Синхронізувати зараз',
+        en: 'Sync now',
+        ru: 'Синхронизировать сейчас'
+      },
+      actors_synced: {
+        uk: 'Синхронізовано',
+        en: 'Synced',
+        ru: 'Синхронизировано'
+      },
+      actors_birthday: {
+        uk: 'Сповіщати про дні народження',
+        en: 'Birthday notifications',
+        ru: 'Уведомлять о днях рождения'
+      },
+      actors_main_rows: {
+        uk: 'Блоки на головній',
+        en: 'Rows on the home screen',
+        ru: 'Блоки на главной'
+      },
+      actors_export: {
+        uk: 'Експорт підписок (JSON)',
+        en: 'Export subscriptions (JSON)',
+        ru: 'Экспорт подписок (JSON)'
+      },
+      actors_export_done: {
+        uk: 'JSON скопійовано в буфер обміну',
+        en: 'JSON copied to clipboard',
+        ru: 'JSON скопирован в буфер обмена'
+      },
+      actors_export_tg: {
+        uk: 'Також надіслано в Telegram',
+        en: 'Also sent to Telegram',
+        ru: 'Также отправлено в Telegram'
+      },
+      actors_import: {
+        uk: 'Імпорт підписок (JSON)',
+        en: 'Import subscriptions (JSON)',
+        ru: 'Импорт подписок (JSON)'
+      },
+      actors_import_done: {
+        uk: 'Імпортовано підписок:',
+        en: 'Subscriptions imported:',
+        ru: 'Импортировано подписок:'
+      },
+      actors_import_error: {
+        uk: 'Невірний JSON',
+        en: 'Invalid JSON',
+        ru: 'Неверный JSON'
+      },
+      actors_device: {
+        uk: 'ID пристрою',
+        en: 'Device ID',
+        ru: 'ID устройства'
+      }
+    };
+    function code() {
+      var c = window.Lampa && Lampa.Storage ? Lampa.Storage.get('language', 'uk') : 'uk';
+      return typeof c === 'string' ? c : 'uk';
+    }
+    function t(key) {
+      var s = STRINGS[key];
+      if (!s) return Lampa.Lang.translate(key);
+      return s[code()] || s.uk || s.en || key;
+    }
+    function register() {
+      Lampa.Lang.add(STRINGS);
+    }
+
+    // Дрібні ES5-безпечні утиліти (без Object.assign, Array.find тощо)
+
+    function now() {
+      return new Date().getTime();
+    }
+    function uuid() {
+      var d = now();
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+        var r = (d + Math.random() * 16) % 16 | 0;
+        d = Math.floor(d / 16);
+        return (c === 'x' ? r : r & 0x3 | 0x8).toString(16);
+      });
+    }
+    function escape(str) {
+      return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function creditKey(credit) {
+      return (credit.media_type || (credit.first_air_date || credit.name ? 'tv' : 'movie')) + ':' + credit.id;
+    }
+
+    // Локальне сховище підписок (Lampa.Storage). Працює без сервера.
+    // Запис підписки:
+    // { id, name, profile_path, known_for_department, added, updated, deleted, favorite, rating, new_count }
+    // deleted=true — «надгробок» для синхронізації (last-write-wins за updated).
+
+    var KEY_SUBS = 'actors_subs';
+    var KEY_DEVICE = 'actors_device_id';
+    var KEY_SNAP = 'actors_snapshots';
+    var bus = Lampa.Subscribe();
+    function read() {
+      var list = Lampa.Storage.get(KEY_SUBS, '[]');
+      return Object.prototype.toString.call(list) === '[object Array]' ? list : [];
+    }
+    function write(list, silent) {
+      Lampa.Storage.set(KEY_SUBS, list);
+      if (!silent) bus.send('change', {
+        list: list
+      });
+    }
+    function indexOf(list, id) {
+      for (var i = 0; i < list.length; i++) if (list[i].id == id) return i;
+      return -1;
+    }
+    function deviceId() {
+      var id = Lampa.Storage.get(KEY_DEVICE, '');
+      if (!id) {
+        id = uuid();
+        Lampa.Storage.set(KEY_DEVICE, id);
+      }
+      return id;
+    }
+
+    // Активні підписки
+    function list() {
+      return read().filter(function (s) {
+        return !s.deleted;
+      });
+    }
+    function get$1(id) {
+      var l = read(),
+        i = indexOf(l, id);
+      return i >= 0 && !l[i].deleted ? l[i] : null;
+    }
+    function isSubscribed(id) {
+      return !!get$1(id);
+    }
+    function personFields(p) {
+      return {
+        id: parseInt(p.id, 10),
+        name: p.name || p.original_name || '',
+        profile_path: p.profile_path || '',
+        known_for_department: p.known_for_department || 'Acting'
+      };
+    }
+    function subscribe(person) {
+      var l = read(),
+        i = indexOf(l, person.id),
+        t = now();
+      var base = personFields(person);
+      if (i >= 0) {
+        var s = l[i];
+        s.name = base.name || s.name;
+        s.profile_path = base.profile_path || s.profile_path;
+        if (s.deleted) {
+          s.deleted = false;
+          s.added = t;
+          s.new_count = 0;
+        }
+        s.updated = t;
+      } else {
+        base.added = t;
+        base.updated = t;
+        base.deleted = false;
+        base.favorite = false;
+        base.rating = 0;
+        base.new_count = 0;
+        l.push(base);
+      }
+      write(l);
+      bus.send('subscribe', {
+        id: base.id
+      });
+    }
+    function unsubscribe(id) {
+      var l = read(),
+        i = indexOf(l, id);
+      if (i < 0) return;
+      l[i].deleted = true;
+      l[i].favorite = false;
+      l[i].updated = now();
+      write(l);
+      bus.send('unsubscribe', {
+        id: parseInt(id, 10)
+      });
+    }
+    function toggle(person) {
+      if (isSubscribed(person.id)) {
+        unsubscribe(person.id);
+        return false;
+      }
+      subscribe(person);
+      return true;
+    }
+
+    // Улюблений актор — лише один. Якщо ще не підписані — підписуємо.
+    function setFavorite(person, value) {
+      if (value && !isSubscribed(person.id)) subscribe(person);
+      var l = read(),
+        t = now();
+      for (var i = 0; i < l.length; i++) {
+        var on = value && l[i].id == person.id;
+        if (l[i].favorite !== on) {
+          l[i].favorite = on;
+          l[i].updated = t;
+        }
+      }
+      write(l);
+    }
+    function setRating(person, rating) {
+      if (!isSubscribed(person.id)) subscribe(person);
+      var l = read(),
+        i = indexOf(l, person.id);
+      l[i].rating = Math.max(0, Math.min(10, parseInt(rating, 10) || 0));
+      l[i].updated = now();
+      write(l);
+    }
+    function setNewCount(id, count) {
+      var l = read(),
+        i = indexOf(l, id);
+      if (i < 0 || l[i].new_count === count) return;
+      l[i].new_count = count;
+      write(l, true);
+    }
+
+    // Сортування для розділу «Мої актори». Улюблений завжди перший.
+    function sorted(mode) {
+      var l = list().slice();
+      l.sort(function (a, b) {
+        if (a.favorite !== b.favorite) return a.favorite ? -1 : 1;
+        if (mode === 'name') return (a.name || '').localeCompare(b.name || '');
+        if (mode === 'new') return (b.new_count || 0) - (a.new_count || 0) || b.added - a.added;
+        if (mode === 'rating') return (b.rating || 0) - (a.rating || 0) || (a.name || '').localeCompare(b.name || '');
+        return b.added - a.added;
+      });
+      return l;
+    }
+
+    // Знімки фільмографій для локального підрахунку «нових робіт»
+    function snapshots() {
+      var s = Lampa.Storage.get(KEY_SNAP, '{}');
+      return s && typeof s === 'object' ? s : {};
+    }
+    function saveSnapshot(id, keys) {
+      var s = snapshots();
+      s[id] = {
+        keys: keys,
+        time: now()
+      };
+      Lampa.Storage.set(KEY_SNAP, s);
+    }
+
+    // Меню дій над актором (Lampa.Select): підписка, улюблений, оцінка + розширення.
+
+    var extra = [];
+    function restore(name) {
+      return function () {
+        Lampa.Controller.toggle(name || 'content');
+      };
+    }
+    function notifyToggle(person, subscribed) {
+      Lampa.Noty.show(t(subscribed ? 'actors_subscribed' : 'actors_unsubscribed') + ' ' + person.name);
+    }
+    function openRating(person, onDone) {
+      var back = Lampa.Controller.enabled().name;
+      var cur = (get$1(person.id) || {}).rating || 0;
+      var items = [{
+        title: t('actors_rate_none'),
+        value: 0,
+        selected: cur === 0
+      }];
+      for (var i = 10; i >= 1; i--) items.push({
+        title: i + ' / 10',
+        value: i,
+        selected: cur === i
+      });
+      Lampa.Select.show({
+        title: t('actors_rate') + ': ' + person.name,
+        items: items,
+        onSelect: function onSelect(item) {
+          setRating(person, item.value);
+          restore(back)();
+          if (onDone) onDone();
+        },
+        onBack: restore(back)
+      });
+    }
+
+    // opts: { onChange, hideOpen }
+    function openActions(person, opts) {
+      opts = opts || {};
+      var back = Lampa.Controller.enabled().name;
+      var sub = get$1(person.id);
+      var items = [];
+      if (!opts.hideOpen) {
+        items.push({
+          title: t('actors_open'),
+          run: function run() {
+            Lampa.Router.call('actor', {
+              id: person.id,
+              name: person.name,
+              known_for_department: person.known_for_department || 'Acting'
+            });
+          }
+        });
+      }
+      items.push({
+        title: t(sub ? 'actors_unsubscribe' : 'actors_subscribe'),
+        run: function run() {
+          var on = toggle(person);
+          notifyToggle(person, on);
+        }
+      });
+      items.push({
+        title: t(sub && sub.favorite ? 'actors_favorite_unset' : 'actors_favorite_set'),
+        run: function run() {
+          setFavorite(person, !(sub && sub.favorite));
+        }
+      });
+      items.push({
+        title: t('actors_rate') + (sub && sub.rating ? ': ' + sub.rating + '/10' : ''),
+        submenu: true,
+        run: function run() {
+          openRating(person, opts.onChange);
+        }
+      });
+      for (var i = 0; i < extra.length; i++) {
+        var it = extra[i](person);
+        if (it) items.push(it);
+      }
+      Lampa.Select.show({
+        title: person.name,
+        items: items,
+        onSelect: function onSelect(item) {
+          restore(back)();
+          item.run();
+          if (!item.submenu && opts.onChange) opts.onChange();
+        },
+        onBack: restore(back)
+      });
+    }
+
+    // Кнопки «Підписатися/Відписатися» і «Дії» на сторінці актора.
+    // Сторінка актора (src/components/person.js) будує перший рядок з модулем Event,
+    // тому Lampa.Listener отримує подію 'line'; у e.line.person — екземпляр Person,
+    // його html містить .person-start__bottom з нативними кнопками.
+
+    var BELL = '<svg width="25" height="30" viewBox="0 0 25 30" fill="none" xmlns="http://www.w3.org/2000/svg">' + '<path d="M6.01892 24C6.27423 27.3562 9.07836 30 12.5 30C15.9216 30 18.7257 27.3562 18.981 24H15.9645C15.7219 25.6961 14.2632 27 12.5 27C10.7367 27 9.27804 25.6961 9.03542 24H6.01892Z" fill="currentColor"/>' + '<path class="actors-bell-fill" d="M3.81972 14.5957V10.2679C3.81972 5.41336 7.7181 1.5 12.5 1.5C17.2819 1.5 21.1803 5.41336 21.1803 10.2679V14.5957C21.1803 15.8462 21.5399 17.0709 22.2168 18.1213L23.0727 19.4494C24.2077 21.2106 22.9392 23.5 20.9098 23.5H4.09021C2.06084 23.5 0.792282 21.2106 1.9273 19.4494L2.78317 18.1213C3.46012 17.0709 3.81972 15.8462 3.81972 14.5957Z" stroke="currentColor" stroke-width="2.5" fill="transparent"/>' + '</svg>';
+    var DOTS = '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/></svg>';
+    function personData(p) {
+      return {
+        id: p.id,
+        name: p.name,
+        profile_path: p.profile_path,
+        known_for_department: p.known_for_department
+      };
+    }
+    function paint(button, id) {
+      var sub = get$1(id);
+      button.find('span').text(t(sub ? 'actors_unsubscribe' : 'actors_subscribe'));
+      button.find('.actors-bell-fill').attr('fill', sub ? 'currentColor' : 'transparent');
+      button.toggleClass('actors-sub--active', !!sub);
+    }
+    function inject(line) {
+      var personInstance = line.person;
+      if (!personInstance || !personInstance.data || !personInstance.render) return;
+      var root = personInstance.render();
+      var bottom = root.find('.person-start__bottom');
+      if (!bottom.length || bottom.find('.button--actors-sub').length) return;
+      var person = personData(personInstance.data);
+      var sub = $('<div class="full-start__button selector button--actors-sub">' + BELL + '<span></span></div>');
+      var more = $('<div class="full-start__button selector button--actors-more">' + DOTS + '<span>' + t('actors_actions') + '</span></div>');
+      paint(sub, person.id);
+      sub.on('hover:enter', function () {
+        var on = toggle(person);
+        paint(sub, person.id);
+        notifyToggle(person, on);
+      });
+      sub.on('hover:long', function () {
+        openActions(person, {
+          hideOpen: true,
+          onChange: function onChange() {
+            paint(sub, person.id);
+          }
+        });
+      });
+      more.on('hover:enter', function () {
+        openActions(person, {
+          hideOpen: true,
+          onChange: function onChange() {
+            paint(sub, person.id);
+          }
+        });
+      });
+
+      // Рядок (items/line/base.js) повертає фокус на line.last — оновлюємо його,
+      // щоб після закриття меню фокус лишався на нашій кнопці
+      sub.add(more).on('hover:focus hover:enter hover:hover', function (e) {
+        line.last = e.target;
+      });
+
+      // вставляємо перед нативною CUB-кнопкою (якщо вона є), інакше в кінець
+      var native = bottom.find('.button--subscribe');
+      if (native.length) native.before(sub);else bottom.append(sub);
+      sub.after(more);
+
+      // оновлюємо при зміні підписки з інших місць (бот, синхронізація)
+      var onChange = function onChange() {
+        paint(sub, person.id);
+      };
+      bus.follow('change', onChange);
+      root.on('remove', function () {
+        bus.remove('change', onChange);
+      });
+      personInstance.__actors_unfollow = function () {
+        bus.remove('change', onChange);
+      };
+    }
+    function init$4() {
+      Lampa.Listener.follow('line', function (e) {
+        if (!e.line || !e.line.person) return;
+        if (e.type === 'append' || e.type === 'visible' || e.type === 'toggle') inject(e.line);
+        if (e.type === 'destroy' && e.line.person.__actors_unfollow) e.line.person.__actors_unfollow();
+      });
+    }
+
+    // Список акторів у картці фільму (src/components/full/persons.js).
+    // Подія 'full' type='start' приходить ДО побудови рядків, тож ми додаємо в
+    // e.data.persons.cast[i].params.emit власні обробники. Utils.extendItemsParams
+    // не перезаписує наявні ключі, а модуль Callback у Person викликає onLong.
+    //  • утримання OK на акторі → меню дій (підписка, улюблений, оцінка…)
+    //  • бейдж-дзвіночок на підписаних акторах
+
+    function mark(el, id) {
+      var sub = get$1(id);
+      el.toggleClass('actors-person--subscribed', !!sub);
+      el.toggleClass('actors-person--favorite', !!(sub && sub.favorite));
+    }
+    function decorate(list) {
+      if (!list || !list.length) return;
+      for (var i = 0; i < list.length; i++) {
+        (function (item) {
+          if (!item || !item.id) return;
+          item.params = item.params || {};
+          item.params.emit = item.params.emit || {};
+          if (item.params.emit.__actors) return;
+          item.params.emit.__actors = true;
+          var el = null;
+          var onChange = function onChange() {
+            if (el) mark(el, item.id);
+          };
+          item.params.emit.onCreate = function () {
+            el = $(this.html);
+            el.append('<div class="actors-person__bell">&#128276;</div>');
+            mark(el, item.id);
+            bus.follow('change', onChange);
+          };
+          item.params.emit.onLong = function () {
+            openActions({
+              id: item.id,
+              name: item.name,
+              profile_path: item.profile_path,
+              known_for_department: item.known_for_department
+            });
+          };
+          item.params.emit.onDestroy = function () {
+            bus.remove('change', onChange);
+          };
+        })(list[i]);
+      }
+    }
+    function init$3() {
+      Lampa.Listener.follow('full', function (e) {
+        if (e.type !== 'start' || !e.data || !e.data.persons) return;
+        decorate(e.data.persons.cast);
+        if (e.data.persons.crew) decorate(e.data.persons.crew.filter(function (m) {
+          return m.job === 'Director';
+        }));
+      });
+    }
+
+    // TMDB через вбудований механізм Lampa (ключ, мова tmdb_lang, проксі — усе робить Lampa).
+    // Lampa.Api.sources.tmdb.get(method, params, ok, err, cache)
+
+    function source() {
+      return Lampa.Api.sources.tmdb;
+    }
+    function get(method, params, ok, err, cacheMinutes) {
+      source().get(method, params || {}, ok, err || function () {}, {
+        life: cacheMinutes
+      } );
+    }
+
+    // Фільмографія як акторa: масив cast з media_type, order, character
+    function credits(personId, ok, err) {
+      get('person/' + personId + '/combined_credits', {}, function (json) {
+        var cast = json && json.cast || [];
+        // прибираємо дублікати (одна робота може бути кілька разів з різними ролями)
+        var seen = {},
+          out = [];
+        for (var i = 0; i < cast.length; i++) {
+          var c = cast[i];
+          if (!c || !c.id || c.adult) continue;
+          var k = creditKey(c);
+          if (seen[k]) continue;
+          seen[k] = true;
+          out.push(c);
+        }
+        ok(out);
+      }, err, 60 * 6);
+    }
+
+    // Локальний підрахунок «нових робіт» без сервера.
+    // Перший знімок після підписки нічого не рахує (так само, як сервер нічого не надсилає).
+
+    var INTERVAL = 1000 * 60 * 60 * 12;
+    var KEY_LAST = 'actors_local_check';
+    var running = false;
+
+    // Чиста функція: { base: [...keys], fresh: [...keys] } + нові ключі → оновлений знімок
+    function applySnapshot(prev, keys) {
+      if (!prev || !prev.base) return {
+        base: keys.slice(),
+        fresh: []
+      };
+      var known = {},
+        i;
+      for (i = 0; i < prev.base.length; i++) known[prev.base[i]] = true;
+      for (i = 0; i < (prev.fresh || []).length; i++) known[prev.fresh[i]] = true;
+      var fresh = (prev.fresh || []).slice();
+      for (i = 0; i < keys.length; i++) if (!known[keys[i]]) fresh.push(keys[i]);
+      return {
+        base: prev.base,
+        fresh: fresh
+      };
+    }
+    function checkOne(sub, done) {
+      credits(sub.id, function (cast) {
+        var keys = cast.map(creditKey);
+        var snaps = snapshots();
+        var next = applySnapshot(snaps[sub.id] && snaps[sub.id].keys, keys);
+        saveSnapshot(sub.id, next);
+        setNewCount(sub.id, next.fresh.length);
+        done();
+      }, done);
+    }
+
+    // Скинути лічильник нових робіт (коли користувач відкрив сторінку актора)
+    function markSeen(id) {
+      var snaps = snapshots();
+      var s = snaps[id] && snaps[id].keys;
+      if (!s || !s.fresh || !s.fresh.length) return;
+      saveSnapshot(id, {
+        base: s.base.concat(s.fresh),
+        fresh: []
+      });
+      setNewCount(id, 0);
+      bus.send('change', {});
+    }
+    function run(force) {
+      if (running) return;
+      var last = Lampa.Storage.get(KEY_LAST, 0);
+      if (now() - last < INTERVAL) return;
+      running = true;
+      var queue = list().slice();
+      var _next = function next() {
+        var sub = queue.shift();
+        if (!sub) {
+          running = false;
+          Lampa.Storage.set(KEY_LAST, now());
+          bus.send('change', {});
+          return;
+        }
+        // невелика пауза між запитами, щоб не навантажувати TMDB з ТВ
+        setTimeout(function () {
+          checkOne(sub, _next);
+        }, 400);
+      };
+      _next();
+    }
+    function init$2() {
+      // новий підписник: одразу знімаємо базовий знімок
+      bus.follow('subscribe', function (e) {
+        var sub = get$1(e.id);
+        saveSnapshot(e.id, null);
+        if (sub) checkOne(sub, function () {});
+      });
+      Lampa.Listener.follow('activity', function (e) {
+        if (e.type === 'start' && e.component === 'actor' && e.object && e.object.id) markSeen(e.object.id);
+      });
+      setTimeout(function () {
+        run();
+      }, 15000);
+    }
+
+    // Налаштування плагіна (етап b додасть Telegram, етап d — експорт/імпорт)
+    function init$1(icon) {
+      Lampa.SettingsApi.addComponent({
+        component: 'actors',
+        name: t('actors_settings'),
+        icon: icon
+      });
+    }
+
+    // Базовий екран: скрол + панель кнопок + контролер пульта.
+    // Повна навігація стрілками/OK/Back через Lampa.Controller і глобальний Navigator.
+
+    function createScreen(component, object) {
+      var scroll = new Lampa.Scroll({
+        mask: true,
+        over: true,
+        step: 250
+      });
+      var root = $('<div class="actors-screen"></div>');
+      var toolbar = $('<div class="actors-toolbar"></div>');
+      var body = $('<div class="actors-body"></div>');
+      var last = null;
+      var _alive = true;
+      root.append(toolbar).append(body);
+      scroll.append(root);
+      var screen = {
+        scroll: scroll,
+        root: root,
+        toolbar: toolbar,
+        body: body,
+        network: new Lampa.Reguest(),
+        alive: function alive() {
+          return _alive;
+        },
+        // Кнопка панелі інструментів (сортування, фільтри, вкладки)
+        button: function button(title, onEnter, extraClass) {
+          var b = $('<div class="actors-btn selector ' + (extraClass || '') + '">' + escape(title) + '</div>');
+          b.on('hover:enter', onEnter);
+          screen.focusable(b);
+          toolbar.append(b);
+          return b;
+        },
+        // Реєструє елемент як фокусований з прокруткою до нього
+        focusable: function focusable(el) {
+          el.on('hover:focus', function () {
+            last = el[0];
+            scroll.update(el, true);
+          });
+          return el;
+        },
+        clear: function clear() {
+          body.empty();
+          last = null;
+        },
+        empty: function empty(text) {
+          body.empty().append('<div class="actors-empty">' + escape(text) + '</div>');
+        },
+        // Перезібрати колекцію фокуса (після перерендеру)
+        refresh: function refresh() {
+          if (Lampa.Controller.enabled().name === 'content') {
+            Lampa.Controller.collectionSet(scroll.render());
+            Lampa.Controller.collectionFocus(last || false, scroll.render());
+          }
+        },
+        start: function start() {
+          Lampa.Controller.add('content', {
+            toggle: function toggle() {
+              Lampa.Controller.collectionSet(scroll.render());
+              Lampa.Controller.collectionFocus(last || false, scroll.render());
+            },
+            left: function left() {
+              if (Navigator.canmove('left')) Navigator.move('left');else Lampa.Controller.toggle('menu');
+            },
+            right: function right() {
+              Navigator.move('right');
+            },
+            up: function up() {
+              if (Navigator.canmove('up')) Navigator.move('up');else Lampa.Controller.toggle('head');
+            },
+            down: function down() {
+              if (Navigator.canmove('down')) Navigator.move('down');
+            },
+            back: function back() {
+              Lampa.Activity.backward();
+            }
+          });
+          Lampa.Controller.toggle('content');
+        },
+        destroy: function destroy() {
+          _alive = false;
+          screen.network.clear();
+          scroll.destroy();
+          root.remove();
+        }
+      };
+
+      // Контракт Lampa-компонента
+      component.render = function () {
+        return scroll.render();
+      };
+      component.start = function () {
+        screen.start();
+      };
+      component.pause = function () {};
+      component.stop = function () {};
+      component.destroy = function () {
+        screen.destroy();
+      };
+      return screen;
+    }
+
+    // Плитка актора
+    function actorTile(person, opts) {
+      opts = opts || {};
+      var img = person.profile_path ? Lampa.Api.img(person.profile_path, 'w276_and_h350_face') : './img/actor.svg';
+      var html = $('<div class="actors-tile selector">' + '<div class="actors-tile__photo"><img src="./img/img_load.svg" /></div>' + '<div class="actors-tile__name">' + escape(person.name) + '</div>' + '<div class="actors-tile__sub">' + escape(opts.sub || '') + '</div>' + '</div>');
+      if (person.favorite) html.addClass('actors-tile--favorite').append('<div class="actors-badge actors-badge--fav">&#9733;</div>');
+      if (opts.rank) html.append('<div class="actors-badge actors-badge--rank">' + opts.rank + '</div>');
+      if (person.new_count) html.append('<div class="actors-badge actors-badge--new">+' + person.new_count + '</div>');
+      if (opts.subscribed) html.addClass('actors-tile--subscribed');
+      var image = html.find('img');
+      image.on('load', function () {
+        html.addClass('actors-tile--loaded');
+      });
+      image.on('error', function () {
+        image.attr('src', './img/actor.svg');
+      });
+      image.attr('src', img);
+      return html;
+    }
+
+    // Розділ «Мої актори»: сітка підписок, сортування (ім'я / дата / нові роботи / оцінка).
+    // Улюблений актор завжди перший і з бейджем ★.
+
+    var KEY_SORT = 'actors_sort';
+    var extraButtons = [];
+    function sortTitle(mode) {
+      return t('actors_sort') + ': ' + t('actors_sort_' + mode);
+    }
+    function MyActors(object) {
+      var self = this;
+      var screen = createScreen(this);
+      var mode = Lampa.Storage.get(KEY_SORT, 'date');
+      var grid;
+      function draw() {
+        screen.clear();
+        var subs = sorted(mode);
+        if (!subs.length) {
+          screen.empty(t('actors_empty'));
+          return;
+        }
+        grid = $('<div class="actors-grid"></div>');
+        subs.forEach(function (s) {
+          var sub = [];
+          if (s.rating) sub.push(s.rating + '/10');
+          if (s.new_count) sub.push('+' + s.new_count + ' ' + t('actors_new_works'));
+          var tile = actorTile(s, {
+            sub: sub.join(' · ')
+          });
+          tile.on('hover:enter', function () {
+            Lampa.Router.call('actor', {
+              id: s.id,
+              name: s.name,
+              known_for_department: s.known_for_department
+            });
+          });
+          tile.on('hover:long', function () {
+            openActions(s, {
+              onChange: redraw
+            });
+          });
+          screen.focusable(tile);
+          grid.append(tile);
+        });
+        screen.body.append(grid);
+      }
+      function redraw() {
+        draw();
+        screen.refresh();
+      }
+      var sortBtn;
+      this.create = function () {
+        sortBtn = screen.button(sortTitle(mode), function () {
+          var modes = ['date', 'name', 'new', 'rating'];
+          Lampa.Select.show({
+            title: t('actors_sort'),
+            items: modes.map(function (m) {
+              return {
+                title: t('actors_sort_' + m),
+                value: m,
+                selected: m === mode
+              };
+            }),
+            onSelect: function onSelect(item) {
+              mode = item.value;
+              Lampa.Storage.set(KEY_SORT, mode);
+              sortBtn.text(sortTitle(mode));
+              Lampa.Controller.toggle('content');
+              redraw();
+            },
+            onBack: function onBack() {
+              Lampa.Controller.toggle('content');
+            }
+          });
+        });
+        extraButtons.forEach(function (b) {
+          var def = b();
+          if (def) screen.button(def.title, def.onEnter);
+        });
+        draw();
+        bus.follow('change', onChange);
+        return this.render();
+      };
+      var timer;
+      function onChange() {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          if (screen.alive()) redraw();
+        }, 100);
+      }
+      var baseDestroy = this.destroy;
+      this.destroy = function () {
+        clearTimeout(timer);
+        bus.remove('change', onChange);
+        baseDestroy.call(self);
+      };
+    }
+
+    // Точка входу плагіна «Актори» для Lampa.
+
+    var ICON = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' + '<circle cx="9" cy="8" r="3.6" stroke="currentColor" stroke-width="2"/>' + '<path d="M2.5 20c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' + '<path d="M17.5 4.5l1.1 2.2 2.4.35-1.75 1.7.42 2.4-2.17-1.14-2.17 1.14.42-2.4-1.75-1.7 2.4-.35z" fill="currentColor"/>' + '</svg>';
+    var MENU_ICON = ICON;
+    function addMenu() {
+      var item = $('<li class="menu__item selector" data-action="actors_my">' + '<div class="menu__ico">' + ICON + '</div>' + '<div class="menu__text">' + t('actors_title') + '</div>' + '</li>');
+      item.on('hover:enter', function () {
+        Lampa.Activity.push({
+          url: '',
+          title: t('actors_title'),
+          component: 'actors_my',
+          page: 1
+        });
+      });
+      $('.menu .menu__list').eq(0).append(item);
+    }
+    function init() {
+      register();
+      $('body').append('<style id="actors-plugin-css">' + css + '</style>');
+      deviceId();
+      Lampa.Component.add('actors_my', MyActors);
+      init$4();
+      init$3();
+      init$2();
+      init$1(ICON);
+      addMenu();
+    }
+    function start() {
+      window.actors_plugin_ready = true;
+      if (window.appready) init();else Lampa.Listener.follow('app', function (e) {
+        if (e.type === 'ready') init();
+      });
+    }
+    if (!window.actors_plugin_ready) start();
+
+    exports.MENU_ICON = MENU_ICON;
+
+    return exports;
+
+})({});
