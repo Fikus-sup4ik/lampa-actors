@@ -137,3 +137,5 @@
 .actors-photo-full { text-align: center; }
 .actors-photo-full img { max-width: 100%; max-height: 75vh; border-radius: 1em; }
 .actors-work .actors-badge--label { top: 0.8em; bottom: auto; left: 0.8em; right: auto; background: rgba(30,136,229,0.95); }
+.actors-row__loading { opacity: 0.5; padding: 1em 0.2em 2em; }
+.actors-row__line .actors-tile { flex: 0 0 10em; width: 10em; margin-right: 1.2em; }

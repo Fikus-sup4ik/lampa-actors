@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { stats, applyFilter, common, isNoise, yearRange } from '../src/filmography.js'
+import { stats, applyFilter, common, isNoise, yearRange, rankCostars } from '../src/filmography.js'
 import { applySnapshot } from '../src/local_check.js'
 import { parse } from '../src/backup.js'
 import * as store from '../src/store.js'
@@ -124,5 +124,26 @@ describe('backup.parse', () => {
     const existing = { 6384: { name: 'Кіану Рівз', rating: 9, favorite: true, added: 5 } }
     const [r] = parse('[{"id":6384,"name":"Keanu"}]', (id) => existing[id])
     expect(r).toMatchObject({ name: 'Кіану Рівз', rating: 9, favorite: true, added: 5, deleted: false })
+  })
+})
+
+describe('rankCostars', () => {
+  const p = (id, order = 1, extra = {}) => ({ id, name: 'P' + id, order, popularity: id, ...extra })
+  it('counts shared works, skips self, extras and noise, sorts by count then popularity', () => {
+    const works = [
+      { credit: { title: 'Matrix' }, cast: [p(6384, 0), p(2975), p(530, 2), p(999, 40)] },
+      { credit: { title: 'Reloaded' }, cast: [p(6384, 0), p(2975), p(530, 3), p(999, 41), p(2975, 5)] },
+      { credit: { title: 'Revolutions' }, cast: [p(6384, 0), p(2975), p(77, 1, { character: 'Self' })] },
+      { credit: { name: 'Show' }, cast: [p(530, 1), p(77, 1, { character: 'Self' })] },
+    ]
+    const r = rankCostars(6384, works)
+    expect(r.map((e) => [e.person.id, e.count])).toEqual([[2975, 3], [530, 3]])
+    expect(r[0].works).toEqual(['Matrix', 'Reloaded', 'Revolutions']) // дубль в одній роботі не рахується двічі
+    expect(r.find((e) => e.person.id === 999)).toBeUndefined() // масовка (order 40+)
+  })
+  it('respects minCount and limit', () => {
+    const works = [{ credit: { title: 'A' }, cast: [p(1), p(2)] }, { credit: { title: 'B' }, cast: [p(1)] }]
+    expect(rankCostars(0, works).map((e) => e.person.id)).toEqual([1])
+    expect(rankCostars(0, works, { minCount: 1, limit: 1 }).map((e) => e.person.id)).toEqual([1])
   })
 })

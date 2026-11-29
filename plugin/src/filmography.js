@@ -95,3 +95,35 @@ export function yearRange(cast) {
     }
     return { min: min, max: max }
 }
+
+// «Часто знімається з»: works = [{ credit, cast: [{ id, name, profile_path, order, popularity }] }]
+// Рахуємо лише помітні ролі (order < maxOrder), щоб масовка не потрапляла в рейтинг.
+export function rankCostars(selfId, works, opts) {
+    opts = opts || {}
+    var maxOrder = opts.maxOrder || 15
+    var minCount = opts.minCount || 2
+    var limit = opts.limit || 15
+    var byId = {}
+    for (var i = 0; i < works.length; i++) {
+        var w = works[i]
+        var seenHere = {}
+        var cast = w.cast || []
+        for (var j = 0; j < cast.length; j++) {
+            var p = cast[j]
+            if (!p || !p.id || p.id == selfId || seenHere[p.id]) continue
+            if (typeof p.order === 'number' && p.order >= maxOrder) continue
+            if (isNoise(p)) continue
+            seenHere[p.id] = true
+            var e = byId[p.id]
+            if (!e) {
+                e = byId[p.id] = { person: { id: p.id, name: p.name, profile_path: p.profile_path, known_for_department: p.known_for_department || 'Acting' }, count: 0, popularity: p.popularity || 0, works: [] }
+            }
+            e.count++
+            e.works.push(w.credit.title || w.credit.name || '')
+        }
+    }
+    var list = []
+    for (var k in byId) if (byId[k].count >= minCount) list.push(byId[k])
+    list.sort(function (a, b) { return b.count - a.count || b.popularity - a.popularity })
+    return list.slice(0, limit)
+}

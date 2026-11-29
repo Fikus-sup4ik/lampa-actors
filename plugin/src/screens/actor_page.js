@@ -3,9 +3,9 @@
 import * as store from '../store'
 import * as tmdb from '../api/tmdb'
 import * as seen from '../seen'
-import { stats, isNoise } from '../filmography'
+import { stats, isNoise, rankCostars } from '../filmography'
 import { t, tmdbLang } from '../lang'
-import { createScreen, workTile } from '../ui/screen'
+import { createScreen, workTile, actorTile } from '../ui/screen'
 import { openRating, notifyToggle } from '../ui/actions'
 import { pickSecond } from './common'
 import { escape, creditKey } from '../utils'
@@ -188,8 +188,11 @@ export function ActorPage(object) {
 
     // ---------- рядки ----------
 
-    function row(title, items, make, more) {
-        if (!items.length) return
+    function row(title, items, make, more, slot) {
+        if (!items.length) {
+            if (slot) slot.remove()
+            return
+        }
         var wrap = $('<div class="actors-row"><div class="actors-row__head"><div class="actors-row__title"></div><div class="actors-row__count"></div></div></div>')
         wrap.find('.actors-row__title').text(title)
         wrap.find('.actors-row__count').text(items.length)
@@ -218,7 +221,64 @@ export function ActorPage(object) {
         }
         hs.append(line)
         wrap.append(hs.render())
-        screen.body.append(wrap)
+        if (slot) slot.replaceWith(wrap)
+        else screen.body.append(wrap)
+    }
+
+    // ---------- «Часто знімається з» (рахуємо самі: TMDB такого списку не має) ----------
+
+    var COSTAR_WORKS = 25
+    var COSTAR_PARALLEL = 3
+
+    function costarTile(e) {
+        var el = actorTile(e.person, { sub: t('actors_costar_together') + ': ' + e.count })
+        el.attr('title', e.works.slice(0, 5).join(', '))
+        el.on('hover:enter', function () {
+            Lampa.Router.call('actor', { id: e.person.id, name: e.person.name, known_for_department: e.person.known_for_department })
+        })
+        // утримання OK — одразу спільні роботи двох акторів
+        el.on('hover:long', function () {
+            Lampa.Activity.push({
+                url: '', title: person.name + ' + ' + e.person.name, component: 'actors_common',
+                a: { id: personId, name: person.name }, b: { id: e.person.id, name: e.person.name }, page: 1
+            })
+        })
+        return el
+    }
+
+    function loadCostars(slot, works) {
+        var queue = works.slice(0, COSTAR_WORKS)
+        var results = []
+        var active = 0
+        var finished = false
+        if (!queue.length) return slot.remove()
+
+        function finish() {
+            if (finished || !screen.alive()) return
+            finished = true
+            var list = rankCostars(personId, results)
+            slot.removeClass('actors-row--loading')
+            row(t('actors_row_costars'), list, costarTile, null, slot)
+            screen.refresh()
+        }
+        function next() {
+            if (!screen.alive()) return
+            if (!queue.length) {
+                if (active === 0) finish()
+                return
+            }
+            var c = queue.shift()
+            active++
+            tmdb.castOf(c, function (castList) {
+                results.push({ credit: c, cast: castList })
+                active--
+                next()
+            }, function () {
+                active--
+                next()
+            })
+        }
+        for (var i = 0; i < COSTAR_PARALLEL; i++) next()
     }
 
     function credit(c, label) {
@@ -275,6 +335,17 @@ export function ActorPage(object) {
         })
 
         row(t('actors_row_known'), known.slice(0, 20), function (c) { return credit(c) })
+
+        // місце під «Часто знімається з» — заповнюється у фоні, сторінка не чекає
+        var costarSlot = $('<div class="actors-row actors-row--loading"><div class="actors-row__head"><div class="actors-row__title"></div></div><div class="actors-row__loading"></div></div>')
+        costarSlot.find('.actors-row__title').text(t('actors_row_costars'))
+        costarSlot.find('.actors-row__loading').text(t('actors_costar_loading'))
+        screen.body.append(costarSlot)
+        // для підрахунку — помітні ролі у відомих роботах, що вже вийшли
+        var forCostars = known.filter(function (c) {
+            return dateOf(c) && dateOf(c) <= today() && (typeof c.order !== 'number' || c.order < 10)
+        })
+        loadCostars(costarSlot, forCostars)
 
         var released = clean.filter(function (c) { return dateOf(c) && dateOf(c) <= now })
         row(t('actors_filter_movie'), released.filter(function (c) { return c.media_type !== 'tv' }).sort(byDateDesc), function (c) { return credit(c) }, openFiltered)

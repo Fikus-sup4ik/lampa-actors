@@ -43,3 +43,23 @@ export function topPeople(period, page, ok, err) {
         })
     }, err, 60)
 }
+
+// Акторський склад роботи (для «Часто знімається з»). Серіали — aggregate_credits (усі сезони).
+export function castOf(credit, ok, err) {
+    var tv = credit.media_type === 'tv'
+    var method = (tv ? 'tv/' : 'movie/') + credit.id + (tv ? '/aggregate_credits' : '/credits')
+    get(method, {}, function (json) {
+        var cast = ((json && json.cast) || []).map(function (p) {
+            return {
+                id: p.id,
+                name: p.name,
+                profile_path: p.profile_path,
+                order: p.order,
+                popularity: p.popularity,
+                known_for_department: p.known_for_department,
+                character: p.character || (p.roles && p.roles[0] && p.roles[0].character) || ''
+            }
+        })
+        ok(cast)
+    }, err, 60 * 24 * 7)
+}
