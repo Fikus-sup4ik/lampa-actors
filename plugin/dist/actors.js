@@ -1,7 +1,7 @@
 /* Lampa Actors plugin v1.0.0 */
 (function (exports) {
 
-    var css = ".actors-screen { padding: 1.5em 1.5em 3em; }\n.actors-toolbar { display: flex; flex-wrap: wrap; margin-bottom: 1.2em; }\n.actors-btn {\n    padding: 0.6em 1.2em; margin: 0 0.8em 0.8em 0; border-radius: 1em;\n    background: rgba(255,255,255,0.1); font-size: 1.1em; line-height: 1.3;\n}\n.actors-btn.focus, .actors-btn.hover { background: #fff; color: #000; }\n.actors-btn--active { background: rgba(255,255,255,0.3); }\n.actors-empty { padding: 3em 1em; font-size: 1.3em; opacity: 0.7; text-align: center; }\n.actors-section-title { font-size: 1.5em; font-weight: 600; margin: 1em 0 0.6em; }\n\n.actors-grid { display: flex; flex-wrap: wrap; }\n.actors-tile {\n    position: relative; width: 11em; margin: 0 1.2em 1.6em 0;\n    border-radius: 1em; padding: 0.4em; box-sizing: border-box;\n}\n.actors-tile__photo {\n    width: 100%; padding-bottom: 127%; position: relative; border-radius: 0.8em;\n    overflow: hidden; background: rgba(255,255,255,0.06);\n}\n.actors-tile__photo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\n.actors-tile__name { margin-top: 0.6em; font-size: 1.1em; font-weight: 600; line-height: 1.25; }\n.actors-tile__sub { font-size: 0.9em; opacity: 0.6; margin-top: 0.2em; min-height: 1.1em; }\n.actors-tile.focus, .actors-tile.hover { background: rgba(255,255,255,0.12); }\n.actors-tile.focus .actors-tile__photo { box-shadow: 0 0 0 0.25em #fff; }\n.actors-tile--favorite .actors-tile__photo { box-shadow: 0 0 0 0.2em #f5c518; }\n\n.actors-badge {\n    position: absolute; top: 0.8em; padding: 0.15em 0.5em; border-radius: 0.5em;\n    font-size: 0.9em; font-weight: 700; line-height: 1.3;\n}\n.actors-badge--fav { left: 0.8em; background: #f5c518; color: #000; }\n.actors-badge--new { right: 0.8em; background: #e53935; color: #fff; }\n.actors-badge--rank { left: 0.8em; background: rgba(0,0,0,0.7); color: #fff; }\n.actors-badge--vote { right: 0.8em; background: rgba(0,0,0,0.75); color: #fff; }\n.actors-badge--seen { left: 0.8em; background: #43a047; color: #fff; }\n.actors-badge--label { left: 0.8em; top: auto; bottom: 4.6em; background: #1e88e5; color: #fff; }\n\n.actors-work {\n    position: relative; width: 10em; margin: 0 1.2em 1.6em 0; padding: 0.4em;\n    border-radius: 1em; box-sizing: border-box;\n}\n.actors-work__poster {\n    width: 100%; padding-bottom: 150%; position: relative; border-radius: 0.8em;\n    overflow: hidden; background: rgba(255,255,255,0.06);\n}\n.actors-work__poster img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\n.actors-work__title { margin-top: 0.6em; font-size: 1em; font-weight: 600; line-height: 1.25; }\n.actors-work__meta { font-size: 0.85em; opacity: 0.6; margin-top: 0.2em; }\n.actors-work.focus, .actors-work.hover { background: rgba(255,255,255,0.12); }\n.actors-work.focus .actors-work__poster { box-shadow: 0 0 0 0.25em #fff; }\n.actors-work--seen .actors-work__poster img { opacity: 0.55; }\n\n.button--actors-sub.actors-sub--active:not(.focus) { color: #f5c518; }\n\n.full-person { position: relative; }\n.actors-person__bell { display: none; position: absolute; top: 0.3em; right: 0.3em; font-size: 0.9em; }\n.actors-person--subscribed .actors-person__bell { display: block; }\n.actors-person--favorite .full-person__photo { box-shadow: 0 0 0 0.2em #f5c518; }\n\n.actors-stats { display: flex; flex-wrap: wrap; }\n.actors-stat {\n    width: 15em; margin: 0 1em 1em 0; padding: 1em; border-radius: 1em;\n    background: rgba(255,255,255,0.07); box-sizing: border-box;\n}\n.actors-stat.focus { background: rgba(255,255,255,0.2); }\n.actors-stat__label { opacity: 0.6; font-size: 0.9em; }\n.actors-stat__value { font-size: 1.5em; font-weight: 700; margin-top: 0.3em; }\n\n.actors-fav-block { display: flex; align-items: center; padding: 1em; border-radius: 1em; background: rgba(245,197,24,0.12); }\n.actors-tg-link { margin-top: 1em; font-size: 1.1em; word-break: break-all; opacity: 0.85; }\n";
+    var css = ".actors-screen { padding: 1.5em 1.5em 3em; }\n.actors-toolbar { display: flex; flex-wrap: wrap; margin-bottom: 1.2em; }\n.actors-btn {\n    padding: 0.6em 1.2em; margin: 0 0.8em 0.8em 0; border-radius: 1em;\n    background: rgba(255,255,255,0.1); font-size: 1.1em; line-height: 1.3;\n}\n.actors-btn.focus, .actors-btn.hover { background: #fff; color: #000; }\n.actors-btn--active { background: rgba(255,255,255,0.3); }\n.actors-empty { padding: 3em 1em; font-size: 1.3em; opacity: 0.7; text-align: center; }\n.actors-section-title { font-size: 1.5em; font-weight: 600; margin: 1em 0 0.6em; }\n\n.actors-grid { display: flex; flex-wrap: wrap; }\n.actors-tile {\n    position: relative; width: 11em; margin: 0 1.2em 1.6em 0;\n    border-radius: 1em; padding: 0.4em; box-sizing: border-box;\n}\n.actors-tile__photo {\n    width: 100%; padding-bottom: 127%; position: relative; border-radius: 0.8em;\n    overflow: hidden; background: rgba(255,255,255,0.06);\n}\n.actors-tile__photo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\n.actors-tile__name { margin-top: 0.6em; font-size: 1.1em; font-weight: 600; line-height: 1.25; }\n.actors-tile__sub { font-size: 0.9em; opacity: 0.6; margin-top: 0.2em; min-height: 1.1em; }\n.actors-tile.focus, .actors-tile.hover { background: rgba(255,255,255,0.12); }\n.actors-tile.focus .actors-tile__photo { box-shadow: 0 0 0 0.25em #fff; }\n.actors-tile--favorite .actors-tile__photo { box-shadow: 0 0 0 0.2em #f5c518; }\n\n.actors-badge {\n    position: absolute; top: 0.8em; padding: 0.15em 0.5em; border-radius: 0.5em;\n    font-size: 0.9em; font-weight: 700; line-height: 1.3;\n}\n.actors-badge--fav { left: 0.8em; background: #f5c518; color: #000; }\n.actors-badge--new { right: 0.8em; background: #e53935; color: #fff; }\n.actors-badge--rank { left: 0.8em; background: rgba(0,0,0,0.7); color: #fff; }\n.actors-badge--vote { right: 0.8em; background: rgba(0,0,0,0.75); color: #fff; }\n.actors-badge--seen { left: 0.8em; background: #43a047; color: #fff; }\n.actors-badge--label { left: 0.8em; top: auto; bottom: 4.6em; background: #1e88e5; color: #fff; }\n\n.actors-work {\n    position: relative; width: 10em; margin: 0 1.2em 1.6em 0; padding: 0.4em;\n    border-radius: 1em; box-sizing: border-box;\n}\n.actors-work__poster {\n    width: 100%; padding-bottom: 150%; position: relative; border-radius: 0.8em;\n    overflow: hidden; background: rgba(255,255,255,0.06);\n}\n.actors-work__poster img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\n.actors-work__title { margin-top: 0.6em; font-size: 1em; font-weight: 600; line-height: 1.25; }\n.actors-work__meta { font-size: 0.85em; opacity: 0.6; margin-top: 0.2em; }\n.actors-work.focus, .actors-work.hover { background: rgba(255,255,255,0.12); }\n.actors-work.focus .actors-work__poster { box-shadow: 0 0 0 0.25em #fff; }\n.actors-work--seen .actors-work__poster img { opacity: 0.55; }\n\n.button--actors-sub.actors-sub--active:not(.focus) { color: #f5c518; }\n\n.full-person { position: relative; }\n.actors-person__bell { display: none; position: absolute; top: 0.3em; right: 0.3em; font-size: 0.9em; }\n.actors-person--subscribed .actors-person__bell { display: block; }\n.actors-person--favorite .full-person__photo { box-shadow: 0 0 0 0.2em #f5c518; }\n\n.actors-stats { display: flex; flex-wrap: wrap; }\n.actors-stat {\n    width: 15em; margin: 0 1em 1em 0; padding: 1em; border-radius: 1em;\n    background: rgba(255,255,255,0.07); box-sizing: border-box;\n}\n.actors-stat.focus { background: rgba(255,255,255,0.2); }\n.actors-stat__label { opacity: 0.6; font-size: 0.9em; }\n.actors-stat__value { font-size: 1.5em; font-weight: 700; margin-top: 0.3em; }\n\n.actors-fav-block { display: flex; align-items: center; padding: 1em; border-radius: 1em; background: rgba(245,197,24,0.12); }\n.actors-tg-link { margin-top: 1em; font-size: 1.1em; word-break: break-all; opacity: 0.85; }\n\n.actors-seen-badge {\n    position: absolute; left: 0.5em; bottom: 0.5em; z-index: 2; padding: 0.15em 0.5em;\n    border-radius: 0.5em; background: #43a047; color: #fff; font-size: 0.8em; font-weight: 700;\n}\n.actors-more { display: inline-block; margin-top: 0.5em; }\n";
 
     // Локалізація. Українська — мова за замовчуванням (фолбек), далі en, ru.
     // Lampa.Lang.translate() при відсутньому ключі падає на 'ru', тому для власних
@@ -438,8 +438,15 @@
     function escape(str) {
       return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
+    function year(credit) {
+      var d = credit.release_date || credit.first_air_date || '';
+      return d ? parseInt(d.slice(0, 4), 10) || 0 : 0;
+    }
     function creditKey(credit) {
       return (credit.media_type || (credit.first_air_date || credit.name ? 'tv' : 'movie')) + ':' + credit.id;
+    }
+    function isArray(a) {
+      return Object.prototype.toString.call(a) === '[object Array]';
     }
 
     // Локальне сховище підписок (Lampa.Storage). Працює без сервера.
@@ -565,6 +572,11 @@
       }
       write(l);
     }
+    function getFavorite() {
+      var l = list();
+      for (var i = 0; i < l.length; i++) if (l[i].favorite) return l[i];
+      return null;
+    }
     function setRating(person, rating) {
       if (!isSubscribed(person.id)) subscribe(person);
       var l = read(),
@@ -660,6 +672,11 @@
     // Меню дій над актором (Lampa.Select): підписка, улюблений, оцінка + розширення.
 
     var extra = [];
+
+    // Додаткові пункти меню (статистика, фільмографія, спільні фільми — етап d)
+    function addAction(builder) {
+      extra.push(builder);
+    }
     function restore(name) {
       return function () {
         Lampa.Controller.toggle(name || 'content');
@@ -824,7 +841,7 @@
         bus.remove('change', onChange);
       };
     }
-    function init$5() {
+    function init$8() {
       Lampa.Listener.follow('line', function (e) {
         if (!e.line || !e.line.person) return;
         if (e.type === 'append' || e.type === 'visible' || e.type === 'toggle') inject(e.line);
@@ -877,7 +894,7 @@
         })(list[i]);
       }
     }
-    function init$4() {
+    function init$7() {
       Lampa.Listener.follow('full', function (e) {
         if (e.type !== 'start' || !e.data || !e.data.persons) return;
         decorate(e.data.persons.cast);
@@ -894,9 +911,9 @@
       return Lampa.Api.sources.tmdb;
     }
     function get(method, params, ok, err, cacheMinutes) {
-      source().get(method, params || {}, ok, err || function () {}, {
+      source().get(method, params || {}, ok, err || function () {}, cacheMinutes ? {
         life: cacheMinutes
-      } );
+      } : false);
     }
 
     // Фільмографія як акторa: масив cast з media_type, order, character
@@ -916,6 +933,21 @@
         }
         ok(out);
       }, err, 60 * 6);
+    }
+
+    // period: 'day' | 'week' | 'popular'
+    function topPeople(period, page, ok, err) {
+      var method = period === 'popular' ? 'person/popular' : 'trending/person/' + period;
+      get(method, {
+        page: page || 1
+      }, function (json) {
+        ok({
+          results: (json && json.results || []).filter(function (p) {
+            return !p.adult;
+          }),
+          total_pages: json && json.total_pages || 1
+        });
+      }, err, 60);
     }
 
     // Локальний підрахунок «нових робіт» без сервера.
@@ -986,7 +1018,7 @@
       };
       _next();
     }
-    function init$3() {
+    function init$6() {
       // новий підписник: одразу знімаємо базовий знімок
       bus.follow('subscribe', function (e) {
         var sub = get$1(e.id);
@@ -1103,7 +1135,7 @@
         now();
       }, delay || 2000);
     }
-    function init$2() {
+    function init$5() {
       bus.follow('change', function () {
         if (!applying) schedule(2000);
       });
@@ -1218,6 +1250,11 @@
     // Розділ налаштувань «Актори» (Lampa.SettingsApi)
     var COMPONENT = 'actors';
     var extraParams = [];
+
+    // Етап d додає експорт/імпорт тощо
+    function addParams(fn) {
+      extraParams.push(fn);
+    }
     function backToSettings() {
       Lampa.Controller.toggle('settings_component');
     }
@@ -1225,7 +1262,7 @@
       // перебудувати сторінку налаштувань, щоб оновити статуси
       Lampa.Settings.create(COMPONENT);
     }
-    function init$1(icon) {
+    function init$4(icon) {
       Lampa.SettingsApi.addComponent({
         component: COMPONENT,
         name: t('actors_settings'),
@@ -1399,15 +1436,21 @@
           });
           return el;
         },
+        // наступний refresh() поставить фокус на цей елемент
+        setLast: function setLast(el) {
+          last = el && el[0] ? el[0] : el;
+        },
+        // фокус не скидаємо: refresh() сам перейде на перший елемент, якщо попередній зник
         clear: function clear() {
           body.empty();
-          last = null;
         },
         empty: function empty(text) {
           body.empty().append('<div class="actors-empty">' + escape(text) + '</div>');
         },
         // Перезібрати колекцію фокуса (після перерендеру)
         refresh: function refresh() {
+          // елемент, на якому був фокус, могли перемалювати — тоді фокус на перший
+          if (last && !document.body.contains(last)) last = null;
           if (Lampa.Controller.enabled().name === 'content') {
             Lampa.Controller.collectionSet(scroll.render());
             Lampa.Controller.collectionFocus(last || false, scroll.render());
@@ -1464,9 +1507,8 @@
     function actorTile(person, opts) {
       opts = opts || {};
       var img = person.profile_path ? Lampa.Api.img(person.profile_path, 'w276_and_h350_face') : './img/actor.svg';
-      var html = $('<div class="actors-tile selector">' + '<div class="actors-tile__photo"><img src="./img/img_load.svg" /></div>' + '<div class="actors-tile__name">' + escape(person.name) + '</div>' + '<div class="actors-tile__sub">' + escape(opts.sub || '') + '</div>' + '</div>');
+      var html = $('<div class="actors-tile selector">' + '<div class="actors-tile__photo"><img src="./img/img_load.svg" /></div>' + '<div class="actors-tile__name">' + (opts.rank ? opts.rank + '. ' : '') + escape(person.name) + '</div>' + '<div class="actors-tile__sub">' + escape(opts.sub || '') + '</div>' + '</div>');
       if (person.favorite) html.addClass('actors-tile--favorite').append('<div class="actors-badge actors-badge--fav">&#9733;</div>');
-      if (opts.rank) html.append('<div class="actors-badge actors-badge--rank">' + opts.rank + '</div>');
       if (person.new_count) html.append('<div class="actors-badge actors-badge--new">+' + person.new_count + '</div>');
       if (opts.subscribed) html.addClass('actors-tile--subscribed');
       var image = html.find('img');
@@ -1480,11 +1522,44 @@
       return html;
     }
 
+    // Плитка фільму/серіалу
+    function workTile(credit, opts) {
+      opts = opts || {};
+      var title = credit.title || credit.name || '';
+      var y = (credit.release_date || credit.first_air_date || '').slice(0, 4);
+      var html = $('<div class="actors-work selector">' + '<div class="actors-work__poster"><img src="./img/img_load.svg" /></div>' + '<div class="actors-work__title">' + escape(title) + '</div>' + '<div class="actors-work__meta">' + escape([y, opts.role || credit.character || ''].filter(Boolean).join(' · ')) + '</div>' + '</div>');
+      if (credit.vote_average) html.append('<div class="actors-badge actors-badge--vote">' + Math.round(credit.vote_average * 10) / 10 + '</div>');
+      if (opts.seen) html.addClass('actors-work--seen').append('<div class="actors-badge actors-badge--seen">&#10003; ' + escape(opts.seenText || '') + '</div>');
+      if (opts.label) html.append('<div class="actors-badge actors-badge--label">' + escape(opts.label) + '</div>');
+      var image = html.find('img');
+      image.on('error', function () {
+        image.attr('src', './img/img_broken.svg');
+      });
+      image.attr('src', credit.poster_path ? Lampa.Api.img(credit.poster_path, 'w300') : './img/img_broken.svg');
+      html.on('hover:enter', function () {
+        Lampa.Router.call('full', {
+          id: credit.id,
+          name: credit.name,
+          original_name: credit.original_name || (credit.media_type === 'tv' ? credit.name || ' ' : undefined),
+          title: credit.title,
+          original_title: credit.original_title,
+          poster_path: credit.poster_path,
+          source: 'tmdb'
+        });
+      });
+      return html;
+    }
+
     // Розділ «Мої актори»: сітка підписок, сортування (ім'я / дата / нові роботи / оцінка).
     // Улюблений актор завжди перший і з бейджем ★.
 
     var KEY_SORT = 'actors_sort';
     var extraButtons = [];
+
+    // Додаткові кнопки панелі (етап d: «Топ», «Спільні фільми»)
+    function addToolbarButton(builder) {
+      extraButtons.push(builder);
+    }
     function sortTitle(mode) {
       return t('actors_sort') + ': ' + t('actors_sort_' + mode);
     }
@@ -1577,6 +1652,964 @@
       };
     }
 
+    // Топ акторів: тренди дня/тижня, популярні (TMDB) і мій особистий рейтинг.
+    var TABS = ['day', 'week', 'popular', 'mine'];
+    var KEY_TAB = 'actors_top_tab';
+    function TopActors(object) {
+      var self = this;
+      var screen = createScreen(this);
+      var tab = Lampa.Storage.get(KEY_TAB, 'week');
+      var page = 1;
+      var grid = null;
+      var tabButtons = {};
+      var moreBtn = null;
+      function tile(p, opts) {
+        var el = actorTile(p, opts);
+        el.on('hover:enter', function () {
+          Lampa.Router.call('actor', {
+            id: p.id,
+            name: p.name,
+            known_for_department: p.known_for_department || 'Acting'
+          });
+        });
+        el.on('hover:long', function () {
+          openActions(p, {
+            onChange: function onChange() {
+              if (tab === 'mine') load();
+            }
+          });
+        });
+        if (isSubscribed(p.id)) el.addClass('actors-tile--subscribed');
+        screen.focusable(el);
+        return el;
+      }
+      function setTab(name) {
+        tab = name;
+        Lampa.Storage.set(KEY_TAB, tab);
+        for (var k in tabButtons) tabButtons[k].toggleClass('actors-btn--active', k === tab);
+        page = 1;
+        load();
+      }
+      function knownFor(p) {
+        var k = (p.known_for || []).slice(0, 2).map(function (w) {
+          return w.title || w.name;
+        });
+        return k.join(', ');
+      }
+      function load() {
+        screen.clear();
+        grid = $('<div class="actors-grid"></div>');
+        screen.body.append(grid);
+        if (tab === 'mine') {
+          var mine = list().filter(function (s) {
+            return s.rating > 0;
+          });
+          mine.sort(function (a, b) {
+            return b.rating - a.rating || (a.name || '').localeCompare(b.name || '');
+          });
+          if (!mine.length) return screen.empty(t('actors_rate') + ': ' + t('actors_empty'));
+          mine.forEach(function (s, i) {
+            var sub = s.rating + '/10';
+            if (i === 0) sub = '🏆 ' + t('actors_best') + ' · ' + sub;
+            grid.append(tile(s, {
+              rank: i + 1,
+              sub: sub
+            }));
+          });
+          screen.refresh();
+          return;
+        }
+        screen.network.clear();
+        self.activity.loader(true);
+        topPeople(tab, page, append, function () {
+          self.activity.loader(false);
+          screen.empty(t('actors_nothing'));
+          screen.refresh();
+        });
+      }
+      function append(data) {
+        if (!screen.alive()) return;
+        self.activity.loader(false);
+        var offset = (page - 1) * 20;
+        data.results.forEach(function (p, i) {
+          var el = tile(p, {
+            rank: offset + i + 1,
+            sub: knownFor(p)
+          });
+          if (i === 0 && page > 1) screen.setLast(el); // фокус на першу нову плитку
+          grid.append(el);
+        });
+        if (moreBtn) moreBtn.remove();
+        moreBtn = null;
+        if (page < Math.min(data.total_pages, 25)) {
+          moreBtn = $('<div class="actors-btn selector actors-more">' + t('actors_more') + '</div>');
+          moreBtn.on('hover:enter', function () {
+            page++;
+            moreBtn.remove();
+            moreBtn = null;
+            self.activity.loader(true);
+            topPeople(tab, page, append, function () {
+              self.activity.loader(false);
+            });
+          });
+          screen.focusable(moreBtn);
+          screen.body.append(moreBtn);
+        }
+        screen.refresh();
+      }
+      this.create = function () {
+        TABS.forEach(function (name) {
+          tabButtons[name] = screen.button(t('actors_top_' + name), function () {
+            setTab(name);
+          });
+        });
+        setTab(TABS.indexOf(tab) >= 0 ? tab : 'week');
+        return this.render();
+      };
+    }
+
+    // «Ви вже бачили»: роботи, що є в історії або закладках Lampa (Lampa.Favorite).
+    var TYPES = ['history', 'book', 'like', 'wath', 'viewed', 'look'];
+    var cache = null;
+    var cacheTime = 0;
+    function mediaOf(card) {
+      if (card.media_type === 'tv' || card.media_type === 'movie') return card.media_type;
+      return card.original_name || card.first_air_date || card.number_of_seasons ? 'tv' : 'movie';
+    }
+    function key(card) {
+      return mediaOf(card) + ':' + card.id;
+    }
+    function set() {
+      var now = new Date().getTime();
+      if (cache && now - cacheTime < 30000) return cache;
+      cache = {};
+      for (var i = 0; i < TYPES.length; i++) {
+        var list = [];
+        try {
+          list = Lampa.Favorite.get({
+            type: TYPES[i]
+          }) || [];
+        } catch (e) {}
+        for (var j = 0; j < list.length; j++) if (list[j] && list[j].id) cache[key(list[j])] = TYPES[i];
+      }
+      cacheTime = now;
+      return cache;
+    }
+    function isSeen(card) {
+      return !!set()[key(card)];
+    }
+    function badge(render, data) {
+      if (!render || !data) return;
+      var el = render.jquery ? render : $(render);
+      var has = el.find('.actors-seen-badge');
+      if (!isSeen(data)) {
+        has.remove(); // прибрали з історії/закладок
+        return;
+      }
+      if (has.length) return;
+      var view = el.find('.card__view');
+      (view.length ? view : el).append('<div class="actors-seen-badge">&#10003; ' + t('actors_seen') + '</div>');
+    }
+
+    // Позначки на картках нативної сторінки актора.
+    // Рядки фільмографії там створюються без модуля Event (подій 'line' немає), тому
+    // стежимо за DOM: кожна картка Lampa має element.card_data (interaction/card/module/card.js).
+    var observers = [];
+    function scan(root) {
+      var cards = root.querySelectorAll ? root.querySelectorAll('.card') : [];
+      for (var i = 0; i < cards.length; i++) {
+        if (cards[i].card_data) badge(cards[i], cards[i].card_data);
+      }
+    }
+    function observe(object) {
+      if (!object || !object.activity || !window.MutationObserver) return;
+      var root = object.activity.render()[0];
+      if (!root || root.__actors_seen) return;
+      root.__actors_seen = true;
+      scan(root);
+      var timer = null;
+      var mo = new MutationObserver(function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          scan(root);
+        }, 150);
+      });
+      mo.observe(root, {
+        childList: true,
+        subtree: true
+      });
+      observers.push({
+        object: object,
+        mo: mo,
+        root: root
+      });
+    }
+    function release(object) {
+      observers = observers.filter(function (o) {
+        if (o.object !== object) return true;
+        o.mo.disconnect();
+        return false;
+      });
+    }
+    function init$3() {
+      var onFavorite = function onFavorite() {
+        cache = null;
+        for (var i = 0; i < observers.length; i++) scan(observers[i].root);
+      };
+      // Lampa 3.x: зміни закладок/історії приходять як Listener 'state:changed' (target 'favorite'),
+      // так само їх слухає interaction/card/module/favorite.js
+      Lampa.Listener.follow('state:changed', function (e) {
+        if (e && (e.target === 'favorite' || e.target === 'timeline')) onFavorite();
+      });
+      if (Lampa.Favorite.listener) {
+        Lampa.Favorite.listener.follow('add', onFavorite);
+        Lampa.Favorite.listener.follow('remove', onFavorite);
+      }
+      Lampa.Listener.follow('activity', function (e) {
+        if (e.component !== 'actor') return;
+        if (e.type === 'start') observe(e.object);
+        if (e.type === 'destroy') release(e.object);
+      });
+    }
+
+    // Чисті функції над фільмографією: статистика, фільтри, спільні роботи.
+    function today() {
+      return new Date().toISOString().slice(0, 10);
+    }
+    function dateOf$1(c) {
+      return c.release_date || c.first_air_date || '';
+    }
+
+    // Шум: ток-шоу, новини, реаліті, «грає самого себе», архівні кадри (як на сервері)
+    var NOISE_GENRES = [10763, 10764, 10767];
+    var SELF_RE = /^(self|himself|herself|themselves|себе|сам|сама)(\s|,|\(|-|$)|archive footage|архівн/i;
+    function isNoise(c) {
+      var g = c.genre_ids || [];
+      for (var i = 0; i < g.length; i++) if (NOISE_GENRES.indexOf(g[i]) >= 0) return true;
+      return SELF_RE.test(c.character || '');
+    }
+
+    // Рейтинг TMDB рахуємо лише для робіт з достатньою кількістю голосів
+    var MIN_VOTES = 30;
+    function stats(all, seenFn) {
+      var cast = all.filter(function (c) {
+        return !isNoise(c);
+      });
+      var t = today();
+      var out = {
+        works: cast.length,
+        movies: 0,
+        tv: 0,
+        avg: 0,
+        best: null,
+        latest: null,
+        from: 0,
+        to: 0,
+        seen: 0
+      };
+      var sum = 0,
+        n = 0;
+      for (var i = 0; i < cast.length; i++) {
+        var c = cast[i];
+        if (c.media_type === 'tv') out.tv++;else out.movies++;
+        if (seenFn && seenFn(c)) out.seen++;
+        if (c.vote_count >= MIN_VOTES && c.vote_average > 0) {
+          sum += c.vote_average;
+          n++;
+          if (c.media_type !== 'tv' && (!out.best || c.vote_average > out.best.vote_average)) out.best = c;
+        }
+        var d = dateOf$1(c);
+        if (d && d <= t) {
+          if (!out.latest || d > dateOf$1(out.latest)) out.latest = c;
+          var y = year(c);
+          if (y) {
+            if (!out.from || y < out.from) out.from = y;
+            if (y > out.to) out.to = y;
+          }
+        }
+      }
+      out.avg = n ? Math.round(sum / n * 10) / 10 : 0;
+      return out;
+    }
+
+    // filter: { type: 'all'|'movie'|'tv', from: number|0, to: number|0, minRating: number, lead: boolean }
+    var LEAD_ORDER = 3; // order 0..2 — головні ролі
+
+    function applyFilter(cast, f) {
+      return cast.filter(function (c) {
+        if (f.type && f.type !== 'all' && c.media_type !== f.type) return false;
+        var y = year(c);
+        if (f.from && (!y || y < f.from)) return false;
+        if (f.to && (!y || y > f.to)) return false;
+        if (f.minRating && !(c.vote_average >= f.minRating)) return false;
+        // «грає себе» / архівні кадри — не роль, навіть якщо order = 0
+        if (f.lead && (!(typeof c.order === 'number' && c.order < LEAD_ORDER) || isNoise(c))) return false;
+        return true;
+      }).sort(function (a, b) {
+        var da = dateOf$1(a),
+          db = dateOf$1(b);
+        if (!da && db) return -1; // анонси без дати — вгорі
+        if (da && !db) return 1;
+        return da < db ? 1 : da > db ? -1 : 0;
+      });
+    }
+    function common(castA, castB) {
+      var map = {};
+      for (var i = 0; i < castA.length; i++) map[creditKey(castA[i])] = castA[i];
+      var out = [];
+      for (var j = 0; j < castB.length; j++) {
+        var a = map[creditKey(castB[j])];
+        // ток-шоу, документалки «про себе», архівні кадри — не спільна робота
+        if (a && !isNoise(a) && !isNoise(castB[j])) out.push({
+          credit: a,
+          roleA: a.character || '',
+          roleB: castB[j].character || ''
+        });
+      }
+      out.sort(function (x, y) {
+        return dateOf$1(x.credit) < dateOf$1(y.credit) ? 1 : -1;
+      });
+      return out;
+    }
+    function yearRange(cast) {
+      var min = 0,
+        max = 0;
+      for (var i = 0; i < cast.length; i++) {
+        var y = year(cast[i]);
+        if (!y) continue;
+        if (!min || y < min) min = y;
+        if (y > max) max = y;
+      }
+      return {
+        min: min,
+        max: max
+      };
+    }
+
+    // Статистика актора: кількість робіт, середній рейтинг, найкращий і найновіший, роки активності.
+    function ActorStats(object) {
+      var self = this;
+      var screen = createScreen(this);
+      var person = object.person;
+      function stat(label, value) {
+        var el = $('<div class="actors-stat selector"><div class="actors-stat__label">' + escape(label) + '</div><div class="actors-stat__value">' + escape(value) + '</div></div>');
+        screen.focusable(el);
+        return el;
+      }
+      function render(cast) {
+        if (!screen.alive()) return;
+        self.activity.loader(false);
+        var s = stats(cast, isSeen);
+        var box = $('<div class="actors-stats"></div>');
+        box.append(stat(t('actors_stats_works'), s.works));
+        box.append(stat(t('actors_stats_movies'), s.movies));
+        box.append(stat(t('actors_stats_tv'), s.tv));
+        box.append(stat(t('actors_stats_avg'), s.avg ? s.avg.toFixed(1) : '—'));
+        box.append(stat(t('actors_stats_years'), s.from ? s.from === s.to ? s.from : s.from + '–' + s.to : '—'));
+        box.append(stat(t('actors_stats_seen'), s.seen + ' / ' + s.works));
+        screen.body.append(box);
+        var works = $('<div class="actors-grid"></div>');
+        if (s.best) {
+          screen.body.append('<div class="actors-section-title">' + t('actors_stats_best') + '</div>');
+          works.append(screen.focusable(workTile(s.best, {
+            seen: isSeen(s.best),
+            seenText: t('actors_seen')
+          })));
+        }
+        screen.body.append(works);
+        if (s.latest) {
+          screen.body.append('<div class="actors-section-title">' + t('actors_stats_latest') + '</div>');
+          var latest = $('<div class="actors-grid"></div>');
+          latest.append(screen.focusable(workTile(s.latest, {
+            seen: isSeen(s.latest),
+            seenText: t('actors_seen')
+          })));
+          screen.body.append(latest);
+        }
+        screen.refresh();
+      }
+      this.create = function () {
+        self.activity.loader(true);
+        screen.button(t('actors_filmography'), function () {
+          Lampa.Activity.push({
+            url: '',
+            title: person.name + ' — ' + t('actors_filmography'),
+            component: 'actors_filmography',
+            person: person,
+            page: 1
+          });
+        });
+        credits(person.id, render, function () {
+          self.activity.loader(false);
+          screen.empty(t('actors_nothing'));
+        });
+        return this.render();
+      };
+    }
+
+    // Фільмографія з фільтрами: тип, роки, мінімальний рейтинг, тільки головні ролі.
+    var KEY = 'actors_film_filter';
+    function defaults() {
+      var f = Lampa.Storage.get(KEY, '{}');
+      return {
+        type: f.type || 'all',
+        from: 0,
+        // роки — для кожного актора свої, не зберігаємо
+        to: 0,
+        minRating: f.minRating || 0,
+        lead: !!f.lead
+      };
+    }
+    function Filmography(object) {
+      var self = this;
+      var screen = createScreen(this);
+      var person = object.person;
+      var cast = [];
+      var filter = defaults();
+      var buttons = {};
+      function save() {
+        Lampa.Storage.set(KEY, {
+          type: filter.type,
+          minRating: filter.minRating,
+          lead: filter.lead
+        });
+      }
+      function labels() {
+        buttons.type.text(t('actors_filter_type') + ': ' + t('actors_filter_' + filter.type));
+        buttons.years.text(t('actors_filter_years') + ': ' + (filter.from || filter.to ? (filter.from || '…') + '–' + (filter.to || '…') : t('actors_filter_any')));
+        buttons.rating.text(t('actors_filter_rating') + ': ' + (filter.minRating ? filter.minRating + '+' : t('actors_filter_any')));
+        buttons.lead.text(t('actors_filter_lead') + ': ' + t(filter.lead ? 'actors_filter_yes' : 'actors_filter_no'));
+      }
+      function select(title, items, onPick) {
+        Lampa.Select.show({
+          title: title,
+          items: items,
+          onSelect: function onSelect(it) {
+            Lampa.Controller.toggle('content');
+            onPick(it);
+            save();
+            labels();
+            draw();
+          },
+          onBack: function onBack() {
+            Lampa.Controller.toggle('content');
+          }
+        });
+      }
+      function pickYears() {
+        var r = yearRange(cast);
+        if (!r.min) return;
+        var items = [{
+          title: t('actors_filter_any'),
+          from: 0,
+          to: 0,
+          selected: !filter.from && !filter.to
+        }];
+        // десятиліття + останні 5 років
+        var now = new Date().getFullYear();
+        items.push({
+          title: now - 4 + '–' + (now + 5),
+          from: now - 4,
+          to: now + 5
+        });
+        for (var d = Math.floor(r.max / 10) * 10; d >= Math.floor(r.min / 10) * 10; d -= 10) {
+          items.push({
+            title: d + '–' + (d + 9),
+            from: d,
+            to: d + 9,
+            selected: filter.from === d && filter.to === d + 9
+          });
+        }
+        select(t('actors_filter_years'), items, function (it) {
+          filter.from = it.from;
+          filter.to = it.to;
+        });
+      }
+      function draw() {
+        screen.body.empty();
+        var list = applyFilter(cast, filter);
+        if (!list.length) return screen.empty(t('actors_nothing')) || screen.refresh();
+        var grid = $('<div class="actors-grid"></div>');
+        list.forEach(function (c) {
+          var isSeen$1 = isSeen(c);
+          grid.append(screen.focusable(workTile(c, {
+            seen: isSeen$1,
+            seenText: t('actors_seen')
+          })));
+        });
+        screen.body.append(grid);
+        screen.refresh();
+      }
+      this.create = function () {
+        buttons.type = screen.button('', function () {
+          select(t('actors_filter_type'), ['all', 'movie', 'tv'].map(function (v) {
+            return {
+              title: t('actors_filter_' + v),
+              value: v,
+              selected: filter.type === v
+            };
+          }), function (it) {
+            filter.type = it.value;
+          });
+        });
+        buttons.years = screen.button('', pickYears);
+        buttons.rating = screen.button('', function () {
+          select(t('actors_filter_rating'), [0, 5, 6, 7, 7.5, 8].map(function (v) {
+            return {
+              title: v ? v + '+' : t('actors_filter_any'),
+              value: v,
+              selected: filter.minRating === v
+            };
+          }), function (it) {
+            filter.minRating = it.value;
+          });
+        });
+        buttons.lead = screen.button('', function () {
+          filter.lead = !filter.lead;
+          save();
+          labels();
+          draw();
+        });
+        labels();
+        self.activity.loader(true);
+        credits(person.id, function (data) {
+          if (!screen.alive()) return;
+          self.activity.loader(false);
+          cast = data;
+          draw();
+        }, function () {
+          self.activity.loader(false);
+          screen.empty(t('actors_nothing'));
+        });
+        return this.render();
+      };
+    }
+
+    // Спільні фільми двох акторів.
+    function CommonFilms(object) {
+      var self = this;
+      var screen = createScreen(this);
+      var a = object.a,
+        b = object.b;
+      this.create = function () {
+        self.activity.loader(true);
+        var castA = null,
+          castB = null,
+          failed = false;
+        function done() {
+          if (!screen.alive() || failed || !castA || !castB) return;
+          self.activity.loader(false);
+          var list = common(castA, castB);
+          if (!list.length) return screen.empty(t('actors_common_none'));
+          var grid = $('<div class="actors-grid"></div>');
+          list.forEach(function (x) {
+            var role = [x.roleA, x.roleB].filter(Boolean).join(' / ');
+            grid.append(screen.focusable(workTile(x.credit, {
+              role: role,
+              seen: isSeen(x.credit),
+              seenText: t('actors_seen')
+            })));
+          });
+          screen.body.append(grid);
+          screen.refresh();
+        }
+        function fail() {
+          if (failed) return;
+          failed = true;
+          self.activity.loader(false);
+          screen.empty(t('actors_nothing'));
+        }
+        credits(a.id, function (c) {
+          castA = c;
+          done();
+        }, fail);
+        credits(b.id, function (c) {
+          castB = c;
+          done();
+        }, fail);
+        return this.render();
+      };
+    }
+    function push(a, b) {
+      Lampa.Activity.push({
+        url: '',
+        title: a.name + ' + ' + b.name,
+        component: 'actors_common',
+        a: {
+          id: a.id,
+          name: a.name
+        },
+        b: {
+          id: b.id,
+          name: b.name
+        },
+        page: 1
+      });
+    }
+
+    // Вибір другого актора з підписок (першого вже знаємо)
+    function pickSecond(first) {
+      var back = Lampa.Controller.enabled().name;
+      var others = sorted('name').filter(function (s) {
+        return s.id != first.id;
+      });
+      if (!others.length) return Lampa.Noty.show(t('actors_common_need_two'));
+      Lampa.Select.show({
+        title: t('actors_common_pick') + ' (' + first.name + ')',
+        items: others.map(function (s) {
+          return {
+            title: s.name,
+            person: s
+          };
+        }),
+        onSelect: function onSelect(it) {
+          Lampa.Controller.toggle(back);
+          push(first, it.person);
+        },
+        onBack: function onBack() {
+          Lampa.Controller.toggle(back);
+        }
+      });
+    }
+
+    // Вибір обох акторів з підписок
+    function pickTwo() {
+      var back = Lampa.Controller.enabled().name;
+      var subs = sorted('name');
+      if (subs.length < 2) return Lampa.Noty.show(t('actors_common_need_two'));
+      Lampa.Select.show({
+        title: t('actors_common'),
+        items: subs.map(function (s) {
+          return {
+            title: s.name,
+            person: s
+          };
+        }),
+        onSelect: function onSelect(it) {
+          Lampa.Controller.toggle(back);
+          setTimeout(function () {
+            pickSecond(it.person);
+          }, 50);
+        },
+        onBack: function onBack() {
+          Lampa.Controller.toggle(back);
+        }
+      });
+    }
+
+    // Рядки на головній (Lampa.ContentRows): «Нове від моїх акторів» та блок улюбленого актора.
+    var LOCAL_LIMIT_SUBS = 15;
+    function dateOf(c) {
+      return c.release_date || c.first_air_date || '';
+    }
+    function shiftDate(days) {
+      return new Date(new Date().getTime() + days * 86400000).toISOString().slice(0, 10);
+    }
+    function toCard(c) {
+      var card = {
+        id: c.id,
+        poster_path: c.poster_path,
+        backdrop_path: c.backdrop_path,
+        vote_average: c.vote_average || 0,
+        source: 'tmdb'
+      };
+      if (c.media_type === 'tv') {
+        card.name = c.name || c.title;
+        card.original_name = c.original_name || c.original_title || card.name;
+        card.first_air_date = c.first_air_date || c.release_date;
+      } else {
+        card.title = c.title || c.name;
+        card.original_title = c.original_title || card.title;
+        card.release_date = c.release_date;
+      }
+      return card;
+    }
+
+    // Локальна стрічка без сервера: нові з моменту підписки + свіжі релізи + анонси
+    function localFeed(done) {
+      var subs = list().slice().sort(function (a, b) {
+        return (b.new_count || 0) - (a.new_count || 0) || b.added - a.added;
+      });
+      subs = subs.slice(0, LOCAL_LIMIT_SUBS);
+      if (!subs.length) return done([]);
+      var snaps = snapshots();
+      var from = shiftDate(-120),
+        to = shiftDate(365);
+      var seen = {},
+        out = [],
+        left = subs.length;
+      subs.forEach(function (s) {
+        credits(s.id, function (cast) {
+          var fresh = {};
+          var snap = snaps[s.id] && snaps[s.id].keys;
+          if (snap && snap.fresh) for (var i = 0; i < snap.fresh.length; i++) fresh[snap.fresh[i]] = true;
+          cast.forEach(function (c) {
+            var k = creditKey(c);
+            var d = dateOf(c);
+            if (seen[k] || !c.poster_path || isNoise(c)) return;
+            if (fresh[k] || d && d >= from && d <= to) {
+              seen[k] = true;
+              out.push(c);
+            }
+          });
+          if (--left === 0) finish();
+        }, function () {
+          if (--left === 0) finish();
+        });
+      });
+      function finish() {
+        out.sort(function (a, b) {
+          return dateOf(a) < dateOf(b) ? 1 : -1;
+        });
+        done(out.slice(0, 40));
+      }
+    }
+    function serverFeed(done, fallback) {
+      request('GET', '/feed?limit=40', null, function (json) {
+        var items = json && json.items || [];
+        if (!items.length) return fallback();
+        var seen = {};
+        done(items.map(function (it) {
+          return it.credit;
+        }).filter(function (c) {
+          var k = c.media_type + ':' + c.id;
+          if (seen[k]) return false;
+          seen[k] = true;
+          return true;
+        }));
+      }, fallback);
+    }
+    function init$2() {
+      if (!Lampa.ContentRows) return;
+      Lampa.ContentRows.add({
+        name: 'actors_favorite',
+        title: t('actors_favorite'),
+        index: 1,
+        screen: ['main'],
+        call: function call() {
+          var fav = getFavorite();
+          if (!fav) return;
+          return function (call) {
+            credits(fav.id, function (cast) {
+              var list = cast.filter(function (c) {
+                return c.poster_path && !isNoise(c);
+              }).sort(function (a, b) {
+                return dateOf(a) < dateOf(b) ? 1 : -1;
+              });
+              if (!list.length) return call();
+              call({
+                title: '★ ' + t('actors_favorite') + ': ' + fav.name,
+                results: list.slice(0, 20).map(toCard),
+                total_pages: 1
+              });
+            }, function () {
+              call();
+            });
+          };
+        }
+      });
+      Lampa.ContentRows.add({
+        name: 'actors_feed',
+        title: t('actors_feed'),
+        index: 2,
+        screen: ['main'],
+        call: function call() {
+          if (!list().length) return;
+          return function (call) {
+            var deliver = function deliver(list) {
+              if (!list.length) return call();
+              call({
+                title: t('actors_feed'),
+                results: list.map(toCard),
+                total_pages: 1
+              });
+            };
+            var local = function local() {
+              localFeed(deliver);
+            };
+            if (linked()) serverFeed(deliver, local);else local();
+          };
+        }
+      });
+    }
+
+    // Експорт/імпорт підписок у JSON.
+    function exportJson() {
+      return JSON.stringify({
+        version: 1,
+        exported_at: new Date().toISOString(),
+        subscriptions: list().map(function (s) {
+          return {
+            id: s.id,
+            name: s.name,
+            profile_path: s.profile_path,
+            favorite: !!s.favorite,
+            rating: s.rating || 0,
+            added: s.added
+          };
+        })
+      });
+    }
+
+    // Приймає { subscriptions: [...] } або просто масив.
+    // Для вже наявних підписок оновлюються лише поля, присутні в JSON; ім'я не перезаписується.
+    // Записи отримують updated = зараз, тож при синхронізації вони «свіжіші» за серверні.
+    function parse(text, existing) {
+      var data = JSON.parse(text);
+      var list = isArray(data) ? data : data && (data.subscriptions || data.items);
+      if (!isArray(list)) throw new Error('bad format');
+      var stamp = now$1();
+      var get = existing || function () {
+        return null;
+      };
+      return list.filter(function (s) {
+        return s && parseInt(s.id, 10) > 0;
+      }).map(function (s) {
+        var id = parseInt(s.id, 10);
+        var cur = get(id) || {};
+        return {
+          id: id,
+          name: cur.name || String(s.name || ''),
+          profile_path: cur.profile_path || String(s.profile_path || ''),
+          favorite: s.favorite !== undefined ? !!s.favorite : !!cur.favorite,
+          rating: s.rating !== undefined ? Math.max(0, Math.min(10, parseInt(s.rating, 10) || 0)) : cur.rating || 0,
+          added: cur.added || s.added || stamp,
+          updated: stamp,
+          deleted: false
+        };
+      });
+    }
+    function doExport() {
+      var json = exportJson();
+      var count = list().length;
+      Lampa.Utils.copyTextToClipboard(json, function () {
+        Lampa.Noty.show(t('actors_export_done') + ' (' + count + ')');
+      }, function () {});
+      // на ТВ буфер обміну часто недоступний — бот надішле файл
+      if (linked()) {
+        request('POST', '/backup', {}, function () {
+          Lampa.Noty.show(t('actors_export_tg') + ' (' + count + ')');
+        }, function () {});
+      }
+    }
+    function doImport() {
+      Lampa.Input.edit({
+        value: '',
+        free: true,
+        nosave: true,
+        title: t('actors_import')
+      }, function (value) {
+        Lampa.Controller.toggle('settings_component');
+        if (!value) return;
+        try {
+          var items = parse(value, get$1);
+          merge(items);
+          Lampa.Noty.show(t('actors_import_done') + ' ' + items.length);
+        } catch (e) {
+          Lampa.Noty.show(t('actors_import_error'));
+        }
+      });
+    }
+    function params(component) {
+      Lampa.SettingsApi.addParam({
+        component: component,
+        param: {
+          name: 'actors_export',
+          type: 'button'
+        },
+        field: {
+          name: t('actors_export')
+        },
+        onChange: doExport
+      });
+      Lampa.SettingsApi.addParam({
+        component: component,
+        param: {
+          name: 'actors_import',
+          type: 'button'
+        },
+        field: {
+          name: t('actors_import')
+        },
+        onChange: doImport
+      });
+    }
+
+    // Підключення додаткових функцій (етап d)
+    function personRef(p) {
+      return {
+        id: p.id,
+        name: p.name,
+        profile_path: p.profile_path,
+        known_for_department: p.known_for_department
+      };
+    }
+    function init$1() {
+      Lampa.Component.add('actors_top', TopActors);
+      Lampa.Component.add('actors_stats', ActorStats);
+      Lampa.Component.add('actors_filmography', Filmography);
+      Lampa.Component.add('actors_common', CommonFilms);
+      addAction(function (p) {
+        return {
+          title: t('actors_stats'),
+          run: function run() {
+            Lampa.Activity.push({
+              url: '',
+              title: p.name + ' — ' + t('actors_stats'),
+              component: 'actors_stats',
+              person: personRef(p),
+              page: 1
+            });
+          }
+        };
+      });
+      addAction(function (p) {
+        return {
+          title: t('actors_filmography'),
+          run: function run() {
+            Lampa.Activity.push({
+              url: '',
+              title: p.name + ' — ' + t('actors_filmography'),
+              component: 'actors_filmography',
+              person: personRef(p),
+              page: 1
+            });
+          }
+        };
+      });
+      addAction(function (p) {
+        return {
+          title: t('actors_common'),
+          submenu: true,
+          run: function run() {
+            pickSecond(personRef(p));
+          }
+        };
+      });
+      addToolbarButton(function () {
+        return {
+          title: t('actors_top'),
+          onEnter: function onEnter() {
+            Lampa.Activity.push({
+              url: '',
+              title: t('actors_top'),
+              component: 'actors_top',
+              page: 1
+            });
+          }
+        };
+      });
+      addToolbarButton(function () {
+        return {
+          title: t('actors_common'),
+          onEnter: pickTwo
+        };
+      });
+      addParams(params);
+      init$3();
+      init$2();
+    }
+
     // Точка входу плагіна «Актори» для Lampa.
 
     var ICON = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' + '<circle cx="9" cy="8" r="3.6" stroke="currentColor" stroke-width="2"/>' + '<path d="M2.5 20c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' + '<path d="M17.5 4.5l1.1 2.2 2.4.35-1.75 1.7.42 2.4-2.17-1.14-2.17 1.14.42-2.4-1.75-1.7 2.4-.35z" fill="currentColor"/>' + '</svg>';
@@ -1598,11 +2631,12 @@
       $('body').append('<style id="actors-plugin-css">' + css + '</style>');
       deviceId();
       Lampa.Component.add('actors_my', MyActors);
+      init$8();
+      init$7();
+      init$6();
+      init$1();
+      init$4(ICON);
       init$5();
-      init$4();
-      init$3();
-      init$1(ICON);
-      init$2();
       addMenu();
     }
     function start() {

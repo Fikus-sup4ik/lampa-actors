@@ -6,13 +6,15 @@
   "scripts": {
     "build": "rollup -c",
     "watch": "rollup -c -w",
-    "check:es5": "node scripts/check-es5.mjs"
+    "check:es5": "node scripts/check-es5.mjs",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@babel/core": "^7.26.0",
     "@babel/preset-env": "^7.26.0",
     "@rollup/plugin-babel": "^6.0.4",
     "acorn": "^8.14.0",
-    "rollup": "^4.28.0"
+    "rollup": "^4.28.0",
+    "vitest": "^5.1.2"
   }
 }

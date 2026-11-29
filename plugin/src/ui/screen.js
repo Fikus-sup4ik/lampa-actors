@@ -40,9 +40,14 @@ export function createScreen(component, object) {
             return el
         },
 
+        // наступний refresh() поставить фокус на цей елемент
+        setLast: function (el) {
+            last = el && el[0] ? el[0] : el
+        },
+
+        // фокус не скидаємо: refresh() сам перейде на перший елемент, якщо попередній зник
         clear: function () {
             body.empty()
-            last = null
         },
 
         empty: function (text) {
@@ -51,6 +56,8 @@ export function createScreen(component, object) {
 
         // Перезібрати колекцію фокуса (після перерендеру)
         refresh: function () {
+            // елемент, на якому був фокус, могли перемалювати — тоді фокус на перший
+            if (last && !document.body.contains(last)) last = null
             if (Lampa.Controller.enabled().name === 'content') {
                 Lampa.Controller.collectionSet(scroll.render())
                 Lampa.Controller.collectionFocus(last || false, scroll.render())
@@ -103,12 +110,11 @@ export function actorTile(person, opts) {
     var html = $(
         '<div class="actors-tile selector">' +
             '<div class="actors-tile__photo"><img src="./img/img_load.svg" /></div>' +
-            '<div class="actors-tile__name">' + escape(person.name) + '</div>' +
+            '<div class="actors-tile__name">' + (opts.rank ? opts.rank + '. ' : '') + escape(person.name) + '</div>' +
             '<div class="actors-tile__sub">' + escape(opts.sub || '') + '</div>' +
         '</div>'
     )
     if (person.favorite) html.addClass('actors-tile--favorite').append('<div class="actors-badge actors-badge--fav">&#9733;</div>')
-    if (opts.rank) html.append('<div class="actors-badge actors-badge--rank">' + opts.rank + '</div>')
     if (person.new_count) html.append('<div class="actors-badge actors-badge--new">+' + person.new_count + '</div>')
     if (opts.subscribed) html.addClass('actors-tile--subscribed')
 

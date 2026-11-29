@@ -51,7 +51,8 @@ export interface DiffOptions {
 
 // Ток-шоу, новини, реаліті — шум
 const NOISE_GENRES = new Set([10763, 10764, 10767])
-const SELF_RE = /^(self|himself|herself|themselves|себе|сам|сама)\b/i
+// «Self», «Himself (archive footage)» тощо; \b не працює з кирилицею, тому явна межа
+const SELF_RE = /^(self|himself|herself|themselves|себе|сам|сама)(\s|,|\(|-|$)|archive footage|архівн/i
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
