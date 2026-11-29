@@ -54,6 +54,7 @@ export const persons = sqliteTable('persons', {
   name: text('name').notNull().default(''),
   profilePath: text('profile_path').notNull().default(''),
   birthday: text('birthday'), // YYYY-MM-DD
+  deathday: text('deathday'),
   snapshotReady: integer('snapshot_ready', { mode: 'boolean' }).notNull().default(false),
   lastCheckedAt: integer('last_checked_at'),
   detailsCheckedAt: integer('details_checked_at'),
