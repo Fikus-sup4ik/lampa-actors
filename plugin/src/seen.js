@@ -94,7 +94,7 @@ export function init() {
         Lampa.Favorite.listener.follow('remove', onFavorite)
     }
     Lampa.Listener.follow('activity', function (e) {
-        if (e.component !== 'actor') return
+        if (e.component !== 'actor' && e.component !== 'actors_native_actor') return
         if (e.type === 'start') observe(e.object)
         if (e.type === 'destroy') release(e.object)
     })

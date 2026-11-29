@@ -69,7 +69,7 @@ export function init() {
         if (sub) checkOne(sub, function () {})
     })
     Lampa.Listener.follow('activity', function (e) {
-        if (e.type === 'start' && e.component === 'actor' && e.object && e.object.id) markSeen(e.object.id)
+        if (e.type === 'start' && (e.component === 'actor' || e.component === 'actors_native_actor') && e.object && e.object.id) markSeen(e.object.id)
     })
     setTimeout(function () { run(false) }, 15000)
 }

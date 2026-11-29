@@ -5,6 +5,8 @@ import { escape } from '../utils'
 
 export function createScreen(component, object) {
     var scroll = new Lampa.Scroll({ mask: true, over: true, step: 250 })
+    // висота = екран мінус шапка (layer--wheight), інакше скрол розтягується на весь вміст і не гортається
+    scroll.minus()
     var root = $('<div class="actors-screen"></div>')
     var toolbar = $('<div class="actors-toolbar"></div>')
     var body = $('<div class="actors-body"></div>')

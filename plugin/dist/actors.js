@@ -1,7 +1,7 @@
 /* Lampa Actors plugin v1.0.0 */
 (function (exports) {
 
-    var css = ".actors-screen { padding: 1.5em 1.5em 3em; }\r\n.actors-toolbar { display: flex; flex-wrap: wrap; margin-bottom: 1.2em; }\r\n.actors-btn {\r\n    padding: 0.6em 1.2em; margin: 0 0.8em 0.8em 0; border-radius: 1em;\r\n    background: rgba(255,255,255,0.1); font-size: 1.1em; line-height: 1.3;\r\n}\r\n.actors-btn.focus, .actors-btn.hover { background: #fff; color: #000; }\r\n.actors-btn--active { background: rgba(255,255,255,0.3); }\r\n.actors-empty { padding: 3em 1em; font-size: 1.3em; opacity: 0.7; text-align: center; }\r\n.actors-section-title { font-size: 1.5em; font-weight: 600; margin: 1em 0 0.6em; }\r\n\r\n.actors-grid { display: flex; flex-wrap: wrap; }\r\n.actors-tile {\r\n    position: relative; width: 11em; margin: 0 1.2em 1.6em 0;\r\n    border-radius: 1em; padding: 0.4em; box-sizing: border-box;\r\n}\r\n.actors-tile__photo {\r\n    width: 100%; padding-bottom: 127%; position: relative; border-radius: 0.8em;\r\n    overflow: hidden; background: rgba(255,255,255,0.06);\r\n}\r\n.actors-tile__photo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\r\n.actors-tile__name { margin-top: 0.6em; font-size: 1.1em; font-weight: 600; line-height: 1.25; }\r\n.actors-tile__sub { font-size: 0.9em; opacity: 0.6; margin-top: 0.2em; min-height: 1.1em; }\r\n.actors-tile.focus, .actors-tile.hover { background: rgba(255,255,255,0.12); }\r\n.actors-tile.focus .actors-tile__photo { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-tile--favorite .actors-tile__photo { box-shadow: 0 0 0 0.2em #f5c518; }\r\n\r\n.actors-badge {\r\n    position: absolute; top: 0.8em; padding: 0.15em 0.5em; border-radius: 0.5em;\r\n    font-size: 0.9em; font-weight: 700; line-height: 1.3;\r\n}\r\n.actors-badge--fav { left: 0.8em; background: #f5c518; color: #000; }\r\n.actors-badge--new { right: 0.8em; background: #e53935; color: #fff; }\r\n.actors-badge--rank { left: 0.8em; background: rgba(0,0,0,0.7); color: #fff; }\r\n.actors-badge--vote { right: 0.8em; background: rgba(0,0,0,0.75); color: #fff; }\r\n.actors-badge--seen { left: 0.8em; background: #43a047; color: #fff; }\r\n.actors-badge--label { left: 0.8em; top: auto; bottom: 4.6em; background: #1e88e5; color: #fff; }\r\n\r\n.actors-work {\r\n    position: relative; width: 10em; margin: 0 1.2em 1.6em 0; padding: 0.4em;\r\n    border-radius: 1em; box-sizing: border-box;\r\n}\r\n.actors-work__poster {\r\n    width: 100%; padding-bottom: 150%; position: relative; border-radius: 0.8em;\r\n    overflow: hidden; background: rgba(255,255,255,0.06);\r\n}\r\n.actors-work__poster img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\r\n.actors-work__title { margin-top: 0.6em; font-size: 1em; font-weight: 600; line-height: 1.25; }\r\n.actors-work__meta { font-size: 0.85em; opacity: 0.6; margin-top: 0.2em; }\r\n.actors-work.focus, .actors-work.hover { background: rgba(255,255,255,0.12); }\r\n.actors-work.focus .actors-work__poster { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-work--seen .actors-work__poster img { opacity: 0.55; }\r\n\r\n.button--actors-sub.actors-sub--active:not(.focus) { color: #f5c518; }\r\n\r\n.full-person { position: relative; }\r\n.actors-person__bell { display: none; position: absolute; top: 0.3em; right: 0.3em; font-size: 0.9em; }\r\n.actors-person--subscribed .actors-person__bell { display: block; }\r\n.actors-person--favorite .full-person__photo { box-shadow: 0 0 0 0.2em #f5c518; }\r\n\r\n.actors-stats { display: flex; flex-wrap: wrap; }\r\n.actors-stat {\r\n    width: 15em; margin: 0 1em 1em 0; padding: 1em; border-radius: 1em;\r\n    background: rgba(255,255,255,0.07); box-sizing: border-box;\r\n}\r\n.actors-stat.focus { background: rgba(255,255,255,0.2); }\r\n.actors-stat__label { opacity: 0.6; font-size: 0.9em; }\r\n.actors-stat__value { font-size: 1.5em; font-weight: 700; margin-top: 0.3em; }\r\n\r\n.actors-fav-block { display: flex; align-items: center; padding: 1em; border-radius: 1em; background: rgba(245,197,24,0.12); }\r\n.actors-tg-link { margin-top: 1em; font-size: 1.1em; word-break: break-all; opacity: 0.85; }\r\n\r\n.actors-seen-badge {\r\n    position: absolute; left: 0.5em; bottom: 0.5em; z-index: 2; padding: 0.15em 0.5em;\r\n    border-radius: 0.5em; background: #43a047; color: #fff; font-size: 0.8em; font-weight: 700;\r\n}\r\n.actors-more { display: inline-block; margin-top: 0.5em; }\r\n.actors-tg-code-hint { margin-top: 1em; opacity: 0.7; }\r\n.actors-tg-code { font-size: 2em; font-weight: 700; letter-spacing: 0.08em; font-family: monospace; margin-top: 0.2em; }\r\n";
+    var css = ".actors-screen { padding: 1.5em 1.5em 3em; }\r\n.actors-toolbar { display: flex; flex-wrap: wrap; margin-bottom: 1.2em; }\r\n.actors-btn {\r\n    padding: 0.6em 1.2em; margin: 0 0.8em 0.8em 0; border-radius: 1em;\r\n    background: rgba(255,255,255,0.1); font-size: 1.1em; line-height: 1.3;\r\n}\r\n.actors-btn.focus, .actors-btn.hover { background: #fff; color: #000; }\r\n.actors-btn--active { background: rgba(255,255,255,0.3); }\r\n.actors-empty { padding: 3em 1em; font-size: 1.3em; opacity: 0.7; text-align: center; }\r\n.actors-section-title { font-size: 1.5em; font-weight: 600; margin: 1em 0 0.6em; }\r\n\r\n.actors-grid { display: flex; flex-wrap: wrap; }\r\n.actors-tile {\r\n    position: relative; width: 11em; margin: 0 1.2em 1.6em 0;\r\n    border-radius: 1em; padding: 0.4em; box-sizing: border-box;\r\n}\r\n.actors-tile__photo {\r\n    width: 100%; padding-bottom: 127%; position: relative; border-radius: 0.8em;\r\n    overflow: hidden; background: rgba(255,255,255,0.06);\r\n}\r\n.actors-tile__photo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\r\n.actors-tile__name { margin-top: 0.6em; font-size: 1.1em; font-weight: 600; line-height: 1.25; }\r\n.actors-tile__sub { font-size: 0.9em; opacity: 0.6; margin-top: 0.2em; min-height: 1.1em; }\r\n.actors-tile.focus, .actors-tile.hover { background: rgba(255,255,255,0.12); }\r\n.actors-tile.focus .actors-tile__photo { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-tile--favorite .actors-tile__photo { box-shadow: 0 0 0 0.2em #f5c518; }\r\n\r\n.actors-badge {\r\n    position: absolute; top: 0.8em; padding: 0.15em 0.5em; border-radius: 0.5em;\r\n    font-size: 0.9em; font-weight: 700; line-height: 1.3;\r\n}\r\n.actors-badge--fav { left: 0.8em; background: #f5c518; color: #000; }\r\n.actors-badge--new { right: 0.8em; background: #e53935; color: #fff; }\r\n.actors-badge--rank { left: 0.8em; background: rgba(0,0,0,0.7); color: #fff; }\r\n.actors-badge--vote { right: 0.8em; background: rgba(0,0,0,0.75); color: #fff; }\r\n.actors-badge--seen { left: 0.8em; background: #43a047; color: #fff; }\r\n.actors-badge--label { left: 0.8em; top: auto; bottom: 4.6em; background: #1e88e5; color: #fff; }\r\n\r\n.actors-work {\r\n    position: relative; width: 10em; margin: 0 1.2em 1.6em 0; padding: 0.4em;\r\n    border-radius: 1em; box-sizing: border-box;\r\n}\r\n.actors-work__poster {\r\n    width: 100%; padding-bottom: 150%; position: relative; border-radius: 0.8em;\r\n    overflow: hidden; background: rgba(255,255,255,0.06);\r\n}\r\n.actors-work__poster img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\r\n.actors-work__title { margin-top: 0.6em; font-size: 1em; font-weight: 600; line-height: 1.25; }\r\n.actors-work__meta { font-size: 0.85em; opacity: 0.6; margin-top: 0.2em; }\r\n.actors-work.focus, .actors-work.hover { background: rgba(255,255,255,0.12); }\r\n.actors-work.focus .actors-work__poster { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-work--seen .actors-work__poster img { opacity: 0.55; }\r\n\r\n.button--actors-sub.actors-sub--active:not(.focus) { color: #f5c518; }\r\n\r\n.full-person { position: relative; }\r\n.actors-person__bell { display: none; position: absolute; top: 0.3em; right: 0.3em; font-size: 0.9em; }\r\n.actors-person--subscribed .actors-person__bell { display: block; }\r\n.actors-person--favorite .full-person__photo { box-shadow: 0 0 0 0.2em #f5c518; }\r\n\r\n.actors-stats { display: flex; flex-wrap: wrap; }\r\n.actors-stat {\r\n    width: 15em; margin: 0 1em 1em 0; padding: 1em; border-radius: 1em;\r\n    background: rgba(255,255,255,0.07); box-sizing: border-box;\r\n}\r\n.actors-stat.focus { background: rgba(255,255,255,0.2); }\r\n.actors-stat__label { opacity: 0.6; font-size: 0.9em; }\r\n.actors-stat__value { font-size: 1.5em; font-weight: 700; margin-top: 0.3em; }\r\n\r\n.actors-fav-block { display: flex; align-items: center; padding: 1em; border-radius: 1em; background: rgba(245,197,24,0.12); }\r\n.actors-tg-link { margin-top: 1em; font-size: 1.1em; word-break: break-all; opacity: 0.85; }\r\n\r\n.actors-seen-badge {\r\n    position: absolute; left: 0.5em; bottom: 0.5em; z-index: 2; padding: 0.15em 0.5em;\r\n    border-radius: 0.5em; background: #43a047; color: #fff; font-size: 0.8em; font-weight: 700;\r\n}\r\n.actors-more { display: inline-block; margin-top: 0.5em; }\r\n.actors-tg-code-hint { margin-top: 1em; opacity: 0.7; }\r\n.actors-tg-code { font-size: 2em; font-weight: 700; letter-spacing: 0.08em; font-family: monospace; margin-top: 0.2em; }\r\n\r\n/* ---------- власна сторінка актора ---------- */\r\n.actors-hero { position: relative; margin: -1.5em -1.5em 1.5em; padding: 2.5em 2em 2em; overflow: hidden; border-radius: 0 0 1.5em 1.5em; }\r\n.actors-hero__bg {\r\n    position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-size: cover; background-position: center 20%;\r\n    opacity: 0.35; filter: blur(2px);\r\n}\r\n.actors-hero::after {\r\n    content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0;\r\n    background: linear-gradient(90deg, rgba(10,10,20,0.95) 0%, rgba(10,10,20,0.75) 45%, rgba(10,10,20,0.35) 100%),\r\n                linear-gradient(0deg, rgba(10,10,20,0.9) 0%, rgba(10,10,20,0) 40%);\r\n}\r\n.actors-hero__body { position: relative; z-index: 1; display: flex; align-items: flex-start; }\r\n.actors-hero__photo {\r\n    flex: 0 0 15em; width: 15em; height: 21em; border-radius: 1.2em; overflow: hidden; margin-right: 2.2em;\r\n    box-shadow: 0 1em 3em rgba(0,0,0,0.6); background: rgba(255,255,255,0.06);\r\n}\r\n.actors-hero__photo img { width: 100%; height: 100%; object-fit: cover; }\r\n.actors-hero__info { flex: 1; min-width: 0; }\r\n.actors-hero__dept { text-transform: uppercase; letter-spacing: 0.15em; font-size: 0.85em; color: #f5c518; font-weight: 700; }\r\n.actors-hero__name { font-size: 3em; font-weight: 800; line-height: 1.1; margin-top: 0.15em; }\r\n.actors-hero__orig { font-size: 1.2em; opacity: 0.6; margin-top: 0.2em; }\r\n.actors-hero__meta { margin-top: 0.8em; font-size: 1.05em; opacity: 0.85; }\r\n.actors-hero__bio {\r\n    margin-top: 0.9em; max-width: 52em; line-height: 1.45; opacity: 0.8;\r\n    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;\r\n}\r\n.actors-hero__chips { margin-top: 1em; display: flex; flex-wrap: wrap; }\r\n.actors-chip {\r\n    padding: 0.3em 0.8em; margin: 0 0.6em 0.6em 0; border-radius: 2em; font-size: 0.95em;\r\n    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12);\r\n}\r\n.actors-hero__buttons { margin-top: 1em; display: flex; flex-wrap: wrap; }\r\n.actors-hbtn {\r\n    display: flex; align-items: center; padding: 0.65em 1.2em; margin: 0 0.7em 0.7em 0; border-radius: 0.9em;\r\n    background: rgba(255,255,255,0.12); font-size: 1.05em; font-weight: 600;\r\n}\r\n.actors-hbtn__ico { margin-right: 0.5em; }\r\n.actors-hbtn--primary { background: rgba(245,197,24,0.2); }\r\n.actors-hbtn--active .actors-hbtn__ico, .actors-hbtn--gold .actors-hbtn__ico { color: #f5c518; }\r\n.actors-hbtn.focus, .actors-hbtn.hover { background: #fff; color: #000; }\r\n\r\n.actors-row { margin-bottom: 1.6em; }\r\n.actors-row__head { display: flex; align-items: baseline; margin-bottom: 0.7em; }\r\n.actors-row__title { font-size: 1.5em; font-weight: 700; }\r\n.actors-row__count { margin-left: 0.6em; opacity: 0.45; font-size: 1.1em; }\r\n.actors-row__line { display: flex; flex-wrap: nowrap; padding: 0.4em 0.2em; }\r\n.actors-row__line .actors-work { flex: 0 0 10em; }\r\n.actors-more-tile {\r\n    flex: 0 0 9em; height: 14.5em; margin: 0.4em 1.2em 0 0; border-radius: 1em; display: flex; flex-direction: column;\r\n    align-items: center; justify-content: center; background: rgba(255,255,255,0.08); font-size: 1.2em; font-weight: 700;\r\n}\r\n.actors-more-tile span { opacity: 0.5; font-size: 0.8em; margin-top: 0.3em; }\r\n.actors-more-tile.focus { background: #fff; color: #000; }\r\n.actors-photo { flex: 0 0 9em; height: 13.5em; margin-right: 1em; border-radius: 1em; overflow: hidden; background: rgba(255,255,255,0.06); }\r\n.actors-photo img { width: 100%; height: 100%; object-fit: cover; }\r\n.actors-photo.focus { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-photo-full { text-align: center; }\r\n.actors-photo-full img { max-width: 100%; max-height: 75vh; border-radius: 1em; }\r\n.actors-work .actors-badge--label { top: 0.8em; bottom: auto; left: 0.8em; right: auto; background: rgba(30,136,229,0.95); }\r\n";
 
     // Локалізація. Українська — мова за замовчуванням (фолбек), далі en, ru.
     // Lampa.Lang.translate() при відсутньому ключі падає на 'ru', тому для власних
@@ -117,6 +117,116 @@
         uk: 'Утримуйте OK на акторі для підписки',
         en: 'Hold OK on an actor to subscribe',
         ru: 'Удерживайте OK на актёре для подписки'
+      },
+      actors_own_page: {
+        uk: 'Власна сторінка актора',
+        en: 'Custom actor page',
+        ru: 'Собственная страница актёра'
+      },
+      actors_own_page_descr: {
+        uk: 'Відкривати актора на сторінці плагіна замість стандартної',
+        en: 'Open actors in the plugin page instead of the standard one',
+        ru: 'Открывать актёра на странице плагина вместо стандартной'
+      },
+      actors_dept_acting: {
+        uk: 'Актор',
+        en: 'Actor',
+        ru: 'Актёр'
+      },
+      actors_dept_directing: {
+        uk: 'Режисер',
+        en: 'Director',
+        ru: 'Режиссёр'
+      },
+      actors_dept_writing: {
+        uk: 'Сценарист',
+        en: 'Writer',
+        ru: 'Сценарист'
+      },
+      actors_dept_production: {
+        uk: 'Продюсер',
+        en: 'Producer',
+        ru: 'Продюсер'
+      },
+      actors_rate_do: {
+        uk: 'Оцінити',
+        en: 'Rate',
+        ru: 'Оценить'
+      },
+      actors_bio: {
+        uk: 'Біографія',
+        en: 'Biography',
+        ru: 'Биография'
+      },
+      actors_bio_empty: {
+        uk: 'Біографії поки немає',
+        en: 'No biography yet',
+        ru: 'Биографии пока нет'
+      },
+      actors_filters: {
+        uk: 'Фільтри',
+        en: 'Filters',
+        ru: 'Фильтры'
+      },
+      actors_classic: {
+        uk: 'Класична сторінка',
+        en: 'Classic page',
+        ru: 'Классическая страница'
+      },
+      actors_chip_works: {
+        uk: 'робіт',
+        en: 'works',
+        ru: 'работ'
+      },
+      actors_chip_seen: {
+        uk: 'бачили',
+        en: 'seen',
+        ru: 'видели'
+      },
+      actors_chip_upcoming: {
+        uk: 'анонсів',
+        en: 'upcoming',
+        ru: 'анонсов'
+      },
+      actors_row_upcoming: {
+        uk: 'Скоро вийде',
+        en: 'Coming soon',
+        ru: 'Скоро выйдет'
+      },
+      actors_row_new: {
+        uk: 'Нове для вас',
+        en: 'New for you',
+        ru: 'Новое для вас'
+      },
+      actors_row_known: {
+        uk: 'Найвідоміші',
+        en: 'Known for',
+        ru: 'Самые известные'
+      },
+      actors_row_seen: {
+        uk: 'Ви вже бачили',
+        en: 'You have seen',
+        ru: 'Вы уже видели'
+      },
+      actors_row_photos: {
+        uk: 'Фото',
+        en: 'Photos',
+        ru: 'Фото'
+      },
+      actors_date_tba: {
+        uk: 'Дата невідома',
+        en: 'Date TBA',
+        ru: 'Дата неизвестна'
+      },
+      actors_badge_new: {
+        uk: 'Нове',
+        en: 'New',
+        ru: 'Новое'
+      },
+      actors_all: {
+        uk: 'Усі',
+        en: 'All',
+        ru: 'Все'
       },
       actors_top: {
         uk: 'Топ акторів',
@@ -939,6 +1049,9 @@
         ok(out);
       }, err, 60 * 6);
     }
+    function person(personId, ok, err) {
+      get('person/' + personId, {}, ok, err, 60 * 24);
+    }
 
     // period: 'day' | 'week' | 'popular'
     function topPeople(period, page, ok, err) {
@@ -1031,7 +1144,7 @@
         if (sub) checkOne(sub, function () {});
       });
       Lampa.Listener.follow('activity', function (e) {
-        if (e.type === 'start' && e.component === 'actor' && e.object && e.object.id) markSeen(e.object.id);
+        if (e.type === 'start' && (e.component === 'actor' || e.component === 'actors_native_actor') && e.object && e.object.id) markSeen(e.object.id);
       });
       setTimeout(function () {
         run();
@@ -1371,6 +1484,18 @@
       Lampa.SettingsApi.addParam({
         component: COMPONENT,
         param: {
+          name: 'actors_own_page',
+          type: 'trigger',
+          default: true
+        },
+        field: {
+          name: t('actors_own_page'),
+          description: t('actors_own_page_descr')
+        }
+      });
+      Lampa.SettingsApi.addParam({
+        component: COMPONENT,
+        param: {
           name: 'actors_hide_cub',
           type: 'trigger',
           default: false
@@ -1411,6 +1536,8 @@
         over: true,
         step: 250
       });
+      // висота = екран мінус шапка (layer--wheight), інакше скрол розтягується на весь вміст і не гортається
+      scroll.minus();
       var root = $('<div class="actors-screen"></div>');
       var toolbar = $('<div class="actors-toolbar"></div>');
       var body = $('<div class="actors-body"></div>');
@@ -1873,17 +2000,17 @@
         Lampa.Favorite.listener.follow('remove', onFavorite);
       }
       Lampa.Listener.follow('activity', function (e) {
-        if (e.component !== 'actor') return;
+        if (e.component !== 'actor' && e.component !== 'actors_native_actor') return;
         if (e.type === 'start') observe(e.object);
         if (e.type === 'destroy') release(e.object);
       });
     }
 
     // Чисті функції над фільмографією: статистика, фільтри, спільні роботи.
-    function today() {
+    function today$1() {
       return new Date().toISOString().slice(0, 10);
     }
-    function dateOf$1(c) {
+    function dateOf$2(c) {
       return c.release_date || c.first_air_date || '';
     }
 
@@ -1902,7 +2029,7 @@
       var cast = all.filter(function (c) {
         return !isNoise(c);
       });
-      var t = today();
+      var t = today$1();
       var out = {
         works: cast.length,
         movies: 0,
@@ -1925,9 +2052,9 @@
           n++;
           if (c.media_type !== 'tv' && (!out.best || c.vote_average > out.best.vote_average)) out.best = c;
         }
-        var d = dateOf$1(c);
+        var d = dateOf$2(c);
         if (d && d <= t) {
-          if (!out.latest || d > dateOf$1(out.latest)) out.latest = c;
+          if (!out.latest || d > dateOf$2(out.latest)) out.latest = c;
           var y = year(c);
           if (y) {
             if (!out.from || y < out.from) out.from = y;
@@ -1953,8 +2080,8 @@
         if (f.lead && (!(typeof c.order === 'number' && c.order < LEAD_ORDER) || isNoise(c))) return false;
         return true;
       }).sort(function (a, b) {
-        var da = dateOf$1(a),
-          db = dateOf$1(b);
+        var da = dateOf$2(a),
+          db = dateOf$2(b);
         if (!da && db) return -1; // анонси без дати — вгорі
         if (da && !db) return 1;
         return da < db ? 1 : da > db ? -1 : 0;
@@ -1974,7 +2101,7 @@
         });
       }
       out.sort(function (x, y) {
-        return dateOf$1(x.credit) < dateOf$1(y.credit) ? 1 : -1;
+        return dateOf$2(x.credit) < dateOf$2(y.credit) ? 1 : -1;
       });
       return out;
     }
@@ -2306,7 +2433,7 @@
 
     // Рядки на головній (Lampa.ContentRows): «Нове від моїх акторів» та блок улюбленого актора.
     var LOCAL_LIMIT_SUBS = 15;
-    function dateOf(c) {
+    function dateOf$1(c) {
       return c.release_date || c.first_air_date || '';
     }
     function shiftDate(days) {
@@ -2352,7 +2479,7 @@
           if (snap && snap.fresh) for (var i = 0; i < snap.fresh.length; i++) fresh[snap.fresh[i]] = true;
           cast.forEach(function (c) {
             var k = creditKey(c);
-            var d = dateOf(c);
+            var d = dateOf$1(c);
             if (seen[k] || !c.poster_path || isNoise(c)) return;
             if (fresh[k] || d && d >= from && d <= to) {
               seen[k] = true;
@@ -2366,7 +2493,7 @@
       });
       function finish() {
         out.sort(function (a, b) {
-          return dateOf(a) < dateOf(b) ? 1 : -1;
+          return dateOf$1(a) < dateOf$1(b) ? 1 : -1;
         });
         done(out.slice(0, 40));
       }
@@ -2401,7 +2528,7 @@
               var list = cast.filter(function (c) {
                 return c.poster_path && !isNoise(c);
               }).sort(function (a, b) {
-                return dateOf(a) < dateOf(b) ? 1 : -1;
+                return dateOf$1(a) < dateOf$1(b) ? 1 : -1;
               });
               if (!list.length) return call();
               call({
@@ -2542,6 +2669,377 @@
       });
     }
 
+    // Власна сторінка актора: шапка з фото й статистикою, дії та горизонтальні рядки робіт.
+    // Підміняє стандартний компонент Lampa 'actor' (див. extras.js), стандартний лишається запасним.
+    var ROW_LIMIT = 30;
+    function today() {
+      return new Date().toISOString().slice(0, 10);
+    }
+    function dateOf(c) {
+      return c.release_date || c.first_air_date || '';
+    }
+    function byDateDesc(a, b) {
+      var da = dateOf(a),
+        db = dateOf(b);
+      return da < db ? 1 : da > db ? -1 : 0;
+    }
+    function formatDate(str) {
+      if (!str) return '';
+      try {
+        var p = Lampa.Utils.parseTime(str);
+        return (p.short + ' ' + str.slice(0, 4)).toLowerCase();
+      } catch (e) {
+        return str;
+      }
+    }
+    function age(birthday, deathday) {
+      if (!birthday) return 0;
+      var end = deathday ? new Date(deathday) : new Date();
+      var b = new Date(birthday);
+      var a = end.getFullYear() - b.getFullYear();
+      if (end.getMonth() < b.getMonth() || end.getMonth() === b.getMonth() && end.getDate() < b.getDate()) a--;
+      return a > 0 && a < 130 ? a : 0;
+    }
+    function yearsWord(n) {
+      var code = Lampa.Storage.get('language', 'uk');
+      if (code === 'en') return n === 1 ? 'year' : 'years';
+      var m10 = n % 10,
+        m100 = n % 100;
+      var forms = code === 'ru' ? ['год', 'года', 'лет'] : ['рік', 'роки', 'років'];
+      if (m10 === 1 && m100 !== 11) return forms[0];
+      if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return forms[1];
+      return forms[2];
+    }
+    function department(d) {
+      var k = {
+        Acting: 'actors_dept_acting',
+        Directing: 'actors_dept_directing',
+        Writing: 'actors_dept_writing',
+        Production: 'actors_dept_production'
+      }[d];
+      return k ? t(k) : d || '';
+    }
+    function ActorPage(object) {
+      var self = this;
+      var screen = createScreen(this);
+      var personId = parseInt(object.id, 10);
+      var person$1 = null;
+      var cast = [];
+      var rows = []; // горизонтальні Lampa.Scroll — знищуємо в destroy
+      var buttons = {};
+      var backdrop = '';
+      screen.toolbar.addClass('hide');
+      screen.root.addClass('actors-page');
+      function personRef() {
+        return {
+          id: personId,
+          name: person$1.name,
+          profile_path: person$1.profile_path,
+          known_for_department: person$1.known_for_department
+        };
+      }
+
+      // ---------- шапка ----------
+
+      function button(icon, text, onEnter, cls) {
+        var b = $('<div class="actors-hbtn selector ' + (cls || '') + '"><span class="actors-hbtn__ico">' + icon + '</span><span class="actors-hbtn__text"></span></div>');
+        b.find('.actors-hbtn__text').text(text);
+        b.on('hover:enter', onEnter);
+        screen.focusable(b);
+        return b;
+      }
+      function paintButtons() {
+        var sub = get$1(personId);
+        buttons.sub.toggleClass('actors-hbtn--active', !!sub);
+        buttons.sub.find('.actors-hbtn__text').text(t(sub ? 'actors_unsubscribe' : 'actors_subscribe'));
+        buttons.fav.toggleClass('actors-hbtn--gold', !!(sub && sub.favorite));
+        buttons.fav.find('.actors-hbtn__text').text(t(sub && sub.favorite ? 'actors_favorite' : 'actors_favorite_set'));
+        buttons.rate.find('.actors-hbtn__text').text(sub && sub.rating ? sub.rating + ' / 10' : t('actors_rate_do'));
+      }
+      function openBio() {
+        var text = person$1.biography || t('actors_bio_empty');
+        Lampa.Modal.open({
+          title: person$1.name,
+          size: 'large',
+          html: $('<div class="about actors-bio-full"></div>').html(escape(text).replace(/\n/g, '<br>')),
+          onBack: function onBack() {
+            Lampa.Modal.close();
+            Lampa.Controller.toggle('content');
+          }
+        });
+      }
+      function hero(s) {
+        var a = age(person$1.birthday, person$1.deathday);
+        var meta = [];
+        if (person$1.birthday) meta.push('🎂 ' + formatDate(person$1.birthday) + (a && !person$1.deathday ? ' (' + a + ' ' + yearsWord(a) + ')' : ''));
+        if (person$1.deathday) meta.push('✝ ' + formatDate(person$1.deathday) + (a ? ' (' + a + ' ' + yearsWord(a) + ')' : ''));
+        if (person$1.place_of_birth) meta.push('📍 ' + person$1.place_of_birth);
+        var upcoming = cast.filter(function (c) {
+          return !isNoise(c) && (!dateOf(c) || dateOf(c) > today());
+        }).length;
+        var chips = [s.works + ' ' + t('actors_chip_works'), s.avg ? '⭐ ' + s.avg.toFixed(1) : '', s.from ? s.from + (s.to && s.to !== s.from ? '–' + s.to : '') : '', s.seen ? '👁 ' + s.seen + ' ' + t('actors_chip_seen') : '', upcoming ? '🔜 ' + upcoming + ' ' + t('actors_chip_upcoming') : ''].filter(Boolean);
+
+        // TMDB не має «оригінального імені» — беремо латинський варіант з also_known_as
+        // ім'я англійською (з англомовного запиту TMDB), якщо відрізняється від локалізованого
+        var orig = person$1.name_en && person$1.name_en !== person$1.name ? person$1.name_en : '';
+        var html = $('<div class="actors-hero">' + '<div class="actors-hero__bg"></div>' + '<div class="actors-hero__body">' + '<div class="actors-hero__photo"><img src="./img/actor.svg" /></div>' + '<div class="actors-hero__info">' + '<div class="actors-hero__dept"></div>' + '<div class="actors-hero__name"></div>' + '<div class="actors-hero__orig"></div>' + '<div class="actors-hero__meta"></div>' + '<div class="actors-hero__bio"></div>' + '<div class="actors-hero__chips"></div>' + '<div class="actors-hero__buttons"></div>' + '</div>' + '</div>' + '</div>');
+        html.find('.actors-hero__dept').text(department(person$1.known_for_department));
+        html.find('.actors-hero__name').text(person$1.name);
+        if (orig) html.find('.actors-hero__orig').text(orig);else html.find('.actors-hero__orig').remove();
+        html.find('.actors-hero__meta').text(meta.join('   ·   '));
+        if (person$1.biography) html.find('.actors-hero__bio').text(person$1.biography);else html.find('.actors-hero__bio').remove();
+        var chipBox = html.find('.actors-hero__chips');
+        chips.forEach(function (c) {
+          chipBox.append($('<span class="actors-chip"></span>').text(c));
+        });
+        if (backdrop) html.find('.actors-hero__bg').css('background-image', 'url(' + Lampa.Api.img(backdrop, 'w1280') + ')');
+        var img = html.find('.actors-hero__photo img');
+        img.on('error', function () {
+          img.attr('src', './img/actor.svg');
+        });
+        if (person$1.profile_path) img.attr('src', Lampa.Api.img(person$1.profile_path, 'w500'));
+        var box = html.find('.actors-hero__buttons');
+        buttons.sub = button('🔔', '', function () {
+          var on = toggle(personRef());
+          notifyToggle(personRef(), on);
+          paintButtons();
+        }, 'actors-hbtn--primary');
+        buttons.fav = button('★', '', function () {
+          var sub = get$1(personId);
+          setFavorite(personRef(), !(sub && sub.favorite));
+          paintButtons();
+        });
+        buttons.rate = button('🏅', '', function () {
+          openRating(personRef(), paintButtons);
+        });
+        box.append(buttons.sub, buttons.fav, buttons.rate);
+        box.append(button('📖', t('actors_bio'), openBio));
+        box.append(button('🎛', t('actors_filters'), function () {
+          Lampa.Activity.push({
+            url: '',
+            title: person$1.name + ' — ' + t('actors_filmography'),
+            component: 'actors_filmography',
+            person: personRef(),
+            page: 1
+          });
+        }));
+        box.append(button('👥', t('actors_common'), function () {
+          pickSecond(personRef());
+        }));
+        if (Lampa.Component.get('actors_native_actor')) {
+          box.append(button('↩', t('actors_classic'), function () {
+            Lampa.Activity.push({
+              url: '',
+              title: person$1.name,
+              component: 'actors_native_actor',
+              id: personId,
+              job: object.job || 'acting',
+              source: 'tmdb',
+              page: 1
+            });
+          }));
+        }
+        paintButtons();
+        return html;
+      }
+
+      // ---------- рядки ----------
+
+      function row(title, items, make, more) {
+        if (!items.length) return;
+        var wrap = $('<div class="actors-row"><div class="actors-row__head"><div class="actors-row__title"></div><div class="actors-row__count"></div></div></div>');
+        wrap.find('.actors-row__title').text(title);
+        wrap.find('.actors-row__count').text(items.length);
+        var hs = new Lampa.Scroll({
+          horizontal: true,
+          step: 300
+        });
+        rows.push(hs);
+        var line = $('<div class="actors-row__line"></div>');
+        // фокус у рядку: горизонтальний скрол — до картки, вертикальний — до всього рядка
+        // (зовнішній Scroll не рахує позицію елемента всередині вкладеного скролу)
+        var focusIn = function focusIn(el) {
+          el.on('hover:focus', function () {
+            screen.setLast(el);
+            hs.update(el, false);
+            screen.scroll.update(wrap, true);
+          });
+        };
+        items.slice(0, ROW_LIMIT).forEach(function (it) {
+          var el = make(it);
+          focusIn(el);
+          line.append(el);
+        });
+        if (more && items.length > ROW_LIMIT) {
+          var m = $('<div class="actors-more-tile selector"><div>' + escape(t('actors_all')) + ' →</div><span>' + items.length + '</span></div>');
+          m.on('hover:enter', more);
+          focusIn(m);
+          line.append(m);
+        }
+        hs.append(line);
+        wrap.append(hs.render());
+        screen.body.append(wrap);
+      }
+      function credit(c, label) {
+        return workTile(c, {
+          seen: isSeen(c),
+          seenText: t('actors_seen'),
+          label: label
+        });
+      }
+      function photo(p) {
+        var el = $('<div class="actors-photo selector"><img /></div>');
+        el.find('img').attr('src', Lampa.Api.img(p.file_path, 'w300'));
+        el.on('hover:enter', function () {
+          Lampa.Modal.open({
+            title: person$1.name,
+            size: 'large',
+            html: $('<div class="actors-photo-full"></div>').append($('<img />').attr('src', Lampa.Api.img(p.file_path, 'original'))),
+            onBack: function onBack() {
+              Lampa.Modal.close();
+              Lampa.Controller.toggle('content');
+            }
+          });
+        });
+        return el;
+      }
+      function openFiltered() {
+        Lampa.Activity.push({
+          url: '',
+          title: person$1.name + ' — ' + t('actors_filmography'),
+          component: 'actors_filmography',
+          person: personRef(),
+          page: 1
+        });
+      }
+      function build(images) {
+        if (!screen.alive()) return;
+        self.activity.loader(false);
+        var clean = cast.filter(function (c) {
+          return !isNoise(c);
+        });
+        var known = clean.slice().sort(function (a, b) {
+          return (b.vote_count || 0) - (a.vote_count || 0);
+        });
+        backdrop = known[0] && known[0].backdrop_path || '';
+        if (backdrop) Lampa.Background.change(Lampa.Api.img(backdrop, 'w1280'));
+        screen.body.append(hero(stats(cast, isSeen)));
+        var now = today();
+        var upcoming = clean.filter(function (c) {
+          return !dateOf(c) || dateOf(c) > now;
+        }).sort(function (a, b) {
+          var da = dateOf(a),
+            db = dateOf(b);
+          if (!da) return 1;
+          if (!db) return -1;
+          return da < db ? -1 : 1;
+        });
+        row(t('actors_row_upcoming'), upcoming, function (c) {
+          return credit(c, dateOf(c) ? formatDate(dateOf(c)) : t('actors_date_tba'));
+        });
+        var snap = snapshots()[personId];
+        var fresh = {};
+        if (snap && snap.keys && snap.keys.fresh) snap.keys.fresh.forEach(function (k) {
+          fresh[k] = true;
+        });
+        row(t('actors_row_new'), clean.filter(function (c) {
+          return fresh[creditKey(c)];
+        }).sort(byDateDesc), function (c) {
+          return credit(c, t('actors_badge_new'));
+        });
+        row(t('actors_row_known'), known.slice(0, 20), function (c) {
+          return credit(c);
+        });
+        var released = clean.filter(function (c) {
+          return dateOf(c) && dateOf(c) <= now;
+        });
+        row(t('actors_filter_movie'), released.filter(function (c) {
+          return c.media_type !== 'tv';
+        }).sort(byDateDesc), function (c) {
+          return credit(c);
+        }, openFiltered);
+        row(t('actors_filter_tv'), released.filter(function (c) {
+          return c.media_type === 'tv';
+        }).sort(byDateDesc), function (c) {
+          return credit(c);
+        }, openFiltered);
+        row(t('actors_row_seen'), clean.filter(isSeen).sort(byDateDesc), function (c) {
+          return credit(c);
+        });
+        row(t('actors_row_photos'), images || [], photo);
+        screen.refresh();
+      }
+      function fail() {
+        if (!screen.alive()) return;
+        self.activity.loader(false);
+        screen.empty(t('actors_nothing'));
+        screen.refresh();
+      }
+      this.create = function () {
+        self.activity.loader(true);
+        var left = 3,
+          images = [];
+        var done = function done() {
+          if (--left === 0) {
+            if (person$1) build(images);else fail();
+          }
+        };
+        person(personId, function (p) {
+          person$1 = p;
+          // біографії мовою інтерфейсу немає — беремо англійську
+          // англійська версія: латинське ім'я та біографія, якщо локалізованої немає
+          if (tmdbLang().indexOf('en') !== 0) {
+            get('person/' + personId, {
+              langs: 'en-US'
+            }, function (en) {
+              if (en && en.name) person$1.name_en = en.name;
+              if (en && en.biography && !person$1.biography) person$1.biography = en.biography;
+              done();
+            }, done, 60 * 24);
+          } else done();
+        }, done);
+        credits(personId, function (c) {
+          cast = c;
+          done();
+        }, done);
+        get('person/' + personId + '/images', {}, function (json) {
+          images = (json && json.profiles || []).slice(0, 20);
+          done();
+        }, done, 60 * 24);
+        bus.follow('change', onStore);
+        return this.render();
+      };
+      function onStore() {
+        if (buttons.sub && screen.alive()) paintButtons();
+      }
+      var baseDestroy = this.destroy;
+      this.destroy = function () {
+        bus.remove('change', onStore);
+        rows.forEach(function (r) {
+          r.destroy();
+        });
+        baseDestroy.call(self);
+      };
+      var baseStart = this.start;
+      this.start = function () {
+        if (backdrop) Lampa.Background.change(Lampa.Api.img(backdrop, 'w1280'));
+        baseStart.call(self);
+      };
+    }
+
+    // Підміна стандартної сторінки актора (налаштування «Власна сторінка актора»)
+    function install() {
+      var native = Lampa.Component.get('actor');
+      if (!native || native.__actors_wrapper) return;
+      Lampa.Component.add('actors_native_actor', native);
+      var wrapper = function wrapper(object) {
+        if (Lampa.Storage.field('actors_own_page') === false) return new native(object);
+        return new ActorPage(object);
+      };
+      wrapper.__actors_wrapper = true;
+      Lampa.Component.add('actor', wrapper);
+    }
+
     // Підключення додаткових функцій (етап d)
     function personRef(p) {
       return {
@@ -2615,6 +3113,7 @@
       addParams(params);
       init$3();
       init$2();
+      install();
     }
 
     // Точка входу плагіна «Актори» для Lampa.

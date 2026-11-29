@@ -10,6 +10,7 @@ import { CommonFilms, pickSecond, pickTwo } from './screens/common'
 import * as seen from './seen'
 import * as mainRows from './main_rows'
 import * as backup from './backup'
+import { install as installActorPage } from './screens/actor_page'
 
 function personRef(p) {
     return { id: p.id, name: p.name, profile_path: p.profile_path, known_for_department: p.known_for_department }
@@ -52,4 +53,5 @@ export function init() {
 
     seen.init()
     mainRows.init()
+    installActorPage()
 }

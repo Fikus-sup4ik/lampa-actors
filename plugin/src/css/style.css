@@ -77,3 +77,63 @@
 .actors-more { display: inline-block; margin-top: 0.5em; }
 .actors-tg-code-hint { margin-top: 1em; opacity: 0.7; }
 .actors-tg-code { font-size: 2em; font-weight: 700; letter-spacing: 0.08em; font-family: monospace; margin-top: 0.2em; }
+
+/* ---------- власна сторінка актора ---------- */
+.actors-hero { position: relative; margin: -1.5em -1.5em 1.5em; padding: 2.5em 2em 2em; overflow: hidden; border-radius: 0 0 1.5em 1.5em; }
+.actors-hero__bg {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-size: cover; background-position: center 20%;
+    opacity: 0.35; filter: blur(2px);
+}
+.actors-hero::after {
+    content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    background: linear-gradient(90deg, rgba(10,10,20,0.95) 0%, rgba(10,10,20,0.75) 45%, rgba(10,10,20,0.35) 100%),
+                linear-gradient(0deg, rgba(10,10,20,0.9) 0%, rgba(10,10,20,0) 40%);
+}
+.actors-hero__body { position: relative; z-index: 1; display: flex; align-items: flex-start; }
+.actors-hero__photo {
+    flex: 0 0 15em; width: 15em; height: 21em; border-radius: 1.2em; overflow: hidden; margin-right: 2.2em;
+    box-shadow: 0 1em 3em rgba(0,0,0,0.6); background: rgba(255,255,255,0.06);
+}
+.actors-hero__photo img { width: 100%; height: 100%; object-fit: cover; }
+.actors-hero__info { flex: 1; min-width: 0; }
+.actors-hero__dept { text-transform: uppercase; letter-spacing: 0.15em; font-size: 0.85em; color: #f5c518; font-weight: 700; }
+.actors-hero__name { font-size: 3em; font-weight: 800; line-height: 1.1; margin-top: 0.15em; }
+.actors-hero__orig { font-size: 1.2em; opacity: 0.6; margin-top: 0.2em; }
+.actors-hero__meta { margin-top: 0.8em; font-size: 1.05em; opacity: 0.85; }
+.actors-hero__bio {
+    margin-top: 0.9em; max-width: 52em; line-height: 1.45; opacity: 0.8;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.actors-hero__chips { margin-top: 1em; display: flex; flex-wrap: wrap; }
+.actors-chip {
+    padding: 0.3em 0.8em; margin: 0 0.6em 0.6em 0; border-radius: 2em; font-size: 0.95em;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12);
+}
+.actors-hero__buttons { margin-top: 1em; display: flex; flex-wrap: wrap; }
+.actors-hbtn {
+    display: flex; align-items: center; padding: 0.65em 1.2em; margin: 0 0.7em 0.7em 0; border-radius: 0.9em;
+    background: rgba(255,255,255,0.12); font-size: 1.05em; font-weight: 600;
+}
+.actors-hbtn__ico { margin-right: 0.5em; }
+.actors-hbtn--primary { background: rgba(245,197,24,0.2); }
+.actors-hbtn--active .actors-hbtn__ico, .actors-hbtn--gold .actors-hbtn__ico { color: #f5c518; }
+.actors-hbtn.focus, .actors-hbtn.hover { background: #fff; color: #000; }
+
+.actors-row { margin-bottom: 1.6em; }
+.actors-row__head { display: flex; align-items: baseline; margin-bottom: 0.7em; }
+.actors-row__title { font-size: 1.5em; font-weight: 700; }
+.actors-row__count { margin-left: 0.6em; opacity: 0.45; font-size: 1.1em; }
+.actors-row__line { display: flex; flex-wrap: nowrap; padding: 0.4em 0.2em; }
+.actors-row__line .actors-work { flex: 0 0 10em; }
+.actors-more-tile {
+    flex: 0 0 9em; height: 14.5em; margin: 0.4em 1.2em 0 0; border-radius: 1em; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; background: rgba(255,255,255,0.08); font-size: 1.2em; font-weight: 700;
+}
+.actors-more-tile span { opacity: 0.5; font-size: 0.8em; margin-top: 0.3em; }
+.actors-more-tile.focus { background: #fff; color: #000; }
+.actors-photo { flex: 0 0 9em; height: 13.5em; margin-right: 1em; border-radius: 1em; overflow: hidden; background: rgba(255,255,255,0.06); }
+.actors-photo img { width: 100%; height: 100%; object-fit: cover; }
+.actors-photo.focus { box-shadow: 0 0 0 0.25em #fff; }
+.actors-photo-full { text-align: center; }
+.actors-photo-full img { max-width: 100%; max-height: 75vh; border-radius: 1em; }
+.actors-work .actors-badge--label { top: 0.8em; bottom: auto; left: 0.8em; right: auto; background: rgba(30,136,229,0.95); }
