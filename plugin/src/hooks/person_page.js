@@ -59,6 +59,7 @@ function inject(line) {
 
     // вставляємо перед нативною CUB-кнопкою (якщо вона є), інакше в кінець
     var native = bottom.find('.button--subscribe')
+    if (native.length && Lampa.Storage.field('actors_hide_cub')) native.addClass('hide')
     if (native.length) native.before(sub)
     else bottom.append(sub)
     sub.after(more)

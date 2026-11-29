@@ -74,6 +74,8 @@ var STRINGS = {
     actors_server_error:     { uk: 'Сервер недоступний', en: 'Server unavailable', ru: 'Сервер недоступен' },
     actors_sync_now:         { uk: 'Синхронізувати зараз', en: 'Sync now', ru: 'Синхронизировать сейчас' },
     actors_synced:           { uk: 'Синхронізовано', en: 'Synced', ru: 'Синхронизировано' },
+    actors_hide_cub:         { uk: 'Приховати кнопку підписки CUB', en: 'Hide CUB subscribe button', ru: 'Скрыть кнопку подписки CUB' },
+    actors_hide_cub_descr:   { uk: 'Вбудована кнопка Lampa працює лише з CUB Premium', en: 'The built-in Lampa button requires CUB Premium', ru: 'Встроенная кнопка Lampa работает только с CUB Premium' },
     actors_birthday:         { uk: 'Сповіщати про дні народження', en: 'Birthday notifications', ru: 'Уведомлять о днях рождения' },
     actors_main_rows:        { uk: 'Блоки на головній', en: 'Rows on the home screen', ru: 'Блоки на главной' },
     actors_export:           { uk: 'Експорт підписок (JSON)', en: 'Export subscriptions (JSON)', ru: 'Экспорт подписок (JSON)' },

@@ -1,0 +1,36 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - actors-data:/data
+    expose:
+      - "8080"
+    # Без домену/HTTPS: розкоментуйте, щоб відкрити порт напряму
+    # ports:
+    #   - "8080:8080"
+
+  # HTTPS з автоматичним сертифікатом Let's Encrypt.
+  # Потрібен домен, що вказує на сервер (DOMAIN у .env), і відкриті порти 80/443.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  actors-data:
+  caddy-data:
+  caddy-config:

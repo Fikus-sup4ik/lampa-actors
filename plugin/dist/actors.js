@@ -348,6 +348,16 @@
         en: 'Synced',
         ru: 'Синхронизировано'
       },
+      actors_hide_cub: {
+        uk: 'Приховати кнопку підписки CUB',
+        en: 'Hide CUB subscribe button',
+        ru: 'Скрыть кнопку подписки CUB'
+      },
+      actors_hide_cub_descr: {
+        uk: 'Вбудована кнопка Lampa працює лише з CUB Premium',
+        en: 'The built-in Lampa button requires CUB Premium',
+        ru: 'Встроенная кнопка Lampa работает только с CUB Premium'
+      },
       actors_birthday: {
         uk: 'Сповіщати про дні народження',
         en: 'Birthday notifications',
@@ -407,13 +417,18 @@
       Lampa.Lang.add(STRINGS);
     }
 
+    // Мова TMDB з налаштувань Lampa (напр. 'uk', 'en', 'ru')
+    function tmdbLang() {
+      return Lampa.Storage.field('tmdb_lang') || code();
+    }
+
     // Дрібні ES5-безпечні утиліти (без Object.assign, Array.find тощо)
 
-    function now() {
+    function now$1() {
       return new Date().getTime();
     }
     function uuid() {
-      var d = now();
+      var d = now$1();
       return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
         var r = (d + Math.random() * 16) % 16 | 0;
         d = Math.floor(d / 16);
@@ -459,6 +474,11 @@
       return id;
     }
 
+    // Усі записи, включно з видаленими (для синхронізації)
+    function raw() {
+      return read();
+    }
+
     // Активні підписки
     function list() {
       return read().filter(function (s) {
@@ -484,7 +504,7 @@
     function subscribe(person) {
       var l = read(),
         i = indexOf(l, person.id),
-        t = now();
+        t = now$1();
       var base = personFields(person);
       if (i >= 0) {
         var s = l[i];
@@ -516,7 +536,7 @@
       if (i < 0) return;
       l[i].deleted = true;
       l[i].favorite = false;
-      l[i].updated = now();
+      l[i].updated = now$1();
       write(l);
       bus.send('unsubscribe', {
         id: parseInt(id, 10)
@@ -535,7 +555,7 @@
     function setFavorite(person, value) {
       if (value && !isSubscribed(person.id)) subscribe(person);
       var l = read(),
-        t = now();
+        t = now$1();
       for (var i = 0; i < l.length; i++) {
         var on = value && l[i].id == person.id;
         if (l[i].favorite !== on) {
@@ -550,7 +570,7 @@
       var l = read(),
         i = indexOf(l, person.id);
       l[i].rating = Math.max(0, Math.min(10, parseInt(rating, 10) || 0));
-      l[i].updated = now();
+      l[i].updated = now$1();
       write(l);
     }
     function setNewCount(id, count) {
@@ -559,6 +579,55 @@
       if (i < 0 || l[i].new_count === count) return;
       l[i].new_count = count;
       write(l, true);
+    }
+
+    // Злиття з сервером / імпорт: last-write-wins по updated
+    function merge(remote) {
+      var l = read(),
+        changed = false;
+      for (var r = 0; r < remote.length; r++) {
+        var item = remote[r];
+        if (!item || !item.id) continue;
+        var i = indexOf(l, item.id);
+        if (i < 0) {
+          l.push({
+            id: parseInt(item.id, 10),
+            name: item.name || '',
+            profile_path: item.profile_path || '',
+            known_for_department: item.known_for_department || 'Acting',
+            added: item.added || now$1(),
+            updated: item.updated || now$1(),
+            deleted: !!item.deleted,
+            favorite: !!item.favorite,
+            rating: item.rating || 0,
+            new_count: 0
+          });
+          changed = true;
+        } else if ((item.updated || 0) > (l[i].updated || 0)) {
+          var keep = l[i].new_count || 0;
+          l[i].name = item.name || l[i].name;
+          l[i].profile_path = item.profile_path || l[i].profile_path;
+          l[i].added = item.added || l[i].added;
+          l[i].updated = item.updated;
+          l[i].deleted = !!item.deleted;
+          l[i].favorite = !!item.favorite;
+          l[i].rating = item.rating || 0;
+          l[i].new_count = keep;
+          changed = true;
+        }
+      }
+      // гарантуємо одного улюбленого: лишаємо найсвіжішого
+      var favs = l.filter(function (s) {
+        return s.favorite && !s.deleted;
+      });
+      if (favs.length > 1) {
+        favs.sort(function (a, b) {
+          return b.updated - a.updated;
+        });
+        for (var f = 1; f < favs.length; f++) favs[f].favorite = false;
+      }
+      if (changed) write(l);
+      return changed;
     }
 
     // Сортування для розділу «Мої актори». Улюблений завжди перший.
@@ -583,7 +652,7 @@
       var s = snapshots();
       s[id] = {
         keys: keys,
-        time: now()
+        time: now$1()
       };
       Lampa.Storage.set(KEY_SNAP, s);
     }
@@ -739,6 +808,7 @@
 
       // вставляємо перед нативною CUB-кнопкою (якщо вона є), інакше в кінець
       var native = bottom.find('.button--subscribe');
+      if (native.length && Lampa.Storage.field('actors_hide_cub')) native.addClass('hide');
       if (native.length) native.before(sub);else bottom.append(sub);
       sub.after(more);
 
@@ -754,7 +824,7 @@
         bus.remove('change', onChange);
       };
     }
-    function init$4() {
+    function init$5() {
       Lampa.Listener.follow('line', function (e) {
         if (!e.line || !e.line.person) return;
         if (e.type === 'append' || e.type === 'visible' || e.type === 'toggle') inject(e.line);
@@ -807,7 +877,7 @@
         })(list[i]);
       }
     }
-    function init$3() {
+    function init$4() {
       Lampa.Listener.follow('full', function (e) {
         if (e.type !== 'start' || !e.data || !e.data.persons) return;
         decorate(e.data.persons.cast);
@@ -898,14 +968,14 @@
     function run(force) {
       if (running) return;
       var last = Lampa.Storage.get(KEY_LAST, 0);
-      if (now() - last < INTERVAL) return;
+      if (now$1() - last < INTERVAL) return;
       running = true;
       var queue = list().slice();
       var _next = function next() {
         var sub = queue.shift();
         if (!sub) {
           running = false;
-          Lampa.Storage.set(KEY_LAST, now());
+          Lampa.Storage.set(KEY_LAST, now$1());
           bus.send('change', {});
           return;
         }
@@ -916,7 +986,7 @@
       };
       _next();
     }
-    function init$2() {
+    function init$3() {
       // новий підписник: одразу знімаємо базовий знімок
       bus.follow('subscribe', function (e) {
         var sub = get$1(e.id);
@@ -931,12 +1001,360 @@
       }, 15000);
     }
 
-    // Налаштування плагіна (етап b додасть Telegram, етап d — експорт/імпорт)
+    // REST-клієнт до власного сервера. Працює через Lampa.Reguest (jQuery ajax).
+    var KEY_SERVER = 'actors_server';
+    var KEY_TOKEN = 'actors_token';
+    function base() {
+      var s = String(Lampa.Storage.get(KEY_SERVER, '') || '').trim();
+      if (s && !/^https?:\/\//i.test(s)) s = 'https://' + s;
+      return s.replace(/\/+$/, '');
+    }
+    function token() {
+      return Lampa.Storage.get(KEY_TOKEN, '') || '';
+    }
+    function setToken(t) {
+      Lampa.Storage.set(KEY_TOKEN, t || '');
+    }
+    function configured() {
+      return !!base();
+    }
+    function linked() {
+      return !!(base() && token());
+    }
+
+    // method: GET | POST | PUT | DELETE
+    function request(method, path, body, ok, err) {
+      var url = base();
+      if (!url) {
+        if (err) err({
+          status: 0,
+          decode_error: 'no server'
+        });
+        return;
+      }
+      var net = new Lampa.Reguest();
+      var headers = {
+        'X-Device-Id': deviceId()
+      };
+      if (token()) headers.Authorization = 'Bearer ' + token();
+      var post = false;
+      if (body !== null && body !== undefined) {
+        post = JSON.stringify(body);
+        headers['Content-Type'] = 'application/json';
+      }
+      net.timeout(15000);
+      net.silent(url + path, function (json) {
+        if (ok) ok(json);
+      }, function (xhr) {
+        if (xhr && xhr.status === 401 && token()) {
+          setToken('');
+          Lampa.Listener.send('actors_unlinked', {});
+        }
+        if (err) err(xhr || {});
+      }, post, {
+        type: method,
+        headers: headers
+      });
+    }
+
+    // Синхронізація підписок із сервером (last-write-wins за полем updated).
+    // Без прив'язки до Telegram нічого не робить — плагін працює локально.
+    var timer = null;
+    var applying = false;
+    var busy = false;
+    var again = false;
+    function now(done) {
+      if (!linked()) {
+        if (done) done(false);
+        return;
+      }
+      if (busy) {
+        again = true;
+        if (done) done(false);
+        return;
+      }
+      busy = true;
+      request('PUT', '/subscriptions', {
+        items: raw()
+      }, function (json) {
+        applying = true;
+        try {
+          if (json && json.items) merge(json.items);
+        } finally {
+          applying = false;
+        }
+        Lampa.Storage.set('actors_last_sync', new Date().getTime());
+        finish(true, done);
+      }, function () {
+        finish(false, done);
+      });
+    }
+    function finish(ok, done) {
+      busy = false;
+      if (done) done(ok);
+      if (again) {
+        again = false;
+        schedule(1000);
+      }
+    }
+    function schedule(delay) {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        now();
+      }, delay || 2000);
+    }
+    function init$2() {
+      bus.follow('change', function () {
+        if (!applying) schedule(2000);
+      });
+      // періодично підтягуємо зміни з бота (/unsubscribe) та інших пристроїв
+      setInterval(function () {
+        now();
+      }, 1000 * 60 * 20);
+      setTimeout(function () {
+        now();
+      }, 5000);
+    }
+
+    // «Підключити Telegram»: отримуємо одноразовий код, показуємо QR і deep-link,
+    // опитуємо /link/status, поки бот не прийме /start <code>.
+
+    var POLL_MS = 3000;
+    function open(onDone) {
+      var back = Lampa.Controller.enabled().name;
+      if (!configured()) {
+        Lampa.Noty.show(t('actors_tg_no_server'));
+        return;
+      }
+      request('POST', '/link/code', {
+        device_id: deviceId(),
+        lang: tmdbLang()
+      }, function (res) {
+        show(res, back, onDone);
+      }, function () {
+        Lampa.Noty.show(t('actors_server_error'));
+      });
+    }
+    function show(res, back, onDone) {
+      var html = Lampa.Template.get('modal_qr', {
+        title: t('actors_tg_connect'),
+        text: t('actors_tg_text'),
+        qr_text: t('actors_tg_scan')
+      });
+      var link = res.deep_link;
+      var closed = false;
+      var timer = null;
+      html.find('.account-modal-split__info').append('<div class="actors-tg-link">' + escape(link) + '</div>');
+
+      // Як у core/account/device.js opener(): на ТВ посилання не відкрити — лише QR
+      var opener = null;
+      if (!Lampa.Platform.tv()) {
+        if (Lampa.Platform.is('android')) {
+          if (typeof AndroidJS !== 'undefined' && typeof AndroidJS.openBrowser === 'function') opener = function opener(l) {
+            Lampa.Android.openBrowser(l);
+          };
+        } else if (typeof window.open === 'function') {
+          opener = function opener(l) {
+            window.open(l, '_blank');
+          };
+        }
+      }
+      if (opener) {
+        var openBtn = $('<div class="simple-button simple-button--inline selector account-modal-split__open"></div>').text('Telegram @' + (res.bot || 'bot'));
+        openBtn.on('hover:enter', function () {
+          opener(link);
+        });
+        html.find('.account-modal-split__info').append(openBtn);
+      }
+
+      // QR показуємо завжди (на ТВ і на десктопі): його сканують телефоном
+      if (Lampa.Platform.tv()) html.addClass('layer--' + (Lampa.Platform.mouse() ? 'wheight' : 'height'));
+      Lampa.Utils.qrcode(link, html.find('.account-modal-split__qr-code'), function () {
+        html.find('.account-modal-split__qr').addClass('hide');
+      });
+      function close() {
+        if (closed) return;
+        closed = true;
+        clearTimeout(timer);
+        Lampa.Modal.close();
+        Lampa.Controller.toggle(back);
+      }
+      function poll() {
+        if (closed) return;
+        if (new Date().getTime() > res.expires_at) {
+          Lampa.Noty.show(t('actors_tg_expired'));
+          return close();
+        }
+        request('GET', '/link/status?code=' + encodeURIComponent(res.code) + '&secret=' + encodeURIComponent(res.poll_secret), null, function (st) {
+          if (closed) return;
+          if (st && st.status === 'linked' && st.token) {
+            setToken(st.token);
+            close();
+            Lampa.Noty.show(t('actors_tg_connected'));
+            now();
+            if (onDone) onDone(true);
+          } else if (st && st.status === 'expired') {
+            Lampa.Noty.show(t('actors_tg_expired'));
+            close();
+          } else {
+            timer = setTimeout(poll, POLL_MS);
+          }
+        }, function () {
+          timer = setTimeout(poll, POLL_MS * 2);
+        });
+      }
+      Lampa.Modal.open({
+        title: '',
+        html: html,
+        size: Lampa.Platform.tv() ? 'full' : 'medium',
+        scroll: {
+          nopadding: true
+        },
+        onBack: close
+      });
+      timer = setTimeout(poll, POLL_MS);
+    }
+
+    // Розділ налаштувань «Актори» (Lampa.SettingsApi)
+    var COMPONENT = 'actors';
+    var extraParams = [];
+    function backToSettings() {
+      Lampa.Controller.toggle('settings_component');
+    }
+    function reopen() {
+      // перебудувати сторінку налаштувань, щоб оновити статуси
+      Lampa.Settings.create(COMPONENT);
+    }
     function init$1(icon) {
       Lampa.SettingsApi.addComponent({
-        component: 'actors',
+        component: COMPONENT,
         name: t('actors_settings'),
         icon: icon
+      });
+      Lampa.SettingsApi.addParam({
+        component: COMPONENT,
+        param: {
+          name: 'actors_server',
+          type: 'input',
+          placeholder: 'https://actors.example.com',
+          values: '',
+          default: ''
+        },
+        field: {
+          name: t('actors_server'),
+          description: t('actors_server_descr')
+        },
+        onChange: function onChange() {
+          setToken('');
+          reopen();
+        }
+      });
+      Lampa.SettingsApi.addParam({
+        component: COMPONENT,
+        param: {
+          name: 'actors_tg',
+          type: 'button'
+        },
+        field: {
+          name: t('actors_tg_connect')
+        },
+        onRender: function onRender(item) {
+          if (linked()) {
+            item.find('.settings-param__name').text(t('actors_tg_connected') + ' ✓');
+            item.append('<div class="settings-param__descr">' + t('actors_tg_disconnect') + '</div>');
+          }
+        },
+        onChange: function onChange() {
+          if (linked()) {
+            Lampa.Select.show({
+              title: t('actors_tg_connected'),
+              items: [{
+                title: t('actors_tg_disconnect'),
+                unlink: true
+              }, {
+                title: t('actors_tg_connect') + ' (' + t('actors_sync_now').toLowerCase() + ')',
+                relink: true
+              }],
+              onSelect: function onSelect(it) {
+                if (it.unlink) {
+                  request('POST', '/link/unlink', {}, function () {}, function () {});
+                  setToken('');
+                  reopen();
+                } else {
+                  backToSettings();
+                  open(reopen);
+                }
+              },
+              onBack: backToSettings
+            });
+          } else {
+            open(reopen);
+          }
+        }
+      });
+      Lampa.SettingsApi.addParam({
+        component: COMPONENT,
+        param: {
+          name: 'actors_sync',
+          type: 'button'
+        },
+        field: {
+          name: t('actors_sync_now')
+        },
+        onChange: function onChange() {
+          if (!linked()) return Lampa.Noty.show(t('actors_tg_no_server'));
+          now(function (ok) {
+            Lampa.Noty.show(ok ? t('actors_synced') : t('actors_server_error'));
+          });
+        }
+      });
+      Lampa.SettingsApi.addParam({
+        component: COMPONENT,
+        param: {
+          name: 'actors_birthday',
+          type: 'trigger',
+          default: true
+        },
+        field: {
+          name: t('actors_birthday')
+        },
+        onChange: function onChange() {
+          if (linked()) request('PUT', '/settings', {
+            birthdays: !!Lampa.Storage.field('actors_birthday')
+          });
+        }
+      });
+      Lampa.SettingsApi.addParam({
+        component: COMPONENT,
+        param: {
+          name: 'actors_hide_cub',
+          type: 'trigger',
+          default: false
+        },
+        field: {
+          name: t('actors_hide_cub'),
+          description: t('actors_hide_cub_descr')
+        }
+      });
+      for (var i = 0; i < extraParams.length; i++) extraParams[i](COMPONENT);
+      Lampa.SettingsApi.addParam({
+        component: COMPONENT,
+        param: {
+          name: 'actors_device_info',
+          type: 'button'
+        },
+        field: {
+          name: t('actors_device'),
+          description: deviceId()
+        },
+        onChange: function onChange() {
+          Lampa.Utils.copyTextToClipboard(deviceId(), function () {
+            Lampa.Noty.show(deviceId());
+          }, function () {});
+        }
+      });
+      Lampa.Listener.follow('actors_unlinked', function () {
+        Lampa.Noty.show(t('actors_server_error') + ' (401)');
       });
     }
 
@@ -1180,10 +1598,11 @@
       $('body').append('<style id="actors-plugin-css">' + css + '</style>');
       deviceId();
       Lampa.Component.add('actors_my', MyActors);
+      init$5();
       init$4();
       init$3();
-      init$2();
       init$1(ICON);
+      init$2();
       addMenu();
     }
     function start() {

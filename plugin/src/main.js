@@ -41,9 +41,9 @@ function init() {
     personPage.init()
     fullCast.init()
     localCheck.init()
+    extras.init()
     settings.init(ICON)
     sync.init()
-    extras.init()
 
     addMenu()
 }
