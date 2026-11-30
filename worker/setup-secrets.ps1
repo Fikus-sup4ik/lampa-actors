@@ -36,13 +36,18 @@ $internalSecret = New-RandomSecret
 
 Write-Host '1/3 Cloudflare: записую секрети Worker...' -ForegroundColor Cyan
 Push-Location $workerDir
+# усі секрети одним JSON-файлом (точні значення, без переносів рядка); файл одразу видаляється
+$tmp = Join-Path $env:TEMP ('lampa-actors-secrets-' + [guid]::NewGuid().ToString() + '.json')
 try {
-    foreach ($pair in @(@('BOT_TOKEN', $botToken), @('TRAKT_CLIENT_ID', $trakt), @('WEBHOOK_SECRET', $webhookSecret), @('INTERNAL_SECRET', $internalSecret))) {
-        $pair[1] | npx wrangler secret put $pair[0] | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "wrangler secret put $($pair[0]) не вдався" }
-        Write-Host "   OK  $($pair[0])"
-    }
-} finally { Pop-Location }
+    $json = @{ BOT_TOKEN = $botToken; TRAKT_CLIENT_ID = $trakt; WEBHOOK_SECRET = $webhookSecret; INTERNAL_SECRET = $internalSecret } | ConvertTo-Json -Compress
+    [System.IO.File]::WriteAllText($tmp, $json, (New-Object System.Text.UTF8Encoding $false))
+    npx wrangler secret bulk $tmp | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'wrangler secret bulk не вдався' }
+    Write-Host '   OK  BOT_TOKEN, TRAKT_CLIENT_ID, WEBHOOK_SECRET, INTERNAL_SECRET'
+} finally {
+    if (Test-Path $tmp) { Remove-Item -Force $tmp }
+    Pop-Location
+}
 
 Write-Host '2/3 GitHub: записую секрети Actions...' -ForegroundColor Cyan
 gh secret set WORKER_URL --body $workerUrl -R $repo | Out-Null
@@ -52,8 +57,14 @@ gh secret set TRAKT_CLIENT_ID --body $trakt -R $repo | Out-Null
 Write-Host '   OK  WORKER_URL, INTERNAL_SECRET, BOT_TOKEN, TRAKT_CLIENT_ID'
 
 Write-Host '3/3 Підключаю бота до Worker (webhook, меню, команди)...' -ForegroundColor Cyan
-Start-Sleep -Seconds 5  # секрети Worker застосовуються кілька секунд
-$res = Invoke-RestMethod -Method Post -Uri "$workerUrl/internal/setup" -Headers @{ Authorization = "Bearer $internalSecret" }
+# секрети Worker застосовуються кілька секунд — кілька спроб
+$res = $null
+for ($i = 1; $i -le 6 -and -not $res; $i++) {
+    Start-Sleep -Seconds 5
+    try { $res = Invoke-RestMethod -Method Post -Uri "$workerUrl/internal/setup" -Headers @{ Authorization = "Bearer $internalSecret" } }
+    catch { Write-Host "   очікую застосування секретів... ($i/6)" }
+}
+if (-not $res) { throw 'Worker не прийняв ключ. Запустіть файл ще раз.' }
 $res.PSObject.Properties | ForEach-Object { Write-Host ('   {0,-12} {1}' -f $_.Name, $_.Value) }
 
 Write-Host ''

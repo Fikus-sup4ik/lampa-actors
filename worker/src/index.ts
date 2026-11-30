@@ -60,7 +60,15 @@ async function notifySubs(env: Env, chatId: number | null, added: { id: number; 
 }
 
 export default {
-  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  async fetch(req: Request, rawEnv: Env, ctx: ExecutionContext): Promise<Response> {
+    // секрети могли записатися з невидимим переносом рядка (PowerShell → wrangler) — обрізаємо
+    const env: Env = {
+      ...rawEnv,
+      BOT_TOKEN: (rawEnv.BOT_TOKEN || '').trim(),
+      WEBHOOK_SECRET: (rawEnv.WEBHOOK_SECRET || '').trim(),
+      INTERNAL_SECRET: (rawEnv.INTERNAL_SECRET || '').trim(),
+      TRAKT_CLIENT_ID: (rawEnv.TRAKT_CLIENT_ID || '').trim(),
+    }
     const url = new URL(req.url)
     const path = url.pathname.replace(/\/+$/, '') || '/'
     const ip = req.headers.get('cf-connecting-ip') || 'unknown'
