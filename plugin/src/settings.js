@@ -28,6 +28,13 @@ export function init(icon) {
 
     Lampa.SettingsApi.addParam({
         component: COMPONENT,
+        param: { name: 'actors_lang', type: 'select', values: { uk: 'Українська', en: 'English', ru: 'Русский', auto: t('actors_lang_auto') }, default: 'uk' },
+        field: { name: t('actors_lang') },
+        onChange: function () { reopen() }
+    })
+
+    Lampa.SettingsApi.addParam({
+        component: COMPONENT,
         param: { name: 'actors_server', type: 'input', placeholder: 'https://actors.example.com', values: '', default: '' },
         field: { name: t('actors_server'), description: t('actors_server_descr') },
         onChange: function () {

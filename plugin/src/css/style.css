@@ -148,3 +148,24 @@
 .actors-tg-banner.focus { background: #fff; color: #000; }
 .actors-tg-banner--on { background: rgba(67,160,71,0.18); font-size: 1em; padding: 0.7em 1.1em; }
 .actors-tg-steps div { margin-bottom: 0.35em; line-height: 1.4; }
+
+/* ---------- хаб «Мої актори» ---------- */
+.actors-hub .actors-toolbar { margin-bottom: 1.4em; }
+.actors-tab { font-size: 1.3em; padding: 0.6em 1.4em; border-radius: 1.2em; margin-right: 0.8em; }
+.actors-tab--active { background: rgba(245,197,24,0.25); color: #f5c518; }
+.actors-tab.focus, .actors-tab.hover { background: #fff; color: #000; }
+.actors-chips { display: flex; flex-wrap: wrap; margin-bottom: 1.2em; }
+.actors-chip-btn { padding: 0.45em 1em; margin: 0 0.6em 0.6em 0; border-radius: 2em; background: rgba(255,255,255,0.08); font-size: 1em; }
+.actors-chip-btn--active { background: rgba(255,255,255,0.25); font-weight: 700; }
+.actors-chip-btn.focus, .actors-chip-btn.hover { background: #fff; color: #000; }
+.actors-hint { opacity: 0.45; font-size: 0.95em; margin: 0.5em 0 2em; }
+.actors-empty-box { padding: 2em 0; }
+.actors-empty-box .actors-empty { text-align: left; padding: 0 0 1em; }
+.actors-search {
+    display: flex; align-items: center; padding: 1em 1.4em; margin-bottom: 1.4em; border-radius: 1.2em;
+    background: rgba(255,255,255,0.1); font-size: 1.3em; max-width: 40em;
+}
+.actors-search__ico { margin-right: 0.7em; }
+.actors-search--empty .actors-search__text { opacity: 0.55; }
+.actors-search.focus, .actors-search.hover { background: #fff; color: #000; }
+.actors-badge--sub { right: 0.8em; background: #43a047; color: #fff; }

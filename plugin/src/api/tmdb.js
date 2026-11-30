@@ -63,3 +63,10 @@ export function castOf(credit, ok, err) {
         ok(cast)
     }, err, 60 * 24 * 7)
 }
+
+// Пошук актора за ім'ям
+export function searchPeople(query, ok, err) {
+    get('search/person', { query: encodeURIComponent(query), include_adult: 'false' }, function (json) {
+        ok(((json && json.results) || []).filter(function (p) { return !p.adult && (p.known_for_department === 'Acting' || p.profile_path) }))
+    }, err, 60)
+}

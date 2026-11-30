@@ -1,7 +1,7 @@
 /* Lampa Actors plugin v1.0.0 */
 (function () {
 
-    var css = ".actors-screen { padding: 1.5em 1.5em 3em; }\r\n.actors-toolbar { display: flex; flex-wrap: wrap; margin-bottom: 1.2em; }\r\n.actors-btn {\r\n    padding: 0.6em 1.2em; margin: 0 0.8em 0.8em 0; border-radius: 1em;\r\n    background: rgba(255,255,255,0.1); font-size: 1.1em; line-height: 1.3;\r\n}\r\n.actors-btn.focus, .actors-btn.hover { background: #fff; color: #000; }\r\n.actors-btn--active { background: rgba(255,255,255,0.3); }\r\n.actors-empty { padding: 3em 1em; font-size: 1.3em; opacity: 0.7; text-align: center; }\r\n.actors-section-title { font-size: 1.5em; font-weight: 600; margin: 1em 0 0.6em; }\r\n\r\n.actors-grid { display: flex; flex-wrap: wrap; }\r\n.actors-tile {\r\n    position: relative; width: 11em; margin: 0 1.2em 1.6em 0;\r\n    border-radius: 1em; padding: 0.4em; box-sizing: border-box;\r\n}\r\n.actors-tile__photo {\r\n    width: 100%; padding-bottom: 127%; position: relative; border-radius: 0.8em;\r\n    overflow: hidden; background: rgba(255,255,255,0.06);\r\n}\r\n.actors-tile__photo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\r\n.actors-tile__name { margin-top: 0.6em; font-size: 1.1em; font-weight: 600; line-height: 1.25; }\r\n.actors-tile__sub { font-size: 0.9em; opacity: 0.6; margin-top: 0.2em; min-height: 1.1em; }\r\n.actors-tile.focus, .actors-tile.hover { background: rgba(255,255,255,0.12); }\r\n.actors-tile.focus .actors-tile__photo { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-tile--favorite .actors-tile__photo { box-shadow: 0 0 0 0.2em #f5c518; }\r\n\r\n.actors-badge {\r\n    position: absolute; top: 0.8em; padding: 0.15em 0.5em; border-radius: 0.5em;\r\n    font-size: 0.9em; font-weight: 700; line-height: 1.3;\r\n}\r\n.actors-badge--fav { left: 0.8em; background: #f5c518; color: #000; }\r\n.actors-badge--new { right: 0.8em; background: #e53935; color: #fff; }\r\n.actors-badge--rank { left: 0.8em; background: rgba(0,0,0,0.7); color: #fff; }\r\n.actors-badge--vote { right: 0.8em; background: rgba(0,0,0,0.75); color: #fff; }\r\n.actors-badge--seen { left: 0.8em; background: #43a047; color: #fff; }\r\n.actors-badge--label { left: 0.8em; top: auto; bottom: 4.6em; background: #1e88e5; color: #fff; }\r\n\r\n.actors-work {\r\n    position: relative; width: 10em; margin: 0 1.2em 1.6em 0; padding: 0.4em;\r\n    border-radius: 1em; box-sizing: border-box;\r\n}\r\n.actors-work__poster {\r\n    width: 100%; padding-bottom: 150%; position: relative; border-radius: 0.8em;\r\n    overflow: hidden; background: rgba(255,255,255,0.06);\r\n}\r\n.actors-work__poster img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\r\n.actors-work__title { margin-top: 0.6em; font-size: 1em; font-weight: 600; line-height: 1.25; }\r\n.actors-work__meta { font-size: 0.85em; opacity: 0.6; margin-top: 0.2em; }\r\n.actors-work.focus, .actors-work.hover { background: rgba(255,255,255,0.12); }\r\n.actors-work.focus .actors-work__poster { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-work--seen .actors-work__poster img { opacity: 0.55; }\r\n\r\n.button--actors-sub.actors-sub--active:not(.focus) { color: #f5c518; }\r\n\r\n.full-person { position: relative; }\r\n.actors-person__bell { display: none; position: absolute; top: 0.3em; right: 0.3em; font-size: 0.9em; }\r\n.actors-person--subscribed .actors-person__bell { display: block; }\r\n.actors-person--favorite .full-person__photo { box-shadow: 0 0 0 0.2em #f5c518; }\r\n\r\n.actors-stats { display: flex; flex-wrap: wrap; }\r\n.actors-stat {\r\n    width: 15em; margin: 0 1em 1em 0; padding: 1em; border-radius: 1em;\r\n    background: rgba(255,255,255,0.07); box-sizing: border-box;\r\n}\r\n.actors-stat.focus { background: rgba(255,255,255,0.2); }\r\n.actors-stat__label { opacity: 0.6; font-size: 0.9em; }\r\n.actors-stat__value { font-size: 1.5em; font-weight: 700; margin-top: 0.3em; }\r\n\r\n.actors-fav-block { display: flex; align-items: center; padding: 1em; border-radius: 1em; background: rgba(245,197,24,0.12); }\r\n.actors-tg-link { margin-top: 1em; font-size: 1.1em; word-break: break-all; opacity: 0.85; }\r\n\r\n.actors-seen-badge {\r\n    position: absolute; left: 0.5em; bottom: 0.5em; z-index: 2; padding: 0.15em 0.5em;\r\n    border-radius: 0.5em; background: #43a047; color: #fff; font-size: 0.8em; font-weight: 700;\r\n}\r\n.actors-more { display: inline-block; margin-top: 0.5em; }\r\n.actors-tg-code-hint { margin-top: 1em; opacity: 0.7; }\r\n.actors-tg-code { font-size: 2em; font-weight: 700; letter-spacing: 0.08em; font-family: monospace; margin-top: 0.2em; }\r\n\r\n/* ---------- власна сторінка актора ---------- */\r\n.actors-hero { position: relative; margin: -1.5em -1.5em 1.5em; padding: 2.5em 2em 2em; overflow: hidden; border-radius: 0 0 1.5em 1.5em; }\r\n.actors-hero__bg {\r\n    position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-size: cover; background-position: center 20%;\r\n    opacity: 0.35; filter: blur(2px);\r\n}\r\n.actors-hero::after {\r\n    content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0;\r\n    background: linear-gradient(90deg, rgba(10,10,20,0.95) 0%, rgba(10,10,20,0.75) 45%, rgba(10,10,20,0.35) 100%),\r\n                linear-gradient(0deg, rgba(10,10,20,0.9) 0%, rgba(10,10,20,0) 40%);\r\n}\r\n.actors-hero__body { position: relative; z-index: 1; display: flex; align-items: flex-start; }\r\n.actors-hero__photo {\r\n    flex: 0 0 15em; width: 15em; height: 21em; border-radius: 1.2em; overflow: hidden; margin-right: 2.2em;\r\n    box-shadow: 0 1em 3em rgba(0,0,0,0.6); background: rgba(255,255,255,0.06);\r\n}\r\n.actors-hero__photo img { width: 100%; height: 100%; object-fit: cover; }\r\n.actors-hero__info { flex: 1; min-width: 0; }\r\n.actors-hero__dept { text-transform: uppercase; letter-spacing: 0.15em; font-size: 0.85em; color: #f5c518; font-weight: 700; }\r\n.actors-hero__name { font-size: 3em; font-weight: 800; line-height: 1.1; margin-top: 0.15em; }\r\n.actors-hero__orig { font-size: 1.2em; opacity: 0.6; margin-top: 0.2em; }\r\n.actors-hero__meta { margin-top: 0.8em; font-size: 1.05em; opacity: 0.85; }\r\n.actors-hero__bio {\r\n    margin-top: 0.9em; max-width: 52em; line-height: 1.45; opacity: 0.8;\r\n    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;\r\n}\r\n.actors-hero__chips { margin-top: 1em; display: flex; flex-wrap: wrap; }\r\n.actors-chip {\r\n    padding: 0.3em 0.8em; margin: 0 0.6em 0.6em 0; border-radius: 2em; font-size: 0.95em;\r\n    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12);\r\n}\r\n.actors-hero__buttons { margin-top: 1em; display: flex; flex-wrap: wrap; }\r\n.actors-hbtn {\r\n    display: flex; align-items: center; padding: 0.65em 1.2em; margin: 0 0.7em 0.7em 0; border-radius: 0.9em;\r\n    background: rgba(255,255,255,0.12); font-size: 1.05em; font-weight: 600;\r\n}\r\n.actors-hbtn__ico { margin-right: 0.5em; }\r\n.actors-hbtn--primary { background: rgba(245,197,24,0.2); }\r\n.actors-hbtn--active .actors-hbtn__ico, .actors-hbtn--gold .actors-hbtn__ico { color: #f5c518; }\r\n.actors-hbtn.focus, .actors-hbtn.hover { background: #fff; color: #000; }\r\n\r\n.actors-row { margin-bottom: 1.6em; }\r\n.actors-row__head { display: flex; align-items: baseline; margin-bottom: 0.7em; }\r\n.actors-row__title { font-size: 1.5em; font-weight: 700; }\r\n.actors-row__count { margin-left: 0.6em; opacity: 0.45; font-size: 1.1em; }\r\n.actors-row__line { display: flex; flex-wrap: nowrap; padding: 0.4em 0.2em; }\r\n.actors-row__line .actors-work { flex: 0 0 10em; }\r\n.actors-more-tile {\r\n    flex: 0 0 9em; height: 14.5em; margin: 0.4em 1.2em 0 0; border-radius: 1em; display: flex; flex-direction: column;\r\n    align-items: center; justify-content: center; background: rgba(255,255,255,0.08); font-size: 1.2em; font-weight: 700;\r\n}\r\n.actors-more-tile span { opacity: 0.5; font-size: 0.8em; margin-top: 0.3em; }\r\n.actors-more-tile.focus { background: #fff; color: #000; }\r\n.actors-photo { flex: 0 0 9em; height: 13.5em; margin-right: 1em; border-radius: 1em; overflow: hidden; background: rgba(255,255,255,0.06); }\r\n.actors-photo img { width: 100%; height: 100%; object-fit: cover; }\r\n.actors-photo.focus { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-photo-full { text-align: center; }\r\n.actors-photo-full img { max-width: 100%; max-height: 75vh; border-radius: 1em; }\r\n.actors-work .actors-badge--label { top: 0.8em; bottom: auto; left: 0.8em; right: auto; background: rgba(30,136,229,0.95); }\r\n.actors-row__loading { opacity: 0.5; padding: 1em 0.2em 2em; }\r\n.actors-row__line .actors-tile { flex: 0 0 10em; width: 10em; margin-right: 1.2em; }\r\n\r\n.actors-tg-banner {\r\n    display: flex; align-items: center; justify-content: space-between; padding: 1em 1.3em; margin: 0 0 1.4em;\r\n    border-radius: 1em; background: linear-gradient(90deg, rgba(42,171,238,0.25), rgba(42,171,238,0.08)); font-size: 1.1em;\r\n}\r\n.actors-tg-banner__btn { padding: 0.5em 1.1em; border-radius: 0.8em; background: #2aabee; color: #fff; font-weight: 700; white-space: nowrap; margin-left: 1em; }\r\n.actors-tg-banner.focus { background: #fff; color: #000; }\r\n.actors-tg-banner--on { background: rgba(67,160,71,0.18); font-size: 1em; padding: 0.7em 1.1em; }\r\n.actors-tg-steps div { margin-bottom: 0.35em; line-height: 1.4; }\r\n";
+    var css = ".actors-screen { padding: 1.5em 1.5em 3em; }\r\n.actors-toolbar { display: flex; flex-wrap: wrap; margin-bottom: 1.2em; }\r\n.actors-btn {\r\n    padding: 0.6em 1.2em; margin: 0 0.8em 0.8em 0; border-radius: 1em;\r\n    background: rgba(255,255,255,0.1); font-size: 1.1em; line-height: 1.3;\r\n}\r\n.actors-btn.focus, .actors-btn.hover { background: #fff; color: #000; }\r\n.actors-btn--active { background: rgba(255,255,255,0.3); }\r\n.actors-empty { padding: 3em 1em; font-size: 1.3em; opacity: 0.7; text-align: center; }\r\n.actors-section-title { font-size: 1.5em; font-weight: 600; margin: 1em 0 0.6em; }\r\n\r\n.actors-grid { display: flex; flex-wrap: wrap; }\r\n.actors-tile {\r\n    position: relative; width: 11em; margin: 0 1.2em 1.6em 0;\r\n    border-radius: 1em; padding: 0.4em; box-sizing: border-box;\r\n}\r\n.actors-tile__photo {\r\n    width: 100%; padding-bottom: 127%; position: relative; border-radius: 0.8em;\r\n    overflow: hidden; background: rgba(255,255,255,0.06);\r\n}\r\n.actors-tile__photo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\r\n.actors-tile__name { margin-top: 0.6em; font-size: 1.1em; font-weight: 600; line-height: 1.25; }\r\n.actors-tile__sub { font-size: 0.9em; opacity: 0.6; margin-top: 0.2em; min-height: 1.1em; }\r\n.actors-tile.focus, .actors-tile.hover { background: rgba(255,255,255,0.12); }\r\n.actors-tile.focus .actors-tile__photo { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-tile--favorite .actors-tile__photo { box-shadow: 0 0 0 0.2em #f5c518; }\r\n\r\n.actors-badge {\r\n    position: absolute; top: 0.8em; padding: 0.15em 0.5em; border-radius: 0.5em;\r\n    font-size: 0.9em; font-weight: 700; line-height: 1.3;\r\n}\r\n.actors-badge--fav { left: 0.8em; background: #f5c518; color: #000; }\r\n.actors-badge--new { right: 0.8em; background: #e53935; color: #fff; }\r\n.actors-badge--rank { left: 0.8em; background: rgba(0,0,0,0.7); color: #fff; }\r\n.actors-badge--vote { right: 0.8em; background: rgba(0,0,0,0.75); color: #fff; }\r\n.actors-badge--seen { left: 0.8em; background: #43a047; color: #fff; }\r\n.actors-badge--label { left: 0.8em; top: auto; bottom: 4.6em; background: #1e88e5; color: #fff; }\r\n\r\n.actors-work {\r\n    position: relative; width: 10em; margin: 0 1.2em 1.6em 0; padding: 0.4em;\r\n    border-radius: 1em; box-sizing: border-box;\r\n}\r\n.actors-work__poster {\r\n    width: 100%; padding-bottom: 150%; position: relative; border-radius: 0.8em;\r\n    overflow: hidden; background: rgba(255,255,255,0.06);\r\n}\r\n.actors-work__poster img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\r\n.actors-work__title { margin-top: 0.6em; font-size: 1em; font-weight: 600; line-height: 1.25; }\r\n.actors-work__meta { font-size: 0.85em; opacity: 0.6; margin-top: 0.2em; }\r\n.actors-work.focus, .actors-work.hover { background: rgba(255,255,255,0.12); }\r\n.actors-work.focus .actors-work__poster { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-work--seen .actors-work__poster img { opacity: 0.55; }\r\n\r\n.button--actors-sub.actors-sub--active:not(.focus) { color: #f5c518; }\r\n\r\n.full-person { position: relative; }\r\n.actors-person__bell { display: none; position: absolute; top: 0.3em; right: 0.3em; font-size: 0.9em; }\r\n.actors-person--subscribed .actors-person__bell { display: block; }\r\n.actors-person--favorite .full-person__photo { box-shadow: 0 0 0 0.2em #f5c518; }\r\n\r\n.actors-stats { display: flex; flex-wrap: wrap; }\r\n.actors-stat {\r\n    width: 15em; margin: 0 1em 1em 0; padding: 1em; border-radius: 1em;\r\n    background: rgba(255,255,255,0.07); box-sizing: border-box;\r\n}\r\n.actors-stat.focus { background: rgba(255,255,255,0.2); }\r\n.actors-stat__label { opacity: 0.6; font-size: 0.9em; }\r\n.actors-stat__value { font-size: 1.5em; font-weight: 700; margin-top: 0.3em; }\r\n\r\n.actors-fav-block { display: flex; align-items: center; padding: 1em; border-radius: 1em; background: rgba(245,197,24,0.12); }\r\n.actors-tg-link { margin-top: 1em; font-size: 1.1em; word-break: break-all; opacity: 0.85; }\r\n\r\n.actors-seen-badge {\r\n    position: absolute; left: 0.5em; bottom: 0.5em; z-index: 2; padding: 0.15em 0.5em;\r\n    border-radius: 0.5em; background: #43a047; color: #fff; font-size: 0.8em; font-weight: 700;\r\n}\r\n.actors-more { display: inline-block; margin-top: 0.5em; }\r\n.actors-tg-code-hint { margin-top: 1em; opacity: 0.7; }\r\n.actors-tg-code { font-size: 2em; font-weight: 700; letter-spacing: 0.08em; font-family: monospace; margin-top: 0.2em; }\r\n\r\n/* ---------- власна сторінка актора ---------- */\r\n.actors-hero { position: relative; margin: -1.5em -1.5em 1.5em; padding: 2.5em 2em 2em; overflow: hidden; border-radius: 0 0 1.5em 1.5em; }\r\n.actors-hero__bg {\r\n    position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-size: cover; background-position: center 20%;\r\n    opacity: 0.35; filter: blur(2px);\r\n}\r\n.actors-hero::after {\r\n    content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0;\r\n    background: linear-gradient(90deg, rgba(10,10,20,0.95) 0%, rgba(10,10,20,0.75) 45%, rgba(10,10,20,0.35) 100%),\r\n                linear-gradient(0deg, rgba(10,10,20,0.9) 0%, rgba(10,10,20,0) 40%);\r\n}\r\n.actors-hero__body { position: relative; z-index: 1; display: flex; align-items: flex-start; }\r\n.actors-hero__photo {\r\n    flex: 0 0 15em; width: 15em; height: 21em; border-radius: 1.2em; overflow: hidden; margin-right: 2.2em;\r\n    box-shadow: 0 1em 3em rgba(0,0,0,0.6); background: rgba(255,255,255,0.06);\r\n}\r\n.actors-hero__photo img { width: 100%; height: 100%; object-fit: cover; }\r\n.actors-hero__info { flex: 1; min-width: 0; }\r\n.actors-hero__dept { text-transform: uppercase; letter-spacing: 0.15em; font-size: 0.85em; color: #f5c518; font-weight: 700; }\r\n.actors-hero__name { font-size: 3em; font-weight: 800; line-height: 1.1; margin-top: 0.15em; }\r\n.actors-hero__orig { font-size: 1.2em; opacity: 0.6; margin-top: 0.2em; }\r\n.actors-hero__meta { margin-top: 0.8em; font-size: 1.05em; opacity: 0.85; }\r\n.actors-hero__bio {\r\n    margin-top: 0.9em; max-width: 52em; line-height: 1.45; opacity: 0.8;\r\n    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;\r\n}\r\n.actors-hero__chips { margin-top: 1em; display: flex; flex-wrap: wrap; }\r\n.actors-chip {\r\n    padding: 0.3em 0.8em; margin: 0 0.6em 0.6em 0; border-radius: 2em; font-size: 0.95em;\r\n    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12);\r\n}\r\n.actors-hero__buttons { margin-top: 1em; display: flex; flex-wrap: wrap; }\r\n.actors-hbtn {\r\n    display: flex; align-items: center; padding: 0.65em 1.2em; margin: 0 0.7em 0.7em 0; border-radius: 0.9em;\r\n    background: rgba(255,255,255,0.12); font-size: 1.05em; font-weight: 600;\r\n}\r\n.actors-hbtn__ico { margin-right: 0.5em; }\r\n.actors-hbtn--primary { background: rgba(245,197,24,0.2); }\r\n.actors-hbtn--active .actors-hbtn__ico, .actors-hbtn--gold .actors-hbtn__ico { color: #f5c518; }\r\n.actors-hbtn.focus, .actors-hbtn.hover { background: #fff; color: #000; }\r\n\r\n.actors-row { margin-bottom: 1.6em; }\r\n.actors-row__head { display: flex; align-items: baseline; margin-bottom: 0.7em; }\r\n.actors-row__title { font-size: 1.5em; font-weight: 700; }\r\n.actors-row__count { margin-left: 0.6em; opacity: 0.45; font-size: 1.1em; }\r\n.actors-row__line { display: flex; flex-wrap: nowrap; padding: 0.4em 0.2em; }\r\n.actors-row__line .actors-work { flex: 0 0 10em; }\r\n.actors-more-tile {\r\n    flex: 0 0 9em; height: 14.5em; margin: 0.4em 1.2em 0 0; border-radius: 1em; display: flex; flex-direction: column;\r\n    align-items: center; justify-content: center; background: rgba(255,255,255,0.08); font-size: 1.2em; font-weight: 700;\r\n}\r\n.actors-more-tile span { opacity: 0.5; font-size: 0.8em; margin-top: 0.3em; }\r\n.actors-more-tile.focus { background: #fff; color: #000; }\r\n.actors-photo { flex: 0 0 9em; height: 13.5em; margin-right: 1em; border-radius: 1em; overflow: hidden; background: rgba(255,255,255,0.06); }\r\n.actors-photo img { width: 100%; height: 100%; object-fit: cover; }\r\n.actors-photo.focus { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-photo-full { text-align: center; }\r\n.actors-photo-full img { max-width: 100%; max-height: 75vh; border-radius: 1em; }\r\n.actors-work .actors-badge--label { top: 0.8em; bottom: auto; left: 0.8em; right: auto; background: rgba(30,136,229,0.95); }\r\n.actors-row__loading { opacity: 0.5; padding: 1em 0.2em 2em; }\r\n.actors-row__line .actors-tile { flex: 0 0 10em; width: 10em; margin-right: 1.2em; }\r\n\r\n.actors-tg-banner {\r\n    display: flex; align-items: center; justify-content: space-between; padding: 1em 1.3em; margin: 0 0 1.4em;\r\n    border-radius: 1em; background: linear-gradient(90deg, rgba(42,171,238,0.25), rgba(42,171,238,0.08)); font-size: 1.1em;\r\n}\r\n.actors-tg-banner__btn { padding: 0.5em 1.1em; border-radius: 0.8em; background: #2aabee; color: #fff; font-weight: 700; white-space: nowrap; margin-left: 1em; }\r\n.actors-tg-banner.focus { background: #fff; color: #000; }\r\n.actors-tg-banner--on { background: rgba(67,160,71,0.18); font-size: 1em; padding: 0.7em 1.1em; }\r\n.actors-tg-steps div { margin-bottom: 0.35em; line-height: 1.4; }\r\n\r\n/* ---------- хаб «Мої актори» ---------- */\r\n.actors-hub .actors-toolbar { margin-bottom: 1.4em; }\r\n.actors-tab { font-size: 1.3em; padding: 0.6em 1.4em; border-radius: 1.2em; margin-right: 0.8em; }\r\n.actors-tab--active { background: rgba(245,197,24,0.25); color: #f5c518; }\r\n.actors-tab.focus, .actors-tab.hover { background: #fff; color: #000; }\r\n.actors-chips { display: flex; flex-wrap: wrap; margin-bottom: 1.2em; }\r\n.actors-chip-btn { padding: 0.45em 1em; margin: 0 0.6em 0.6em 0; border-radius: 2em; background: rgba(255,255,255,0.08); font-size: 1em; }\r\n.actors-chip-btn--active { background: rgba(255,255,255,0.25); font-weight: 700; }\r\n.actors-chip-btn.focus, .actors-chip-btn.hover { background: #fff; color: #000; }\r\n.actors-hint { opacity: 0.45; font-size: 0.95em; margin: 0.5em 0 2em; }\r\n.actors-empty-box { padding: 2em 0; }\r\n.actors-empty-box .actors-empty { text-align: left; padding: 0 0 1em; }\r\n.actors-search {\r\n    display: flex; align-items: center; padding: 1em 1.4em; margin-bottom: 1.4em; border-radius: 1.2em;\r\n    background: rgba(255,255,255,0.1); font-size: 1.3em; max-width: 40em;\r\n}\r\n.actors-search__ico { margin-right: 0.7em; }\r\n.actors-search--empty .actors-search__text { opacity: 0.55; }\r\n.actors-search.focus, .actors-search.hover { background: #fff; color: #000; }\r\n.actors-badge--sub { right: 0.8em; background: #43a047; color: #fff; }\r\n";
 
     // Локалізація. Українська — мова за замовчуванням (фолбек), далі en, ru.
     // Lampa.Lang.translate() при відсутньому ключі падає на 'ru', тому для власних
@@ -618,6 +618,51 @@
         en: 'Appears after connecting Telegram',
         ru: 'Появится после подключения Telegram'
       },
+      actors_tab_mine: {
+        uk: 'Мої',
+        en: 'Mine',
+        ru: 'Мои'
+      },
+      actors_tab_top: {
+        uk: 'Топ',
+        en: 'Top',
+        ru: 'Топ'
+      },
+      actors_tab_search: {
+        uk: 'Пошук',
+        en: 'Search',
+        ru: 'Поиск'
+      },
+      actors_hub_hint: {
+        uk: 'OK — сторінка актора · утримуйте OK — підписатися, улюблений, оцінка',
+        en: 'OK — actor page · hold OK — follow, favorite, rate',
+        ru: 'OK — страница актёра · удерживайте OK — подписаться, любимый, оценка'
+      },
+      actors_empty_hub: {
+        uk: 'Тут будуть ваші актори. Знайдіть когось у Топі або через Пошук і підпишіться.',
+        en: 'Your actors will be here. Find someone in Top or Search and follow them.',
+        ru: 'Здесь будут ваши актёры. Найдите кого-нибудь в Топе или через Поиск и подпишитесь.'
+      },
+      actors_search_title: {
+        uk: 'Пошук актора',
+        en: 'Search actor',
+        ru: 'Поиск актёра'
+      },
+      actors_search_placeholder: {
+        uk: 'Натисніть, щоб ввести ім\'я актора',
+        en: 'Press to type an actor name',
+        ru: 'Нажмите, чтобы ввести имя актёра'
+      },
+      actors_lang: {
+        uk: 'Мова плагіна',
+        en: 'Plugin language',
+        ru: 'Язык плагина'
+      },
+      actors_lang_auto: {
+        uk: 'Як у Lampa',
+        en: 'As in Lampa',
+        ru: 'Как в Lampa'
+      },
       actors_tg_expired: {
         uk: 'Код прострочено, спробуйте ще раз',
         en: 'Code expired, try again',
@@ -699,9 +744,15 @@
         ru: 'ID устройства'
       }
     };
+
+    // Мова плагіна: за замовчуванням українська (незалежно від мови Lampa);
+    // у налаштуваннях можна вибрати «як у Lampa», English чи російську
     function code() {
-      var c = window.Lampa && Lampa.Storage ? Lampa.Storage.get('language', 'uk') : 'uk';
-      return typeof c === 'string' ? c : 'uk';
+      if (!(window.Lampa && Lampa.Storage)) return 'uk';
+      var own = Lampa.Storage.get('actors_lang', 'uk');
+      if (own === 'uk' || own === 'en' || own === 'ru') return own;
+      var c = Lampa.Storage.get('language', 'uk');
+      return typeof c === 'string' && (c === 'en' || c === 'ru') ? c : 'uk';
     }
     function t(key) {
       var s = STRINGS[key];
@@ -1266,6 +1317,18 @@
         });
         ok(cast);
       }, err, 60 * 24 * 7);
+    }
+
+    // Пошук актора за ім'ям
+    function searchPeople(query, ok, err) {
+      get('search/person', {
+        query: encodeURIComponent(query),
+        include_adult: 'false'
+      }, function (json) {
+        ok((json && json.results || []).filter(function (p) {
+          return !p.adult && (p.known_for_department === 'Acting' || p.profile_path);
+        }));
+      }, err, 60);
     }
 
     // Чисті функції над фільмографією: статистика, фільтри, спільні роботи.
@@ -2191,6 +2254,26 @@
       Lampa.SettingsApi.addParam({
         component: COMPONENT,
         param: {
+          name: 'actors_lang',
+          type: 'select',
+          values: {
+            uk: 'Українська',
+            en: 'English',
+            ru: 'Русский',
+            auto: t('actors_lang_auto')
+          },
+          default: 'uk'
+        },
+        field: {
+          name: t('actors_lang')
+        },
+        onChange: function onChange() {
+          reopen();
+        }
+      });
+      Lampa.SettingsApi.addParam({
+        component: COMPONENT,
+        param: {
           name: 'actors_server',
           type: 'input',
           placeholder: 'https://actors.example.com',
@@ -2554,26 +2637,74 @@
       return html;
     }
 
-    // Розділ «Мої актори»: сітка підписок, сортування (ім'я / дата / нові роботи / оцінка).
-    // Улюблений актор завжди перший і з бейджем ★.
+    // «Мої актори» — головний екран плагіна з вкладками:
+    //   ⭐ Мої   — підписки (сортування, улюблений першим, банер Telegram)
+    //   🔥 Топ   — популярні актори одразу (тренд дня / тижня / популярні)
+    //   🔍 Пошук — пошук актора за ім'ям (клавіатура Lampa)
+    // OK на актора — його сторінка, утримання OK — меню (підписка, улюблений, оцінка…).
 
     var KEY_SORT = 'actors_sort';
+    var KEY_TAB$1 = 'actors_hub_tab';
+    var KEY_PERIOD = 'actors_top_tab';
+    var KEY_QUERY = 'actors_search_query';
     var extraButtons = [];
 
-    // Додаткові кнопки панелі (етап d: «Топ», «Спільні фільми»)
+    // Додаткові кнопки на вкладці «Мої» (напр. «Спільні фільми»)
     function addToolbarButton(builder) {
       extraButtons.push(builder);
-    }
-    function sortTitle(mode) {
-      return t('actors_sort') + ': ' + t('actors_sort_' + mode);
     }
     function MyActors(object) {
       var self = this;
       var screen = createScreen(this);
-      var mode = Lampa.Storage.get(KEY_SORT, 'date');
-      var grid;
+      var tab = object.tab || Lampa.Storage.get(KEY_TAB$1, 'mine');
+      var tabs = {};
+      var timer;
+      screen.root.addClass('actors-hub');
 
-      // банер Telegram: підключено — статус, ні — кнопка підключення
+      // ---------- спільне ----------
+
+      function openPerson(p) {
+        Lampa.Router.call('actor', {
+          id: p.id,
+          name: p.name,
+          known_for_department: p.known_for_department || 'Acting'
+        });
+      }
+      function personTile(p, opts) {
+        opts = opts || {};
+        var sub = get$1(p.id);
+        var el = actorTile(sub || p, opts);
+        if (sub) el.append('<div class="actors-badge actors-badge--sub">✓</div>');
+        el.on('hover:enter', function () {
+          openPerson(p);
+        });
+        el.on('hover:long', function () {
+          openActions(sub || p, {
+            onChange: redraw
+          });
+        });
+        screen.focusable(el);
+        return el;
+      }
+      function hint() {
+        return $('<div class="actors-hint"></div>').text(t('actors_hub_hint'));
+      }
+      function chip(title, active, onEnter) {
+        var b = $('<div class="actors-chip-btn selector"></div>').text(title).toggleClass('actors-chip-btn--active', !!active);
+        b.on('hover:enter', onEnter);
+        screen.focusable(b);
+        return b;
+      }
+      function setTab(name) {
+        tab = name;
+        Lampa.Storage.set(KEY_TAB$1, tab);
+        for (var k in tabs) tabs[k].toggleClass('actors-tab--active', k === tab);
+        redraw();
+        if (tab === 'search' && !Lampa.Storage.get(KEY_QUERY, '')) setTimeout(askQuery, 200);
+      }
+
+      // ---------- ⭐ Мої ----------
+
       function banner() {
         if (linked()) {
           return $('<div class="actors-tg-banner actors-tg-banner--on"></div>').text('✅ ' + t('actors_tg_banner_on'));
@@ -2588,82 +2719,192 @@
         screen.focusable(b);
         return b;
       }
-      function draw() {
-        screen.clear();
+      function drawMine() {
+        var mode = Lampa.Storage.get(KEY_SORT, 'date');
         screen.body.append(banner());
+        var bar = $('<div class="actors-chips"></div>');
+        ['date', 'name', 'new', 'rating'].forEach(function (m) {
+          bar.append(chip(t('actors_sort_' + m), m === mode, function () {
+            Lampa.Storage.set(KEY_SORT, m);
+            redraw();
+          }));
+        });
+        extraButtons.forEach(function (b) {
+          var def = b();
+          if (def) bar.append(chip(def.title, false, def.onEnter));
+        });
+        screen.body.append(bar);
         var subs = sorted(mode);
         if (!subs.length) {
-          screen.body.append($('<div class="actors-empty"></div>').text(t('actors_empty')));
+          var empty = $('<div class="actors-empty-box"></div>');
+          empty.append($('<div class="actors-empty"></div>').text(t('actors_empty_hub')));
+          empty.append(chip('🔥 ' + t('actors_tab_top'), false, function () {
+            setTab('top');
+          }));
+          empty.append(chip('🔍 ' + t('actors_tab_search'), false, function () {
+            setTab('search');
+          }));
+          screen.body.append(empty);
           return;
         }
-        grid = $('<div class="actors-grid"></div>');
+        var grid = $('<div class="actors-grid"></div>');
         subs.forEach(function (s) {
           var sub = [];
           if (s.rating) sub.push(s.rating + '/10');
           if (s.new_count) sub.push('+' + s.new_count + ' ' + t('actors_new_works'));
-          var tile = actorTile(s, {
+          var el = actorTile(s, {
             sub: sub.join(' · ')
           });
-          tile.on('hover:enter', function () {
-            Lampa.Router.call('actor', {
-              id: s.id,
-              name: s.name,
-              known_for_department: s.known_for_department
-            });
+          el.on('hover:enter', function () {
+            openPerson(s);
           });
-          tile.on('hover:long', function () {
+          el.on('hover:long', function () {
             openActions(s, {
               onChange: redraw
             });
           });
-          screen.focusable(tile);
-          grid.append(tile);
+          screen.focusable(el);
+          grid.append(el);
         });
         screen.body.append(grid);
+        screen.body.append(hint());
+      }
+
+      // ---------- 🔥 Топ ----------
+
+      var topPage = 1;
+      function drawTop() {
+        var period = Lampa.Storage.get(KEY_PERIOD, 'week');
+        if (period === 'mine') period = 'week';
+        var bar = $('<div class="actors-chips"></div>');
+        ['day', 'week', 'popular'].forEach(function (p) {
+          bar.append(chip(t('actors_top_' + p), p === period, function () {
+            Lampa.Storage.set(KEY_PERIOD, p);
+            topPage = 1;
+            redraw();
+          }));
+        });
+        screen.body.append(bar);
+        var grid = $('<div class="actors-grid"></div>');
+        var more = null;
+        screen.body.append(grid);
+        screen.body.append(hint());
+        function load() {
+          self.activity.loader(true);
+          topPeople(period, topPage, function (data) {
+            if (!screen.alive() || tab !== 'top') return;
+            self.activity.loader(false);
+            var offset = (topPage - 1) * 20;
+            data.results.forEach(function (p, i) {
+              var known = (p.known_for || []).slice(0, 2).map(function (w) {
+                return w.title || w.name;
+              }).join(', ');
+              var el = personTile(p, {
+                rank: offset + i + 1,
+                sub: known
+              });
+              if (i === 0 && topPage > 1) screen.setLast(el);
+              grid.append(el);
+            });
+            if (more) more.remove();
+            more = null;
+            if (topPage < Math.min(data.total_pages, 25)) {
+              more = chip(t('actors_more'), false, function () {
+                topPage++;
+                load();
+              });
+              more.addClass('actors-more');
+              grid.after(more);
+            }
+            screen.refresh();
+          }, function () {
+            self.activity.loader(false);
+            grid.append($('<div class="actors-empty"></div>').text(t('actors_nothing')));
+          });
+        }
+        load();
+      }
+
+      // ---------- 🔍 Пошук ----------
+
+      function askQuery() {
+        Lampa.Input.edit({
+          title: t('actors_search_title'),
+          value: Lampa.Storage.get(KEY_QUERY, ''),
+          free: true,
+          nosave: true
+        }, function (value) {
+          Lampa.Controller.toggle('content');
+          value = (value || '').trim();
+          if (value === Lampa.Storage.get(KEY_QUERY, '')) return;
+          Lampa.Storage.set(KEY_QUERY, value);
+          if (tab === 'search') redraw();
+        });
+      }
+      function drawSearch() {
+        var q = Lampa.Storage.get(KEY_QUERY, '');
+        var box = $('<div class="actors-search selector"><span class="actors-search__ico">🔍</span><span class="actors-search__text"></span></div>');
+        box.find('.actors-search__text').text(q || t('actors_search_placeholder'));
+        box.toggleClass('actors-search--empty', !q);
+        box.on('hover:enter', askQuery);
+        screen.focusable(box);
+        screen.body.append(box);
+        if (!q) return;
+        var grid = $('<div class="actors-grid"></div>');
+        screen.body.append(grid);
+        self.activity.loader(true);
+        searchPeople(q, function (list) {
+          if (!screen.alive() || tab !== 'search') return;
+          self.activity.loader(false);
+          if (!list.length) {
+            grid.append($('<div class="actors-empty"></div>').text(t('actors_nothing')));
+            return screen.refresh();
+          }
+          list.forEach(function (p) {
+            var known = (p.known_for || []).slice(0, 2).map(function (w) {
+              return w.title || w.name;
+            }).join(', ');
+            grid.append(personTile(p, {
+              sub: known
+            }));
+          });
+          screen.body.append(hint());
+          screen.refresh();
+        }, function () {
+          self.activity.loader(false);
+          grid.append($('<div class="actors-empty"></div>').text(t('actors_nothing')));
+        });
+      }
+
+      // ---------- каркас ----------
+
+      function draw() {
+        screen.clear();
+        if (tab === 'top') drawTop();else if (tab === 'search') drawSearch();else drawMine();
       }
       function redraw() {
         draw();
         screen.refresh();
       }
-      var sortBtn;
       this.create = function () {
-        sortBtn = screen.button(sortTitle(mode), function () {
-          var modes = ['date', 'name', 'new', 'rating'];
-          Lampa.Select.show({
-            title: t('actors_sort'),
-            items: modes.map(function (m) {
-              return {
-                title: t('actors_sort_' + m),
-                value: m,
-                selected: m === mode
-              };
-            }),
-            onSelect: function onSelect(item) {
-              mode = item.value;
-              Lampa.Storage.set(KEY_SORT, mode);
-              sortBtn.text(sortTitle(mode));
-              Lampa.Controller.toggle('content');
-              redraw();
-            },
-            onBack: function onBack() {
-              Lampa.Controller.toggle('content');
-            }
-          });
+        [['mine', '⭐ ' + t('actors_tab_mine')], ['top', '🔥 ' + t('actors_tab_top')], ['search', '🔍 ' + t('actors_tab_search')]].forEach(function (d) {
+          var b = screen.button(d[1], function () {
+            setTab(d[0]);
+          }, 'actors-tab');
+          tabs[d[0]] = b;
         });
-        extraButtons.forEach(function (b) {
-          var def = b();
-          if (def) screen.button(def.title, def.onEnter);
-        });
+        for (var k in tabs) tabs[k].toggleClass('actors-tab--active', k === tab);
         draw();
         bus.follow('change', onChange);
+        if (tab === 'search' && !Lampa.Storage.get(KEY_QUERY, '')) setTimeout(askQuery, 400);
         return this.render();
       };
-      var timer;
       function onChange() {
+        if (tab !== 'mine') return; // у Топі/Пошуку не перемальовуємо під час перегляду
         clearTimeout(timer);
         timer = setTimeout(function () {
           if (screen.alive()) redraw();
-        }, 100);
+        }, 150);
       }
       var baseDestroy = this.destroy;
       this.destroy = function () {
@@ -3947,19 +4188,6 @@
           submenu: true,
           run: function run() {
             pickSecond(personRef(p));
-          }
-        };
-      });
-      addToolbarButton(function () {
-        return {
-          title: t('actors_top'),
-          onEnter: function onEnter() {
-            Lampa.Activity.push({
-              url: '',
-              title: t('actors_top'),
-              component: 'actors_top',
-              page: 1
-            });
           }
         };
       });

@@ -43,9 +43,6 @@ export function init() {
     })
 
     addToolbarButton(function () {
-        return { title: t('actors_top'), onEnter: function () { Lampa.Activity.push({ url: '', title: t('actors_top'), component: 'actors_top', page: 1 }) } }
-    })
-    addToolbarButton(function () {
         return { title: t('actors_common'), onEnter: pickTwo }
     })
 

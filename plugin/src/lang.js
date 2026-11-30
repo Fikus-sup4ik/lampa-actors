@@ -128,6 +128,15 @@ var STRINGS = {
     actors_notify_by_github: { uk: 'GitHub Actions', en: 'GitHub Actions', ru: 'GitHub Actions' },
     actors_chat_id:          { uk: 'Chat ID для GitHub', en: 'Chat ID for GitHub', ru: 'Chat ID для GitHub' },
     actors_chat_id_descr:    { uk: 'З\'явиться після підключення Telegram', en: 'Appears after connecting Telegram', ru: 'Появится после подключения Telegram' },
+    actors_tab_mine:         { uk: 'Мої', en: 'Mine', ru: 'Мои' },
+    actors_tab_top:          { uk: 'Топ', en: 'Top', ru: 'Топ' },
+    actors_tab_search:       { uk: 'Пошук', en: 'Search', ru: 'Поиск' },
+    actors_hub_hint:         { uk: 'OK — сторінка актора · утримуйте OK — підписатися, улюблений, оцінка', en: 'OK — actor page · hold OK — follow, favorite, rate', ru: 'OK — страница актёра · удерживайте OK — подписаться, любимый, оценка' },
+    actors_empty_hub:        { uk: 'Тут будуть ваші актори. Знайдіть когось у Топі або через Пошук і підпишіться.', en: 'Your actors will be here. Find someone in Top or Search and follow them.', ru: 'Здесь будут ваши актёры. Найдите кого-нибудь в Топе или через Поиск и подпишитесь.' },
+    actors_search_title:     { uk: 'Пошук актора', en: 'Search actor', ru: 'Поиск актёра' },
+    actors_search_placeholder: { uk: 'Натисніть, щоб ввести ім\'я актора', en: 'Press to type an actor name', ru: 'Нажмите, чтобы ввести имя актёра' },
+    actors_lang:             { uk: 'Мова плагіна', en: 'Plugin language', ru: 'Язык плагина' },
+    actors_lang_auto:        { uk: 'Як у Lampa', en: 'As in Lampa', ru: 'Как в Lampa' },
     actors_tg_expired:       { uk: 'Код прострочено, спробуйте ще раз', en: 'Code expired, try again', ru: 'Код истёк, попробуйте ещё раз' },
     actors_tg_no_server:     { uk: 'Спершу вкажіть адресу сервера', en: 'Set the server address first', ru: 'Сначала укажите адрес сервера' },
     actors_server_error:     { uk: 'Сервер недоступний', en: 'Server unavailable', ru: 'Сервер недоступен' },
@@ -146,9 +155,14 @@ var STRINGS = {
     actors_device:           { uk: 'ID пристрою', en: 'Device ID', ru: 'ID устройства' }
 }
 
+// Мова плагіна: за замовчуванням українська (незалежно від мови Lampa);
+// у налаштуваннях можна вибрати «як у Lampa», English чи російську
 function code() {
-    var c = (window.Lampa && Lampa.Storage) ? Lampa.Storage.get('language', 'uk') : 'uk'
-    return typeof c === 'string' ? c : 'uk'
+    if (!(window.Lampa && Lampa.Storage)) return 'uk'
+    var own = Lampa.Storage.get('actors_lang', 'uk')
+    if (own === 'uk' || own === 'en' || own === 'ru') return own
+    var c = Lampa.Storage.get('language', 'uk')
+    return typeof c === 'string' && (c === 'en' || c === 'ru') ? c : 'uk'
 }
 
 export function t(key) {
