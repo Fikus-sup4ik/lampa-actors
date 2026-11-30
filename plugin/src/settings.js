@@ -85,6 +85,30 @@ export function init(icon) {
         }
     })
 
+    // Хто надсилає сповіщення в Telegram у режимі без сервера
+    Lampa.SettingsApi.addParam({
+        component: COMPONENT,
+        param: { name: 'actors_notify_by', type: 'select', values: { tv: t('actors_notify_by_tv'), github: t('actors_notify_by_github') }, default: 'tv' },
+        field: { name: t('actors_notify_by'), description: t('actors_notify_by_descr') }
+    })
+
+    // Chat ID — потрібен як секрет CHAT_ID у GitHub Actions
+    Lampa.SettingsApi.addParam({
+        component: COMPONENT,
+        param: { name: 'actors_chat_id_info', type: 'button' },
+        field: { name: t('actors_chat_id'), description: t('actors_chat_id_descr') },
+        onRender: function (item) {
+            var id = direct.chatId()
+            item.find('.settings-param__descr').text(id ? 'CHAT_ID = ' + id : t('actors_chat_id_descr'))
+        },
+        onChange: function () {
+            var id = direct.chatId()
+            if (!id) return Lampa.Noty.show(t('actors_tg_need_setup'))
+            Lampa.Utils.copyTextToClipboard(String(id), function () { Lampa.Noty.show('CHAT_ID = ' + id) }, function () { Lampa.Noty.show('CHAT_ID = ' + id) })
+            direct.syncPinned()
+        }
+    })
+
     Lampa.SettingsApi.addParam({
         component: COMPONENT,
         param: { name: 'actors_sync', type: 'button' },

@@ -113,8 +113,7 @@ function handle(update) {
         Lampa.Storage.set(KEY_CHAT, chat)
         pendingCode = null
         reply(chat, t('actors_bot_linked'))
-        var subs = store.list()
-        if (subs.length) reply(chat, listText())
+        syncPinned()
         if (onLinked) onLinked()
         onLinked = null
         return
@@ -180,10 +179,60 @@ export function cancelLink() {
 
 export function unlink() {
     Lampa.Storage.set(KEY_CHAT, '')
+    Lampa.Storage.set(KEY_PIN, '')
+}
+
+// ---------- закріплений список «📌 Мої актори» (його читає GitHub Actions) ----------
+
+var KEY_PIN = 'actors_bot_pin'
+var PIN_MARKER = '#lampa_actors'
+var pinTimer = null
+
+// Текст + text_link-посилання на TMDB (ідентифікатори акторів беруться з них)
+export function buildPinned(subs) {
+    var text = '📌 ' + t('actors_pin_title') + ' (' + subs.length + ') ' + PIN_MARKER + '\n'
+    var entities = []
+    for (var i = 0; i < subs.length; i++) {
+        var name = String(subs[i].name || ('#' + subs[i].id))
+        text += '• '
+        entities.push({ type: 'text_link', offset: text.length, length: name.length, url: 'https://www.themoviedb.org/person/' + subs[i].id })
+        text += name + (subs[i].favorite ? ' ⭐' : '') + '\n'
+    }
+    text += '\n' + t('actors_pin_footer')
+    return { text: text, entities: entities }
+}
+
+function pinNew(msg) {
+    api('sendMessage', { chat_id: chatId(), text: msg.text, entities: msg.entities, disable_notification: true, link_preview_options: { is_disabled: true } }, function (m) {
+        if (!m || !m.message_id) return
+        Lampa.Storage.set(KEY_PIN, m.message_id)
+        api('pinChatMessage', { chat_id: chatId(), message_id: m.message_id, disable_notification: true })
+    })
+}
+
+export function syncPinned() {
+    if (!linked()) return
+    var msg = buildPinned(store.sorted('name'))
+    var id = Lampa.Storage.get(KEY_PIN, '')
+    if (!id) return pinNew(msg)
+    api('editMessageText', { chat_id: chatId(), message_id: id, text: msg.text, entities: msg.entities, link_preview_options: { is_disabled: true } }, function () {}, function (e) {
+        var d = (e && e.description) || ''
+        if (d.indexOf('not modified') >= 0) return
+        // повідомлення видалили — створюємо нове й закріплюємо
+        pinNew(msg)
+    })
+}
+
+function schedulePinned() {
+    clearTimeout(pinTimer)
+    pinTimer = setTimeout(syncPinned, 5000)
 }
 
 export function init() {
     if (configured()) setTimeout(poll, 5000)
+    // список у Telegram завжди актуальний: при старті та після кожної зміни підписок
+    if (linked()) setTimeout(syncPinned, 8000)
+    store.bus.follow('change', function () { if (linked()) schedulePinned() })
     Lampa.Storage.listener.follow('change', function (e) {
         if (e.name === KEY_TOKEN) {
             Lampa.Storage.set(KEY_CHAT, '')

@@ -1,0 +1,59 @@
+# Перевірка нових робіт акторів і сповіщення в Telegram — без сервера.
+# Список акторів береться із закріпленого повідомлення «📌 Мої актори» в чаті з ботом
+# (його веде плагін Lampa). Секрети: BOT_TOKEN, CHAT_ID, TRAKT_CLIENT_ID (або TMDB_API_KEY).
+name: actors-check
+
+on:
+  schedule:
+    - cron: '17 */3 * * *' # кожні 3 години (GitHub може запускати із затримкою)
+  workflow_dispatch: {}     # кнопка «Run workflow» для ручного запуску
+
+permissions:
+  contents: read
+
+concurrency:
+  group: actors-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      # стан (знімки фільмографій) між запусками — у кеші Actions, не в репозиторії
+      - name: Restore state
+        uses: actions/cache/restore@v4
+        with:
+          path: server/state
+          key: actors-state-${{ github.run_id }}
+          restore-keys: actors-state-
+
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Check actors and notify
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          LANG_CODE: uk
+          STATE_FILE: state/actors-state.json
+        run: npx tsx src/actions/main.ts
+
+      - name: Save state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: server/state
+          key: actors-state-${{ github.run_id }}

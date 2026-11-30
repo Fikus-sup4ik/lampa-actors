@@ -117,7 +117,8 @@ function drain() {
         setTimeout(drain, 1200) // Telegram: не частіше ~1 повідомлення/с у чат
     }
     // Telegram з ТВ — лише якщо немає сервера (інакше дублювали б серверні сповіщення)
-    if (tg.linked() && !server.linked()) {
+    // «Хто надсилає сповіщення»: GitHub Actions — тоді ТВ лише дзвіночок, щоб не було дублів
+    if (tg.linked() && !server.linked() && Lampa.Storage.field('actors_notify_by') !== 'github') {
         if (ev.kind === 'birthday') tg.send(birthdayText(ev), finish)
         else if (ev.credit.poster_path) tg.sendPhoto(Lampa.Api.img(ev.credit.poster_path, 'w500'), telegramText(ev), finish)
         else tg.send(telegramText(ev), finish)

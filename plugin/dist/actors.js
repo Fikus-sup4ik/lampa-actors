@@ -578,6 +578,46 @@
         en: '🔕 Unfollowed {name}',
         ru: '🔕 Отписка: {name}'
       },
+      actors_pin_title: {
+        uk: 'Мої актори',
+        en: 'My actors',
+        ru: 'Мои актёры'
+      },
+      actors_pin_footer: {
+        uk: 'Цей список веде Lampa — не відкріплюйте його: за ним перевіряються нові ролі.',
+        en: 'Lampa keeps this list — do not unpin it: new roles are checked from it.',
+        ru: 'Этот список ведёт Lampa — не открепляйте его: по нему проверяются новые роли.'
+      },
+      actors_notify_by: {
+        uk: 'Хто надсилає сповіщення',
+        en: 'Who sends notifications',
+        ru: 'Кто отправляет уведомления'
+      },
+      actors_notify_by_descr: {
+        uk: 'Lampa (ТВ) — поки Lampa відкрита. GitHub Actions — цілодобово, ТВ лише оновлює список і дзвіночок',
+        en: 'Lampa (TV) — while Lampa is open. GitHub Actions — 24/7, the TV only updates the list and the bell',
+        ru: 'Lampa (ТВ) — пока Lampa открыта. GitHub Actions — круглосуточно, ТВ только обновляет список и колокольчик'
+      },
+      actors_notify_by_tv: {
+        uk: 'Lampa (ТВ)',
+        en: 'Lampa (TV)',
+        ru: 'Lampa (ТВ)'
+      },
+      actors_notify_by_github: {
+        uk: 'GitHub Actions',
+        en: 'GitHub Actions',
+        ru: 'GitHub Actions'
+      },
+      actors_chat_id: {
+        uk: 'Chat ID для GitHub',
+        en: 'Chat ID for GitHub',
+        ru: 'Chat ID для GitHub'
+      },
+      actors_chat_id_descr: {
+        uk: 'З\'явиться після підключення Telegram',
+        en: 'Appears after connecting Telegram',
+        ru: 'Появится после подключения Telegram'
+      },
       actors_tg_expired: {
         uk: 'Код прострочено, спробуйте ще раз',
         en: 'Code expired, try again',
@@ -1816,8 +1856,7 @@
         Lampa.Storage.set(KEY_CHAT, chat);
         pendingCode = null;
         reply(chat, t('actors_bot_linked'));
-        var subs = list();
-        if (subs.length) reply(chat, listText());
+        syncPinned();
         if (onLinked) onLinked();
         onLinked = null;
         return;
@@ -1887,9 +1926,86 @@
     }
     function unlink() {
       Lampa.Storage.set(KEY_CHAT, '');
+      Lampa.Storage.set(KEY_PIN, '');
+    }
+
+    // ---------- закріплений список «📌 Мої актори» (його читає GitHub Actions) ----------
+
+    var KEY_PIN = 'actors_bot_pin';
+    var PIN_MARKER = '#lampa_actors';
+    var pinTimer = null;
+
+    // Текст + text_link-посилання на TMDB (ідентифікатори акторів беруться з них)
+    function buildPinned(subs) {
+      var text = '📌 ' + t('actors_pin_title') + ' (' + subs.length + ') ' + PIN_MARKER + '\n';
+      var entities = [];
+      for (var i = 0; i < subs.length; i++) {
+        var name = String(subs[i].name || '#' + subs[i].id);
+        text += '• ';
+        entities.push({
+          type: 'text_link',
+          offset: text.length,
+          length: name.length,
+          url: 'https://www.themoviedb.org/person/' + subs[i].id
+        });
+        text += name + (subs[i].favorite ? ' ⭐' : '') + '\n';
+      }
+      text += '\n' + t('actors_pin_footer');
+      return {
+        text: text,
+        entities: entities
+      };
+    }
+    function pinNew(msg) {
+      api('sendMessage', {
+        chat_id: chatId(),
+        text: msg.text,
+        entities: msg.entities,
+        disable_notification: true,
+        link_preview_options: {
+          is_disabled: true
+        }
+      }, function (m) {
+        if (!m || !m.message_id) return;
+        Lampa.Storage.set(KEY_PIN, m.message_id);
+        api('pinChatMessage', {
+          chat_id: chatId(),
+          message_id: m.message_id,
+          disable_notification: true
+        });
+      });
+    }
+    function syncPinned() {
+      if (!linked$1()) return;
+      var msg = buildPinned(sorted('name'));
+      var id = Lampa.Storage.get(KEY_PIN, '');
+      if (!id) return pinNew(msg);
+      api('editMessageText', {
+        chat_id: chatId(),
+        message_id: id,
+        text: msg.text,
+        entities: msg.entities,
+        link_preview_options: {
+          is_disabled: true
+        }
+      }, function () {}, function (e) {
+        var d = e && e.description || '';
+        if (d.indexOf('not modified') >= 0) return;
+        // повідомлення видалили — створюємо нове й закріплюємо
+        pinNew(msg);
+      });
+    }
+    function schedulePinned() {
+      clearTimeout(pinTimer);
+      pinTimer = setTimeout(syncPinned, 5000);
     }
     function init$6() {
       if (configured()) setTimeout(poll, 5000);
+      // список у Telegram завжди актуальний: при старті та після кожної зміни підписок
+      if (linked$1()) setTimeout(syncPinned, 8000);
+      bus.follow('change', function () {
+        if (linked$1()) schedulePinned();
+      });
       Lampa.Storage.listener.follow('change', function (e) {
         if (e.name === KEY_TOKEN) {
           Lampa.Storage.set(KEY_CHAT, '');
@@ -2156,6 +2272,51 @@
           } else {
             open(reopen);
           }
+        }
+      });
+
+      // Хто надсилає сповіщення в Telegram у режимі без сервера
+      Lampa.SettingsApi.addParam({
+        component: COMPONENT,
+        param: {
+          name: 'actors_notify_by',
+          type: 'select',
+          values: {
+            tv: t('actors_notify_by_tv'),
+            github: t('actors_notify_by_github')
+          },
+          default: 'tv'
+        },
+        field: {
+          name: t('actors_notify_by'),
+          description: t('actors_notify_by_descr')
+        }
+      });
+
+      // Chat ID — потрібен як секрет CHAT_ID у GitHub Actions
+      Lampa.SettingsApi.addParam({
+        component: COMPONENT,
+        param: {
+          name: 'actors_chat_id_info',
+          type: 'button'
+        },
+        field: {
+          name: t('actors_chat_id'),
+          description: t('actors_chat_id_descr')
+        },
+        onRender: function onRender(item) {
+          var id = chatId();
+          item.find('.settings-param__descr').text(id ? 'CHAT_ID = ' + id : t('actors_chat_id_descr'));
+        },
+        onChange: function onChange() {
+          var id = chatId();
+          if (!id) return Lampa.Noty.show(t('actors_tg_need_setup'));
+          Lampa.Utils.copyTextToClipboard(String(id), function () {
+            Lampa.Noty.show('CHAT_ID = ' + id);
+          }, function () {
+            Lampa.Noty.show('CHAT_ID = ' + id);
+          });
+          syncPinned();
         }
       });
       Lampa.SettingsApi.addParam({
@@ -3935,7 +4096,8 @@
         setTimeout(drain, 1200); // Telegram: не частіше ~1 повідомлення/с у чат
       };
       // Telegram з ТВ — лише якщо немає сервера (інакше дублювали б серверні сповіщення)
-      if (linked$1() && !linked$2()) {
+      // «Хто надсилає сповіщення»: GitHub Actions — тоді ТВ лише дзвіночок, щоб не було дублів
+      if (linked$1() && !linked$2() && Lampa.Storage.field('actors_notify_by') !== 'github') {
         if (ev.kind === 'birthday') send(birthdayText(ev), finish);else if (ev.credit.poster_path) sendPhoto(Lampa.Api.img(ev.credit.poster_path, 'w500'), telegramText(ev), finish);else send(telegramText(ev), finish);
       } else finish();
     }

@@ -16,6 +16,7 @@ class FakeXHR {
     let result = true
     if (method === 'getMe') result = { username: 'absolute_actor_bot' }
     if (method === 'getUpdates') { result = updates; updates = [] }
+    if (method === 'sendMessage' || method === 'sendPhoto') result = { message_id: calls.length }
     this.status = 200
     this.responseText = JSON.stringify({ ok: true, result })
     setTimeout(() => this.onload(), 0)
@@ -125,5 +126,31 @@ describe('notify', () => {
     expect(text).toContain('Серіал</b> (2027)')
     expect(text).toContain('05.03.2027')
     expect(text).toContain('themoviedb.org/tv/2')
+  })
+})
+
+describe('pinned list for GitHub Actions', () => {
+  it('builds text_link entities that point at the right names', () => {
+    const subs = [{ id: 6384, name: 'Кіану Рівз', favorite: true }, { id: 1158, name: 'Al Pacino' }]
+    const { text, entities } = tg.buildPinned(subs)
+    expect(text).toContain('#lampa_actors')
+    expect(entities.map((e) => [text.substr(e.offset, e.length), e.url])).toEqual([
+      ['Кіану Рівз', 'https://www.themoviedb.org/person/6384'],
+      ['Al Pacino', 'https://www.themoviedb.org/person/1158'],
+    ])
+  })
+  it('sends and pins the list after linking, then edits it', async () => {
+    Lampa.Storage.set('actors_bot_token', TOKEN)
+    Lampa.Storage.set('actors_bot_chat', 777)
+    Lampa.Storage.set('actors_bot_pin', '')
+    calls.length = 0
+    tg.syncPinned()
+    await tick(); await tick()
+    expect(calls.map((c) => c.method)).toEqual(['sendMessage', 'pinChatMessage'])
+    expect(calls[1].params.disable_notification).toBe(true)
+    calls.length = 0
+    tg.syncPinned()
+    await tick()
+    expect(calls.map((c) => c.method)).toEqual(['editMessageText'])
   })
 })
