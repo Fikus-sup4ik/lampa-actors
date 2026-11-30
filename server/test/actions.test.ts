@@ -120,3 +120,41 @@ describe('bot UI from Actions', () => {
     expect(calls.filter((c) => c.method === 'setChatMenuButton')).toHaveLength(2)
   })
 })
+
+describe('runForUsers (worker mode, many users)', () => {
+  it('checks each actor once and notifies every subscriber in their language', async () => {
+    const { runForUsers } = await import('../src/actions/check.js')
+    const calls: { method: string; params: Record<string, unknown> }[] = []
+    const tg: Telegram = { async call<T>(method: string, params: Record<string, unknown>) { calls.push({ method, params }); return true as T } }
+    const casts: Record<number, TmdbCastCredit[]> = {
+      6384: [{ id: 603, media_type: 'movie', title: 'Матриця', release_date: '1999-03-31' }],
+      976: [{ id: 345, media_type: 'movie', title: 'Форсаж', release_date: '2001-06-22' }],
+    }
+    let creditCalls = 0
+    const source: CreditSource = {
+      name: 'trakt', api: new JsonApi(null, { name: 'x', baseUrl: 'https://x/', ratePer10s: 1 }),
+      async person() { return { name: '', profilePath: '', birthday: null, deathday: null } },
+      async credits(id: number) { creditCalls++; return casts[id] },
+    }
+    const users = [
+      { chat_id: 1, lang: 'uk', actors: [{ id: 6384, name: 'Кіану Рівз' }, { id: 976, name: 'Стейтем' }] },
+      { chat_id: 2, lang: 'en', actors: [{ id: 6384, name: 'Keanu Reeves' }] },
+    ]
+    const state = emptyState()
+    const deps = { tg, source, chatId: '', lang: 'uk', sourceLang: 'uk-UA', maxAgeDays: 365, sleep: async () => {} }
+    let r = await runForUsers(state, users, { ...deps, now: Date.parse('2026-11-30T10:00:00Z') })
+    expect(r).toMatchObject({ users: 2, actors: 2, sent: 0 })
+    expect(creditCalls).toBe(2) // Кіану — один раз на двох
+
+    casts[6384].push({ id: 1, media_type: 'movie', title: 'Новий', release_date: '2026-11-25' })
+    r = await runForUsers(state, users, { ...deps, now: Date.parse('2026-11-30T13:00:00Z') })
+    expect(r.sent).toBe(2)
+    const sent = calls.filter((c) => c.method === 'sendMessage')
+    expect(sent.map((c) => c.params.chat_id).sort()).toEqual([1, 2])
+    expect(String(sent.find((c) => c.params.chat_id === 2)!.params.text)).toContain('New work')
+
+    // відписка всіх від Стейтема — забуваємо
+    r = await runForUsers(state, [users[1]], { ...deps, now: Date.parse('2026-11-30T16:00:00Z') })
+    expect(Object.keys(state.persons)).toEqual(['6384'])
+  })
+})

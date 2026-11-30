@@ -190,12 +190,36 @@
     }
   })
 
-  render()
-  if (ids.length && key) {
-    Promise.all(ids.map(loadActor)).then(function (list) {
-      data = list.filter(Boolean)
-      render()
-    })
+  function start() {
+    render()
+    if (ids.length && key) {
+      Promise.all(ids.map(loadActor)).then(function (list) {
+        data = list.filter(Boolean)
+        render()
+      })
+    }
+  }
+
+  // Режим з Worker: список акторів беремо за підписом Telegram (initData), без секретів у посиланні
+  var apiBase = params.get('api')
+  if (apiBase && tg && tg.initData) {
+    main.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>'
+    fetch(apiBase.replace(/\/+$/, '') + '/app/me', { headers: { 'X-Telegram-Init-Data': tg.initData } })
+      .then(function (r) { if (!r.ok) throw new Error('api ' + r.status); return r.json() })
+      .then(function (me) {
+        ids = (me.actors || []).map(function (a) { return a.id })
+        key = me.trakt_key || ''
+        if (!ids.length) {
+          main.innerHTML = '<div class="empty">У вас поки немає підписок.<br><br>У Lampa відкрийте «Мої актори» → «Топ» або «Пошук», утримуйте OK на акторі й натисніть «Підписатися».</div>'
+          return
+        }
+        start()
+      })
+      .catch(function () {
+        main.innerHTML = '<div class="empty">Не вдалося завантажити список. Спробуйте пізніше.</div>'
+      })
+  } else {
+    start()
   }
 })()
 </script>

@@ -1,0 +1,20 @@
+# Cloudflare Worker: Telegram-бот @absolute_actor_bot + API для плагіна Lampa.
+# Секрети (не в коді!): BOT_TOKEN, WEBHOOK_SECRET, INTERNAL_SECRET, TRAKT_CLIENT_ID
+#   — встановлюються скриптом worker/setup-secrets.ps1
+name = "lampa-actors"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+BOT_USERNAME = "absolute_actor_bot"
+APP_URL = "https://fikus-sup4ik.github.io/lampa-actors/app/"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lampa-actors"
+database_id = "f72b2644-a462-4770-938d-ee52a62f645b"
+migrations_dir = "migrations"
+
+[observability]
+enabled = true

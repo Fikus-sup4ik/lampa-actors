@@ -5,7 +5,7 @@ import { dirname } from 'node:path'
 import { Tmdb } from '../tmdb/client.js'
 import { TmdbSource, type CreditSource } from '../sources/index.js'
 import { TraktSource } from '../sources/trakt.js'
-import { emptyState, runActionsCheck, telegramClient, type ActionsState } from './check.js'
+import { emptyState, runActionsCheck, runForUsers, telegramClient, type ActionsState, type WorkerUser } from './check.js'
 
 function env(name: string, required = false) {
   const v = (process.env[name] || '').trim()
@@ -25,7 +25,10 @@ function pagesAppUrl() {
 
 async function main() {
   const token = env('BOT_TOKEN', true)
-  const chatId = env('CHAT_ID', true)
+  // режим Worker (багато користувачів): WORKER_URL + INTERNAL_SECRET; інакше — один чат CHAT_ID
+  const workerUrl = env('WORKER_URL').replace(/\/+$/, '')
+  const internalSecret = env('INTERNAL_SECRET')
+  const chatId = workerUrl ? '' : env('CHAT_ID', true)
   const stateFile = env('STATE_FILE') || 'state/actors-state.json'
   const lang = env('LANG_CODE') === 'en' ? 'en' : 'uk'
   const tmdbLang = env('TMDB_LANG') || (lang === 'en' ? 'en-US' : 'uk-UA')
@@ -41,6 +44,24 @@ async function main() {
   }
 
   const state: ActionsState = existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : emptyState()
+
+  if (workerUrl) {
+    const r = await fetch(workerUrl + '/internal/users', { headers: { authorization: 'Bearer ' + internalSecret } })
+    if (!r.ok) {
+      console.error('Worker /internal/users: HTTP ' + r.status)
+      process.exit(1)
+    }
+    const { users } = (await r.json()) as { users: WorkerUser[] }
+    const mr = await runForUsers(state, users, {
+      tg: telegramClient(token), source, chatId: '', lang, sourceLang: tmdbLang,
+      maxAgeDays: Number(env('NEW_WORK_MAX_AGE_DAYS') || 365), now: Date.now(), log: (m) => console.log(m),
+    })
+    mkdirSync(dirname(stateFile), { recursive: true })
+    writeFileSync(stateFile, JSON.stringify(state))
+    console.log(`mode=worker source=${source.name} users=${mr.users} actors=${mr.actors} sent=${mr.sent} errors=${mr.errors}`)
+    return
+  }
+
   const res = await runActionsCheck(state, {
     tg: telegramClient(token),
     source,

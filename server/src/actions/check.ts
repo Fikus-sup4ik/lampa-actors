@@ -99,13 +99,13 @@ async function updateBotUi(state: ActionsState, actors: PinnedActor[], deps: Che
 
 export interface CheckResult { actors: number; sent: number; errors: number; listFound: boolean }
 
-async function send(deps: CheckDeps, html: string, photo: string) {
+async function send(deps: CheckDeps, html: string, photo: string, chatId: string | number = deps.chatId) {
   const sleep = deps.sleep || ((ms: number) => new Promise((r) => setTimeout(r, ms)))
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       if (photo) {
         try {
-          await deps.tg.call('sendPhoto', { chat_id: deps.chatId, photo, caption: html, parse_mode: 'HTML' })
+          await deps.tg.call('sendPhoto', { chat_id: chatId, photo, caption: html, parse_mode: 'HTML' })
           break
         } catch (e) {
           // постер не прийнято — текстом
@@ -113,7 +113,7 @@ async function send(deps: CheckDeps, html: string, photo: string) {
           photo = ''
         }
       }
-      await deps.tg.call('sendMessage', { chat_id: deps.chatId, text: html, parse_mode: 'HTML', link_preview_options: { is_disabled: true } })
+      await deps.tg.call('sendMessage', { chat_id: chatId, text: html, parse_mode: 'HTML', link_preview_options: { is_disabled: true } })
       break
     } catch (e) {
       const ra = (e as { retryAfter?: number }).retryAfter
@@ -194,4 +194,72 @@ async function checkActor(state: ActionsState, a: PinnedActor, deps: CheckDeps, 
     sent++
   }
   return sent
+}
+
+// ---------- режим Worker: усі користувачі бота ----------
+
+export interface WorkerUser { chat_id: number; lang: string; actors: PinnedActor[] }
+
+export interface MultiState extends ActionsState {
+  bday?: Record<string, number> // `${chat}:${person}` → рік привітання
+}
+
+/**
+ * Кожен актор перевіряється один раз, події надсилаються всім, хто на нього підписаний.
+ * Актори без жодного підписника забуваються (нова підписка — знову мовчазний знімок).
+ */
+export async function runForUsers(state: MultiState, users: WorkerUser[], deps: CheckDeps): Promise<CheckResult & { users: number }> {
+  const res = { actors: 0, sent: 0, errors: 0, listFound: true, users: users.length }
+  const byPerson = new Map<number, { actor: PinnedActor; chats: WorkerUser[] }>()
+  for (const u of users) for (const a of u.actors) {
+    const e = byPerson.get(a.id) || { actor: a, chats: [] }
+    e.chats.push(u)
+    byPerson.set(a.id, e)
+  }
+  for (const id of Object.keys(state.persons)) if (!byPerson.has(Number(id))) delete state.persons[id]
+  res.actors = byPerson.size
+  state.bday = state.bday || {}
+
+  const today = new Date(deps.now).toISOString().slice(0, 10)
+  const year = Number(today.slice(0, 4))
+  for (const { actor, chats } of byPerson.values()) {
+    try {
+      const key = String(actor.id)
+      const prevState = state.persons[key]
+      const next = normalizeCredits(await deps.source.credits(actor.id, 0))
+      const prev = prevState ? new Map(Object.entries(prevState.credits)) : null
+      if (deps.source.localize && prev) for (const c of next) { const o = prev.get(c.creditKey); if (o && o.title) c.title = o.title }
+      const { upserts, events } = diffCredits(prev, next, { today, now: deps.now, maxAgeDays: deps.maxAgeDays })
+      if (deps.source.localize && events.length) await deps.source.localize(events.map((e) => e.credit), deps.sourceLang).catch(() => {})
+      const ps: PersonState = prevState || { name: actor.name, credits: {} }
+      ps.name = actor.name || ps.name
+      for (const u of upserts) ps.credits[u.creditKey] = u
+      if (ps.birthday === undefined || !prevState) {
+        const info = await deps.source.person(actor.id, 0).catch(() => null)
+        if (info) { ps.birthday = info.birthday; ps.deathday = info.deathday }
+      }
+      state.persons[key] = ps
+
+      for (const u of chats) {
+        const lang = u.lang === 'en' ? 'en' : 'uk'
+        for (const ev of events) {
+          try {
+            await send(deps, formatCredit(ev.kind as Kind, ps.name, ev.credit, lang), posterUrl(ev.credit.posterPath), u.chat_id)
+            res.sent++
+          } catch (e) { deps.log?.(`send to chat failed: ${(e as Error).message}`) }
+        }
+        const bk = `${u.chat_id}:${actor.id}`
+        if (ps.birthday && !ps.deathday && ps.birthday.slice(5) === today.slice(5) && state.bday[bk] !== year) {
+          state.bday[bk] = year
+          await send(deps, formatBirthday(ps.name, ps.birthday, year, lang, actor.id), '', u.chat_id).catch(() => {})
+          res.sent++
+        }
+      }
+    } catch (e) {
+      res.errors++
+      deps.log?.(`actor ${actor.id} failed: ${(e as Error).message}`)
+    }
+  }
+  state.lastRun = deps.now
+  return res
 }

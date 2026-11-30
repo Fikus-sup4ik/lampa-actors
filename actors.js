@@ -663,6 +663,16 @@
         en: 'As in Lampa',
         ru: 'Как в Lampa'
       },
+      actors_server_opt: {
+        uk: 'Свій сервер (необов\'язково)',
+        en: 'Own server (optional)',
+        ru: 'Свой сервер (необязательно)'
+      },
+      actors_server_opt_descr: {
+        uk: 'Залиште порожнім — працює бот @absolute_actor_bot. Нічого вводити не потрібно',
+        en: 'Leave empty — the @absolute_actor_bot bot is used. Nothing to enter',
+        ru: 'Оставьте пустым — работает бот @absolute_actor_bot. Ничего вводить не нужно'
+      },
       actors_tg_expired: {
         uk: 'Код прострочено, спробуйте ще раз',
         en: 'Code expired, try again',
@@ -1674,8 +1684,12 @@
     // REST-клієнт до власного сервера. Працює через Lampa.Reguest (jQuery ajax).
     var KEY_SERVER = 'actors_server';
     var KEY_TOKEN$1 = 'actors_token';
+
+    // Сервер бота @absolute_actor_bot (Cloudflare Worker). Токен бота зберігається лише там —
+    // у плагіні його немає. Своє значення можна вписати в налаштуваннях (для власного сервера).
+    var DEFAULT_SERVER = 'https://lampa-actors.historylampic.workers.dev';
     function base() {
-      var s = String(Lampa.Storage.get(KEY_SERVER, '') || '').trim();
+      var s = String(Lampa.Storage.get(KEY_SERVER, '') || '').trim() || DEFAULT_SERVER;
       if (s && !/^https?:\/\//i.test(s)) s = 'https://' + s;
       return s.replace(/\/+$/, '');
     }
@@ -2281,30 +2295,11 @@
           default: ''
         },
         field: {
-          name: t('actors_server'),
-          description: t('actors_server_descr')
+          name: t('actors_server_opt'),
+          description: t('actors_server_opt_descr')
         },
         onChange: function onChange() {
           setToken('');
-          reopen();
-        }
-      });
-
-      // Токен бота: режим без сервера — Lampa сама працює як Telegram-бот
-      Lampa.SettingsApi.addParam({
-        component: COMPONENT,
-        param: {
-          name: 'actors_bot_token',
-          type: 'input',
-          placeholder: '123456789:AA...',
-          values: '',
-          default: ''
-        },
-        field: {
-          name: t('actors_bot_token'),
-          description: t('actors_bot_token_descr')
-        },
-        onChange: function onChange() {
           reopen();
         }
       });
@@ -2355,51 +2350,6 @@
           } else {
             open(reopen);
           }
-        }
-      });
-
-      // Хто надсилає сповіщення в Telegram у режимі без сервера
-      Lampa.SettingsApi.addParam({
-        component: COMPONENT,
-        param: {
-          name: 'actors_notify_by',
-          type: 'select',
-          values: {
-            tv: t('actors_notify_by_tv'),
-            github: t('actors_notify_by_github')
-          },
-          default: 'tv'
-        },
-        field: {
-          name: t('actors_notify_by'),
-          description: t('actors_notify_by_descr')
-        }
-      });
-
-      // Chat ID — потрібен як секрет CHAT_ID у GitHub Actions
-      Lampa.SettingsApi.addParam({
-        component: COMPONENT,
-        param: {
-          name: 'actors_chat_id_info',
-          type: 'button'
-        },
-        field: {
-          name: t('actors_chat_id'),
-          description: t('actors_chat_id_descr')
-        },
-        onRender: function onRender(item) {
-          var id = chatId();
-          item.find('.settings-param__descr').text(id ? 'CHAT_ID = ' + id : t('actors_chat_id_descr'));
-        },
-        onChange: function onChange() {
-          var id = chatId();
-          if (!id) return Lampa.Noty.show(t('actors_tg_need_setup'));
-          Lampa.Utils.copyTextToClipboard(String(id), function () {
-            Lampa.Noty.show('CHAT_ID = ' + id);
-          }, function () {
-            Lampa.Noty.show('CHAT_ID = ' + id);
-          });
-          syncPinned();
         }
       });
       Lampa.SettingsApi.addParam({
