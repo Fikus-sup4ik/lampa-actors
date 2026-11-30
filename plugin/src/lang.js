@@ -139,6 +139,8 @@ var STRINGS = {
     actors_lang_auto:        { uk: 'Як у Lampa', en: 'As in Lampa', ru: 'Как в Lampa' },
     actors_server_opt:       { uk: 'Свій сервер (необов\'язково)', en: 'Own server (optional)', ru: 'Свой сервер (необязательно)' },
     actors_server_opt_descr: { uk: 'Залиште порожнім — працює бот @absolute_actor_bot. Нічого вводити не потрібно', en: 'Leave empty — the @absolute_actor_bot bot is used. Nothing to enter', ru: 'Оставьте пустым — работает бот @absolute_actor_bot. Ничего вводить не нужно' },
+    actors_hide_ko:          { uk: 'Приховати корейських і неперекладених азійських акторів у Топі', en: 'Hide Korean and untranslated Asian actors in Top', ru: 'Скрыть корейских и непереведённых азиатских актёров в Топе' },
+    actors_hide_ko_descr:    { uk: 'Актори, відомі переважно корейськими фільмами й серіалами. Пошук показує всіх', en: 'Actors known mostly for Korean films and series. Search shows everyone', ru: 'Актёры, известные в основном корейскими фильмами и сериалами. Поиск показывает всех' },
     actors_tg_expired:       { uk: 'Код прострочено, спробуйте ще раз', en: 'Code expired, try again', ru: 'Код истёк, попробуйте ещё раз' },
     actors_tg_no_server:     { uk: 'Спершу вкажіть адресу сервера', en: 'Set the server address first', ru: 'Сначала укажите адрес сервера' },
     actors_server_error:     { uk: 'Сервер недоступний', en: 'Server unavailable', ru: 'Сервер недоступен' },

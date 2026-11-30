@@ -127,6 +127,7 @@ export function MyActors(object) {
     // ---------- 🔥 Топ ----------
 
     var topPage = 1
+    var shown = 0
 
     function drawTop() {
         var period = Lampa.Storage.get(KEY_PERIOD, 'week')
@@ -150,10 +151,10 @@ export function MyActors(object) {
             tmdb.topPeople(period, topPage, function (data) {
                 if (!screen.alive() || tab !== 'top') return
                 self.activity.loader(false)
-                var offset = (topPage - 1) * 20
+                if (topPage === 1) shown = 0
                 data.results.forEach(function (p, i) {
                     var known = (p.known_for || []).slice(0, 2).map(function (w) { return w.title || w.name }).join(', ')
-                    var el = personTile(p, { rank: offset + i + 1, sub: known })
+                    var el = personTile(p, { rank: ++shown, sub: known }) // номери без пропусків після фільтра
                     if (i === 0 && topPage > 1) screen.setLast(el)
                     grid.append(el)
                 })

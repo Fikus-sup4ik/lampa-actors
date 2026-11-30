@@ -673,6 +673,16 @@
         en: 'Leave empty — the @absolute_actor_bot bot is used. Nothing to enter',
         ru: 'Оставьте пустым — работает бот @absolute_actor_bot. Ничего вводить не нужно'
       },
+      actors_hide_ko: {
+        uk: 'Приховати корейських і неперекладених азійських акторів у Топі',
+        en: 'Hide Korean and untranslated Asian actors in Top',
+        ru: 'Скрыть корейских и непереведённых азиатских актёров в Топе'
+      },
+      actors_hide_ko_descr: {
+        uk: 'Актори, відомі переважно корейськими фільмами й серіалами. Пошук показує всіх',
+        en: 'Actors known mostly for Korean films and series. Search shows everyone',
+        ru: 'Актёры, известные в основном корейскими фильмами и сериалами. Поиск показывает всех'
+      },
       actors_tg_expired: {
         uk: 'Код прострочено, спробуйте ще раз',
         en: 'Code expired, try again',
@@ -1295,14 +1305,34 @@
     }
 
     // period: 'day' | 'week' | 'popular'
+    // Корейський актор: відомий здебільшого корейськими роботами (original_language 'ko')
+    // або ім'я написане хангилем. Налаштування «Приховати корейських акторів у Топі».
+    function isKorean(p) {
+      if (/[가-힯ᄀ-ᇿ]/.test((p.name || '') + (p.original_name || ''))) return true;
+      var kf = p.known_for || [];
+      if (!kf.length) return false;
+      var ko = 0;
+      for (var i = 0; i < kf.length; i++) if (kf[i] && kf[i].original_language === 'ko') ko++;
+      return ko * 2 >= kf.length;
+    }
+
+    // Ім'я лише азійськими письменами (ієрогліфи/кана/хангиль), без латиниці й кирилиці —
+    // у трендах це переважно неперекладений нішевий (часто дорослий) японський контент
+    function untranslatedAsian(p) {
+      var n = p.name || '';
+      return /[぀-ヿ一-鿿가-힯]/.test(n) && !/[A-Za-zЀ-ӿ]/.test(n);
+    }
     function topPeople(period, page, ok, err) {
       var method = period === 'popular' ? 'person/popular' : 'trending/person/' + period;
       get(method, {
         page: page || 1
       }, function (json) {
+        var hideKo = Lampa.Storage.field('actors_hide_ko') !== false;
         ok({
           results: (json && json.results || []).filter(function (p) {
-            return !p.adult;
+            if (p.adult) return false;
+            if (!p.profile_path && !(p.known_for && p.known_for.length)) return false; // порожні записи
+            return !(hideKo && (isKorean(p) || untranslatedAsian(p)));
           }),
           total_pages: json && json.total_pages || 1
         });
@@ -2387,6 +2417,18 @@
       Lampa.SettingsApi.addParam({
         component: COMPONENT,
         param: {
+          name: 'actors_hide_ko',
+          type: 'trigger',
+          default: true
+        },
+        field: {
+          name: t('actors_hide_ko'),
+          description: t('actors_hide_ko_descr')
+        }
+      });
+      Lampa.SettingsApi.addParam({
+        component: COMPONENT,
+        param: {
           name: 'actors_own_page',
           type: 'trigger',
           default: true
@@ -2723,6 +2765,7 @@
       // ---------- 🔥 Топ ----------
 
       var topPage = 1;
+      var shown = 0;
       function drawTop() {
         var period = Lampa.Storage.get(KEY_PERIOD, 'week');
         if (period === 'mine') period = 'week';
@@ -2744,15 +2787,15 @@
           topPeople(period, topPage, function (data) {
             if (!screen.alive() || tab !== 'top') return;
             self.activity.loader(false);
-            var offset = (topPage - 1) * 20;
+            if (topPage === 1) shown = 0;
             data.results.forEach(function (p, i) {
               var known = (p.known_for || []).slice(0, 2).map(function (w) {
                 return w.title || w.name;
               }).join(', ');
               var el = personTile(p, {
-                rank: offset + i + 1,
+                rank: ++shown,
                 sub: known
-              });
+              }); // номери без пропусків після фільтра
               if (i === 0 && topPage > 1) screen.setLast(el);
               grid.append(el);
             });

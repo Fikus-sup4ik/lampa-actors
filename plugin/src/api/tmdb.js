@@ -34,11 +34,34 @@ export function person(personId, ok, err) {
 }
 
 // period: 'day' | 'week' | 'popular'
+// Корейський актор: відомий здебільшого корейськими роботами (original_language 'ko')
+// або ім'я написане хангилем. Налаштування «Приховати корейських акторів у Топі».
+export function isKorean(p) {
+    if (/[가-힯ᄀ-ᇿ]/.test((p.name || '') + (p.original_name || ''))) return true
+    var kf = p.known_for || []
+    if (!kf.length) return false
+    var ko = 0
+    for (var i = 0; i < kf.length; i++) if (kf[i] && kf[i].original_language === 'ko') ko++
+    return ko * 2 >= kf.length
+}
+
+// Ім'я лише азійськими письменами (ієрогліфи/кана/хангиль), без латиниці й кирилиці —
+// у трендах це переважно неперекладений нішевий (часто дорослий) японський контент
+export function untranslatedAsian(p) {
+    var n = p.name || ''
+    return /[぀-ヿ一-鿿가-힯]/.test(n) && !/[A-Za-zЀ-ӿ]/.test(n)
+}
+
 export function topPeople(period, page, ok, err) {
     var method = period === 'popular' ? 'person/popular' : 'trending/person/' + period
     get(method, { page: page || 1 }, function (json) {
+        var hideKo = Lampa.Storage.field('actors_hide_ko') !== false
         ok({
-            results: ((json && json.results) || []).filter(function (p) { return !p.adult }),
+            results: ((json && json.results) || []).filter(function (p) {
+                if (p.adult) return false
+                if (!p.profile_path && !(p.known_for && p.known_for.length)) return false // порожні записи
+                return !(hideKo && (isKorean(p) || untranslatedAsian(p)))
+            }),
             total_pages: (json && json.total_pages) || 1
         })
     }, err, 60)

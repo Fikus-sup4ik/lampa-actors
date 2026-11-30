@@ -107,6 +107,12 @@ export function init(icon) {
 
     Lampa.SettingsApi.addParam({
         component: COMPONENT,
+        param: { name: 'actors_hide_ko', type: 'trigger', default: true },
+        field: { name: t('actors_hide_ko'), description: t('actors_hide_ko_descr') }
+    })
+
+    Lampa.SettingsApi.addParam({
+        component: COMPONENT,
         param: { name: 'actors_own_page', type: 'trigger', default: true },
         field: { name: t('actors_own_page'), description: t('actors_own_page_descr') }
     })
