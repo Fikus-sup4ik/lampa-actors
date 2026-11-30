@@ -6,7 +6,12 @@ name: actors-check
 on:
   schedule:
     - cron: '17 */3 * * *' # кожні 3 години (GitHub може запускати із затримкою)
-  workflow_dispatch: {}     # кнопка «Run workflow» для ручного запуску
+  workflow_dispatch:        # кнопка «Run workflow» для ручного запуску
+    inputs:
+      test:
+        description: 'Надіслати всім тестове сповіщення (нова роль + день народження)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -49,6 +54,7 @@ jobs:
           INTERNAL_SECRET: ${{ secrets.INTERNAL_SECRET }}
           TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TEST_NOTIFY: ${{ github.event.inputs.test || 'false' }}
           LANG_CODE: uk
           STATE_FILE: state/actors-state.json
         run: npx tsx src/actions/main.ts

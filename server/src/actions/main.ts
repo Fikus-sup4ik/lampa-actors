@@ -5,7 +5,7 @@ import { dirname } from 'node:path'
 import { Tmdb } from '../tmdb/client.js'
 import { TmdbSource, type CreditSource } from '../sources/index.js'
 import { TraktSource } from '../sources/trakt.js'
-import { emptyState, runActionsCheck, runForUsers, telegramClient, type ActionsState, type WorkerUser } from './check.js'
+import { emptyState, runActionsCheck, runForUsers, sendTestNotifications, telegramClient, type ActionsState, type WorkerUser } from './check.js'
 
 function env(name: string, required = false) {
   const v = (process.env[name] || '').trim()
@@ -52,6 +52,14 @@ async function main() {
       process.exit(1)
     }
     const { users } = (await r.json()) as { users: WorkerUser[] }
+    if (env('TEST_NOTIFY') === 'true') {
+      const n = await sendTestNotifications(users, {
+        tg: telegramClient(token), source, chatId: '', lang, sourceLang: tmdbLang,
+        maxAgeDays: 365, now: Date.now(), log: (m) => console.log(m),
+      })
+      console.log(`mode=test users=${users.length} sent=${n}`)
+      return
+    }
     const mr = await runForUsers(state, users, {
       tg: telegramClient(token), source, chatId: '', lang, sourceLang: tmdbLang,
       maxAgeDays: Number(env('NEW_WORK_MAX_AGE_DAYS') || 365), now: Date.now(), log: (m) => console.log(m),

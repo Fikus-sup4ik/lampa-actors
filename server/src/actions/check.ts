@@ -263,3 +263,39 @@ export async function runForUsers(state: MultiState, users: WorkerUser[], deps: 
   state.lastRun = deps.now
   return res
 }
+
+// ---------- тестове сповіщення (ручний запуск з test=true) ----------
+
+/**
+ * Кожному користувачеві: справжнє сповіщення «нова робота» про останню роботу його першого актора
+ * і зразок привітання з днем народження — з позначкою «🧪 Тест». Стан не змінюється.
+ */
+export async function sendTestNotifications(users: WorkerUser[], deps: CheckDeps): Promise<number> {
+  let sent = 0
+  const today = new Date(deps.now).toISOString().slice(0, 10)
+  for (const u of users) {
+    const actor = u.actors[0]
+    if (!actor) continue
+    const lang = u.lang === 'en' ? 'en' : 'uk'
+    const tag = lang === 'en' ? '🧪 <b>Test notification</b>\n\n' : '🧪 <b>Тестове сповіщення</b> — так виглядатиме повідомлення про нову роль:\n\n'
+    try {
+      const credits = normalizeCredits(await deps.source.credits(actor.id, 0))
+        .filter((c) => c.releaseDate && c.releaseDate <= today)
+        .sort((a, b) => (a.releaseDate! < b.releaseDate! ? 1 : -1))
+      const latest = credits[0]
+      if (latest) {
+        const stored = { ...latest, initial: false, firstSeenAt: deps.now, announcedAt: null, releasedAt: null }
+        if (deps.source.localize) await deps.source.localize([stored], deps.sourceLang).catch(() => {})
+        await send(deps, tag + formatCredit('new_work', actor.name, stored, lang), posterUrl(stored.posterPath), u.chat_id)
+        sent++
+      }
+      const info = await deps.source.person(actor.id, 0).catch(() => null)
+      const bdayTag = lang === 'en' ? '🧪 <b>Test</b> — birthday greeting example:\n\n' : '🧪 <b>Тест</b> — так виглядатиме привітання з днем народження:\n\n'
+      await send(deps, bdayTag + formatBirthday(actor.name, info?.birthday || null, Number(today.slice(0, 4)), lang, actor.id), '', u.chat_id)
+      sent++
+    } catch (e) {
+      deps.log?.(`test for chat failed: ${(e as Error).message}`)
+    }
+  }
+  return sent
+}
