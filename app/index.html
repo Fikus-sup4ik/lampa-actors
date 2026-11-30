@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мої актори</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #15161c);
+    --bg2: var(--tg-theme-secondary-bg-color, #1f2129);
+    --text: var(--tg-theme-text-color, #f2f2f5);
+    --hint: var(--tg-theme-hint-color, #8b8d98);
+    --link: var(--tg-theme-link-color, #6ab3f3);
+    --accent: var(--tg-theme-button-color, #f5c518);
+    --accent-text: var(--tg-theme-button-text-color, #111);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 12px 16px 8px; }
+  h1 { margin: 0 0 10px; font-size: 22px; }
+  .tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .tab { flex: none; border: 0; border-radius: 999px; padding: 8px 14px; background: var(--bg2); color: var(--text); font-size: 14px; font-weight: 600; }
+  .tab.active { background: var(--accent); color: var(--accent-text); }
+  main { padding: 6px 16px 32px; }
+  .muted { color: var(--hint); }
+  .empty { padding: 40px 8px; text-align: center; color: var(--hint); }
+  .actor { display: flex; gap: 12px; padding: 12px; margin-bottom: 10px; background: var(--bg2); border-radius: 16px; align-items: center; }
+  .actor img { width: 64px; height: 80px; object-fit: cover; border-radius: 12px; background: #333; flex: none; }
+  .actor .name { font-weight: 700; font-size: 16px; }
+  .actor .line { font-size: 13px; margin-top: 4px; }
+  .actor .chev { margin-left: auto; color: var(--hint); font-size: 22px; }
+  .work { display: flex; gap: 12px; padding: 10px; margin-bottom: 8px; background: var(--bg2); border-radius: 14px; text-decoration: none; color: inherit; align-items: center; }
+  .work img { width: 54px; height: 80px; object-fit: cover; border-radius: 10px; background: #333; flex: none; }
+  .work .title { font-weight: 600; }
+  .work .meta { font-size: 13px; color: var(--hint); margin-top: 3px; }
+  .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(245,197,24,.18); color: #f5c518; margin-top: 5px; }
+  .back { border: 0; background: none; color: var(--link); font-size: 15px; padding: 0 0 10px; }
+  .hero { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+  .hero img { width: 84px; height: 106px; object-fit: cover; border-radius: 14px; background: #333; }
+  .hero .name { font-size: 20px; font-weight: 800; }
+  .section { margin: 18px 0 8px; font-weight: 700; font-size: 16px; }
+  .skeleton { height: 104px; border-radius: 16px; background: linear-gradient(90deg, var(--bg2), #2a2c36, var(--bg2)); background-size: 200% 100%; animation: sh 1.2s infinite; margin-bottom: 10px; }
+  @keyframes sh { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+  .foot { margin-top: 24px; font-size: 12px; color: var(--hint); text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎭 Мої актори</h1>
+  <div class="tabs">
+    <button class="tab active" data-tab="actors">Актори</button>
+    <button class="tab" data-tab="soon">🔜 Скоро вийде</button>
+    <button class="tab" data-tab="new">🆕 Нові роботи</button>
+  </div>
+</header>
+<main id="main"></main>
+<script>
+(function () {
+  var tg = window.Telegram && window.Telegram.WebApp
+  if (tg) { tg.ready(); tg.expand() }
+
+  var params = new URLSearchParams(location.search)
+  var ids = (params.get('a') || '').split(',').map(Number).filter(Boolean)
+  var key = params.get('k') || ''
+  var main = document.getElementById('main')
+  var tab = 'actors'
+  var data = null // [{ id, name, photo, works: [...] }]
+  var CACHE_MS = 6 * 3600 * 1000
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
+  function img(list) { var p = list && list[0]; return p ? (/^https?:/.test(p) ? p : 'https://' + p) : '' }
+  function today() { return new Date().toISOString().slice(0, 10) }
+  function fmt(d) { return d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : 'дата невідома' }
+  function noise(w) { return /^(self|himself|herself)(\s|,|\(|$)|archive footage/i.test(w.role || '') || /talk-show|news|reality/.test((w.genres || []).join(',')) }
+
+  function api(path) {
+    var ck = 'trakt:' + path
+    try {
+      var c = JSON.parse(localStorage.getItem(ck) || 'null')
+      if (c && Date.now() - c.t < CACHE_MS) return Promise.resolve(c.v)
+    } catch (e) {}
+    return fetch('https://api.trakt.tv/' + path, {
+      headers: { 'content-type': 'application/json', 'trakt-api-version': '2', 'trakt-api-key': key }
+    }).then(function (r) { if (!r.ok) throw new Error('Trakt ' + r.status); return r.json() }).then(function (v) {
+      try { localStorage.setItem(ck, JSON.stringify({ t: Date.now(), v: v })) } catch (e) {}
+      return v
+    })
+  }
+
+  function loadActor(tmdbId) {
+    return api('search/tmdb/' + tmdbId + '?type=person').then(function (res) {
+      var hit = (res || []).filter(function (r) { return r.person })[0]
+      if (!hit) return null
+      var tid = hit.person.ids.trakt
+      return Promise.all([
+        api('people/' + tid + '?extended=full,images'),
+        api('people/' + tid + '/movies?extended=full,images'),
+        api('people/' + tid + '/shows?extended=full,images')
+      ]).then(function (r) {
+        var works = []
+        ;(r[1].cast || []).forEach(function (c) {
+          var m = c.movie; if (!m || !m.ids || !m.ids.tmdb) return
+          works.push({ type: 'movie', tmdb: m.ids.tmdb, title: m.title, date: m.released || '', rating: m.rating || 0, poster: img(m.images && m.images.poster), role: (c.characters || [c.character]).filter(Boolean).join(' / '), genres: m.genres })
+        })
+        ;(r[2].cast || []).forEach(function (c) {
+          var s = c.show; if (!s || !s.ids || !s.ids.tmdb) return
+          works.push({ type: 'tv', tmdb: s.ids.tmdb, title: s.title, date: (s.first_aired || '').slice(0, 10), rating: s.rating || 0, poster: img(s.images && s.images.poster), role: (c.characters || [c.character]).filter(Boolean).join(' / '), genres: s.genres })
+        })
+        works = works.filter(function (w) { return !noise(w) })
+        return { id: tmdbId, name: r[0].name, photo: img(r[0].images && r[0].images.headshot), birthday: r[0].birthday, works: works }
+      })
+    }).catch(function () { return null })
+  }
+
+  function workHtml(w, a) {
+    var meta = [w.type === 'tv' ? 'Серіал' : 'Фільм']
+    if (w.rating) meta.push('⭐ ' + w.rating.toFixed(1))
+    if (a) meta.push(a.name)
+    return '<a class="work" href="https://www.themoviedb.org/' + w.type + '/' + w.tmdb + '" target="_blank">' +
+      (w.poster ? '<img loading="lazy" src="' + esc(w.poster) + '">' : '<img>') +
+      '<div><div class="title">' + esc(w.title) + (w.date ? ' <span class="muted">(' + w.date.slice(0, 4) + ')</span>' : '') + '</div>' +
+      '<div class="meta">' + esc(meta.join(' · ')) + (w.role ? '<br>Роль: ' + esc(w.role) : '') + '</div>' +
+      (w.date > today() || !w.date ? '<div class="badge">' + fmt(w.date) + '</div>' : '') + '</div></a>'
+  }
+
+  function allWorks(filter) {
+    var out = []
+    data.forEach(function (a) { a.works.forEach(function (w) { if (filter(w)) out.push({ w: w, a: a }) }) })
+    return out
+  }
+
+  function render() {
+    if (!ids.length || !key) {
+      main.innerHTML = '<div class="empty">Список акторів ще не налаштовано.<br><br>Підпишіться на акторів у Lampa — кнопка «Мої актори» оновиться автоматично.</div>'
+      return
+    }
+    if (!data) {
+      main.innerHTML = ids.map(function () { return '<div class="skeleton"></div>' }).join('')
+      return
+    }
+    var t = today(), html = ''
+    if (tab === 'actors') {
+      data.forEach(function (a, i) {
+        var upcoming = a.works.filter(function (w) { return !w.date || w.date > t }).sort(function (x, y) { return (x.date || '9') < (y.date || '9') ? -1 : 1 })
+        var latest = a.works.filter(function (w) { return w.date && w.date <= t }).sort(function (x, y) { return x.date < y.date ? 1 : -1 })[0]
+        html += '<div class="actor" data-i="' + i + '">' + (a.photo ? '<img src="' + esc(a.photo) + '">' : '<img>') +
+          '<div><div class="name">' + esc(a.name) + '</div>' +
+          (latest ? '<div class="line muted">Остання: ' + esc(latest.title) + ' (' + latest.date.slice(0, 4) + ')</div>' : '') +
+          (upcoming.length ? '<div class="line">🔜 Скоро: ' + esc(upcoming[0].title) + (upcoming.length > 1 ? ' <span class="muted">+' + (upcoming.length - 1) + '</span>' : '') + '</div>' : '') +
+          '</div><div class="chev">›</div></div>'
+      })
+    } else if (tab === 'soon') {
+      var soon = allWorks(function (w) { return !w.date || w.date > t }).sort(function (x, y) { return (x.w.date || '9') < (y.w.date || '9') ? -1 : 1 })
+      html = soon.length ? soon.map(function (x) { return workHtml(x.w, x.a) }).join('') : '<div class="empty">Анонсів поки немає</div>'
+    } else {
+      var from = new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10)
+      var fresh = allWorks(function (w) { return w.date && w.date <= t && w.date >= from }).sort(function (x, y) { return x.w.date < y.w.date ? 1 : -1 })
+      html = fresh.length ? fresh.map(function (x) { return workHtml(x.w, x.a) }).join('') : '<div class="empty">За останній рік нових робіт немає</div>'
+    }
+    main.innerHTML = html + '<div class="foot">Дані: Trakt · TMDB. Підписки керуються в Lampa.</div>'
+  }
+
+  function showActor(a) {
+    var t = today()
+    var soon = a.works.filter(function (w) { return !w.date || w.date > t }).sort(function (x, y) { return (x.date || '9') < (y.date || '9') ? -1 : 1 })
+    var done = a.works.filter(function (w) { return w.date && w.date <= t }).sort(function (x, y) { return x.date < y.date ? 1 : -1 })
+    main.innerHTML = '<button class="back">‹ Усі актори</button>' +
+      '<div class="hero">' + (a.photo ? '<img src="' + esc(a.photo) + '">' : '<img>') + '<div><div class="name">' + esc(a.name) + '</div>' +
+      (a.birthday ? '<div class="muted">🎂 ' + fmt(a.birthday) + '</div>' : '') + '<div class="muted">' + done.length + ' робіт</div></div></div>' +
+      (soon.length ? '<div class="section">🔜 Скоро вийде</div>' + soon.map(function (w) { return workHtml(w) }).join('') : '') +
+      '<div class="section">🎬 Фільмографія</div>' + done.slice(0, 40).map(function (w) { return workHtml(w) }).join('')
+    main.querySelector('.back').onclick = function () { render(); if (tg) tg.BackButton.hide() }
+    if (tg) { tg.BackButton.show(); tg.BackButton.onClick(function () { render(); tg.BackButton.hide() }) }
+    window.scrollTo(0, 0)
+  }
+
+  main.addEventListener('click', function (e) {
+    var el = e.target.closest('.actor')
+    if (el && data) showActor(data[Number(el.getAttribute('data-i'))])
+    var link = e.target.closest('a.work')
+    if (link && tg) { e.preventDefault(); tg.openLink(link.href) }
+  })
+  document.querySelectorAll('.tab').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('active', x === b) })
+      tab = b.getAttribute('data-tab')
+      if (tg) tg.BackButton.hide()
+      render()
+    }
+  })
+
+  render()
+  if (ids.length && key) {
+    Promise.all(ids.map(loadActor)).then(function (list) {
+      data = list.filter(Boolean)
+      render()
+    })
+  }
+})()
+</script>
+</body>
+</html>

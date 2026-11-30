@@ -17,6 +17,24 @@ export interface ActionsState {
   version: 1
   persons: Record<string, PersonState>
   lastRun?: number
+  menuUrl?: string // остання встановлена кнопка меню
+  profileVersion?: number // версія тексту опису бота, яку вже встановили
+}
+
+// Опис бота (показується до /start) і меню — для режиму без сервера
+const PROFILE_VERSION = 1
+const PROFILE = {
+  description:
+    '🎭 Сповіщення про нові ролі ваших акторів з Lampa.\n\n' +
+    '• нові фільми й серіали з постером і рейтингом\n• анонси та день релізу\n• дні народження акторів\n\n' +
+    'Натисніть кнопку «🎭 Мої актори» внизу — там ваші актори, анонси й нові роботи.\n' +
+    'Підписки додаються в Lampa: Мої актори → підписатися.',
+  short: 'Нові ролі ваших акторів з Lampa. Кнопка «🎭 Мої актори» — список, анонси, нові роботи.',
+}
+
+export function menuUrl(appUrl: string, appKey: string, ids: number[]): string {
+  const sep = appUrl.indexOf('?') >= 0 ? '&' : '?'
+  return `${appUrl}${sep}a=${ids.join(',')}&k=${encodeURIComponent(appKey)}`
 }
 
 export function emptyState(): ActionsState {
@@ -54,8 +72,29 @@ export interface CheckDeps {
   sourceLang: string // мова перекладу назв (для Trakt), напр. 'uk-UA'
   maxAgeDays: number
   now: number
+  appUrl?: string // міні-застосунок «Мої актори» (GitHub Pages)
+  appKey?: string // Trakt Client ID для міні-застосунку
   sleep?: (ms: number) => Promise<void>
   log?: (m: string) => void
+}
+
+// Кнопка меню «🎭 Мої актори» + опис бота; старі команди сервера прибираємо
+async function updateBotUi(state: ActionsState, actors: PinnedActor[], deps: CheckDeps) {
+  if (state.profileVersion !== PROFILE_VERSION) {
+    await deps.tg.call('setMyDescription', { description: PROFILE.description }).catch(() => {})
+    await deps.tg.call('setMyShortDescription', { short_description: PROFILE.short }).catch(() => {})
+    await deps.tg.call('deleteMyCommands', {}).catch(() => {})
+    await deps.tg.call('deleteMyCommands', { language_code: 'en' }).catch(() => {})
+    state.profileVersion = PROFILE_VERSION
+  }
+  if (!deps.appUrl || !deps.appKey) return
+  const url = menuUrl(deps.appUrl, deps.appKey, actors.map((a) => a.id))
+  if (state.menuUrl === url) return
+  await deps.tg.call('setChatMenuButton', {
+    chat_id: deps.chatId,
+    menu_button: { type: 'web_app', text: '🎭 Мої актори', web_app: { url } },
+  })
+  state.menuUrl = url
 }
 
 export interface CheckResult { actors: number; sent: number; errors: number; listFound: boolean }
@@ -95,6 +134,7 @@ export async function runActionsCheck(state: ActionsState, deps: CheckDeps): Pro
   }
   res.listFound = true
   res.actors = actors.length
+  await updateBotUi(state, actors, deps).catch((e) => deps.log?.(`bot ui: ${(e as Error).message}`))
 
   // відписані актори — забуваємо (при новій підписці знімок буде мовчазним)
   const ids = new Set(actors.map((a) => String(a.id)))

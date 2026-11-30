@@ -88,3 +88,35 @@ describe('runActionsCheck', () => {
     expect(r.listFound).toBe(false)
   })
 })
+
+describe('bot UI from Actions', () => {
+  it('sets menu button with actor ids once, updates when list changes, sets profile once', async () => {
+    const calls: { method: string; params: Record<string, unknown> }[] = []
+    let pin = pinned([{ id: 6384, name: 'Кіану Рівз' }])
+    const tg: Telegram = {
+      async call<T>(method: string, params: Record<string, unknown>) {
+        calls.push({ method, params })
+        return (method === 'getChat' ? { pinned_message: pin } : true) as T
+      },
+    }
+    const source: CreditSource = {
+      name: 'trakt',
+      api: new JsonApi(null, { name: 'x', baseUrl: 'https://x/', ratePer10s: 1 }),
+      async person() { return { name: '', profilePath: '', birthday: null, deathday: null } },
+      async credits() { return [] },
+    }
+    const state = emptyState()
+    const deps = { tg, source, chatId: 5, lang: 'uk', sourceLang: 'uk-UA', maxAgeDays: 365, now: 1, sleep: async () => {},
+      appUrl: 'https://fikus-sup4ik.github.io/lampa-actors/app/', appKey: 'cid' }
+    await runActionsCheck(state, deps)
+    await runActionsCheck(state, deps)
+    const menus = calls.filter((c) => c.method === 'setChatMenuButton')
+    expect(menus).toHaveLength(1)
+    expect((menus[0].params.menu_button as { web_app: { url: string } }).web_app.url)
+      .toBe('https://fikus-sup4ik.github.io/lampa-actors/app/?a=6384&k=cid')
+    expect(calls.filter((c) => c.method === 'setMyDescription')).toHaveLength(1)
+    pin = pinned([{ id: 6384, name: 'К' }, { id: 976, name: 'Д' }])
+    await runActionsCheck(state, deps)
+    expect(calls.filter((c) => c.method === 'setChatMenuButton')).toHaveLength(2)
+  })
+})

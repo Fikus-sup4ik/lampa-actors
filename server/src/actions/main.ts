@@ -16,6 +16,13 @@ function env(name: string, required = false) {
   return v
 }
 
+function pagesAppUrl() {
+  const repo = env('GITHUB_REPOSITORY') // owner/name — задає GitHub Actions
+  if (!repo.includes('/')) return ''
+  const [owner, name] = repo.split('/')
+  return `https://${owner.toLowerCase()}.github.io/${name}/app/`
+}
+
 async function main() {
   const token = env('BOT_TOKEN', true)
   const chatId = env('CHAT_ID', true)
@@ -42,6 +49,9 @@ async function main() {
     sourceLang: tmdbLang,
     maxAgeDays: Number(env('NEW_WORK_MAX_AGE_DAYS') || 365),
     now: Date.now(),
+    // міні-застосунок на GitHub Pages: https://<owner>.github.io/<repo>/app/
+    appUrl: env('APP_URL') || pagesAppUrl(),
+    appKey: env('TRAKT_CLIENT_ID'),
     log: (m) => console.log(m),
   })
   mkdirSync(dirname(stateFile), { recursive: true })
