@@ -66,27 +66,30 @@ lampa-actors/
 
 **TMDB (альтернатива).** [themoviedb.org](https://www.themoviedb.org/) → Settings → API → ключ (для особистого використання безкоштовний, але форма вимагає контактні дані). **API Key (v3)** або **Read Access Token (v4)** → `TMDB_API_KEY`. Якщо задані обидва джерела, використовується TMDB.
 
-## 3. Розгорнути сервер (Docker Compose)
+## 3. Розгорнути сервер на VPS
 
-Потрібні VPS з Docker і домен, A-запис якого вказує на IP сервера (для HTTPS).
+Потрібен VPS з Ubuntu/Debian (1 ГБ RAM достатньо) і відкритими портами 80/443. Свій домен не обов'язковий: якщо `DOMAIN` не задано, скрипт візьме безкоштовну адресу `<ip>.sslip.io`, і Caddy отримає для неї HTTPS-сертифікат.
+
+**Одною командою з Windows** (PowerShell, з папки проєкту). Скрипт пакує проєкт разом з `.env` і поточною базою підписок (`server/data/actors.db`), копіює на сервер і запускає встановлення. Пароль/ключ SSH вводите самі:
+
+```powershell
+.\deploy\upload.ps1 -Server 1.2.3.4            # користувач root
+.\deploy\upload.ps1 -Server 1.2.3.4 -User ubuntu
+```
+
+**Вручну на сервері:**
 
 ```bash
 git clone <ваш-репозиторій> lampa-actors && cd lampa-actors
-cp .env.example .env
-nano .env            # BOT_TOKEN, TRAKT_CLIENT_ID (або TMDB_API_KEY), DOMAIN
-docker compose up -d --build
-docker compose logs -f server
+cp .env.example .env && nano .env      # BOT_TOKEN, TRAKT_CLIENT_ID (або TMDB_API_KEY), DOMAIN (необов'язково)
+sudo bash deploy/setup-vps.sh           # Docker, порти, docker compose up -d --build
 ```
 
-Caddy сам отримає сертифікат Let's Encrypt для `DOMAIN`, тому порти 80 і 443 мають бути відкриті. Перевірка:
+Наприкінці скрипт покаже адреси, наприклад `https://1-2-3-4.sslip.io/health` і `https://1-2-3-4.sslip.io/actors.js`.
 
-```bash
-curl https://actors.example.com/health      # {"ok":true}
-```
+База SQLite лежить у `./data/actors.db` поруч із проєктом (бекап — просто скопіювати файл). Міграції застосовуються автоматично. Оновлення: скопіювати нову версію й виконати `docker compose up -d --build`.
 
-**Без домену** (лише для локальної мережі): приберіть сервіс `caddy` і розкоментуйте `ports: ["8080:8080"]` у `docker-compose.yml`. Врахуйте, що Lampa, відкрита по `https`, не зможе ходити на сервер по `http` (mixed content). Для телевізорів і Android-застосунку Lampa це зазвичай не проблема.
-
-База SQLite лежить у томі `actors-data` (`/data/actors.db`). Міграції застосовуються автоматично під час старту.
+**Без домену й HTTPS** (лише локальна мережа): приберіть сервіс `caddy` і розкоментуйте `ports: ["8080:8080"]` у `docker-compose.yml`.
 
 ### Змінні оточення
 
