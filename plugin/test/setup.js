@@ -1,4 +1,5 @@
 // Мінімальна заглушка window.Lampa для тестів чистої логіки плагіна
+globalThis.window = globalThis
 const mem = {}
 function Subscribe() {
   const h = {}

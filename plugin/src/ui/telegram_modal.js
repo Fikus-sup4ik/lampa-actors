@@ -2,6 +2,7 @@
 // опитуємо /link/status, поки бот не прийме /start <code>.
 
 import * as server from '../api/server'
+import * as direct from '../tg_direct'
 import * as sync from '../sync'
 import { deviceId } from '../store'
 import { t, tmdbLang } from '../lang'
@@ -11,8 +12,24 @@ var POLL_MS = 3000
 
 export function open(onDone) {
     var back = Lampa.Controller.enabled().name
+
+    // режим без сервера: бот працює прямо в Lampa (токен вписано в налаштуваннях)
+    if (!server.configured() && direct.configured()) {
+        var view = null
+        direct.startLink(function (res) {
+            res.direct = true
+            res.expires_at = new Date().getTime() + 10 * 60 * 1000
+            view = show(res, back, onDone)
+        }, function (e) {
+            Lampa.Noty.show(t('actors_bot_token_bad') + (e && e.description ? ' (' + e.description + ')' : ''))
+        }, function () {
+            if (view) view.linked()
+        })
+        return
+    }
+
     if (!server.configured()) {
-        Lampa.Noty.show(t('actors_tg_no_server'))
+        Lampa.Noty.show(t('actors_tg_need_setup'))
         return
     }
 
@@ -72,6 +89,7 @@ function show(res, back, onDone) {
         if (closed) return
         closed = true
         clearTimeout(timer)
+        if (res.direct) direct.cancelLink()
         Lampa.Modal.close()
         Lampa.Controller.toggle(back)
     }
@@ -81,6 +99,11 @@ function show(res, back, onDone) {
         if (new Date().getTime() > res.expires_at) {
             Lampa.Noty.show(t('actors_tg_expired'))
             return close()
+        }
+        // без сервера: підключення ловить сам tg_direct (getUpdates), тут лише стежимо за таймаутом
+        if (res.direct) {
+            timer = setTimeout(poll, POLL_MS)
+            return
         }
         server.request('GET', '/link/status?code=' + encodeURIComponent(res.code) + '&secret=' + encodeURIComponent(res.poll_secret), null, function (st) {
             if (closed) return
@@ -110,4 +133,27 @@ function show(res, back, onDone) {
     })
 
     timer = setTimeout(poll, POLL_MS)
+
+    return {
+        // викликає tg_direct, коли бот отримав правильний код
+        linked: function () {
+            if (closed) return
+            closed = true
+            clearTimeout(timer)
+            Lampa.Modal.close()
+            Lampa.Controller.toggle(back)
+            Lampa.Noty.show(t('actors_tg_connected'))
+            if (onDone) onDone(true)
+        }
+    }
+}
+
+/** Telegram підключено (через сервер або напряму) */
+export function linked() {
+    return server.linked() || (!server.configured() && direct.linked())
+}
+
+/** Можна підключати: є сервер або токен бота */
+export function available() {
+    return server.configured() || direct.configured()
 }

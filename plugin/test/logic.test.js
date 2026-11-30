@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { stats, applyFilter, common, isNoise, yearRange, rankCostars } from '../src/filmography.js'
-import { applySnapshot } from '../src/local_check.js'
+import { applySnapshot, applyCheck } from '../src/local_check.js'
 import { parse } from '../src/backup.js'
 import * as store from '../src/store.js'
 
@@ -145,5 +145,33 @@ describe('rankCostars', () => {
     const works = [{ credit: { title: 'A' }, cast: [p(1), p(2)] }, { credit: { title: 'B' }, cast: [p(1)] }]
     expect(rankCostars(0, works).map((e) => e.person.id)).toEqual([1])
     expect(rankCostars(0, works, { minCount: 1, limit: 1 }).map((e) => e.person.id)).toEqual([1])
+  })
+})
+
+describe('applyCheck (events on the TV, no server)', () => {
+  const T = '2026-11-30'
+  it('first snapshot is silent, remembers upcoming works', () => {
+    const r = applyCheck(null, [m(1, '2000-01-01'), m(2, '2027-05-01'), m(3, undefined)], T)
+    expect(r.events).toEqual([])
+    expect(r.snap.upcoming).toEqual({ 'movie:2': '2027-05-01', 'movie:3': '' })
+  })
+  it('new work, announce, release once, old retroactive work silent, noise ignored', () => {
+    let s = applyCheck(null, [m(1, '2000-01-01'), m(2, '2026-12-10')], T).snap
+    let r = applyCheck(s, [m(1, '2000-01-01'), m(2, '2026-12-10'), m(4, '2026-11-20'), m(5, '2028-01-01'), m(6, '1995-01-01'), m(7, '2026-11-25', { character: 'Self' })], T)
+    expect(r.events.map((e) => e.kind + ':' + e.credit.id)).toEqual(['new_work:4', 'announce:5'])
+    expect(r.snap.fresh).toEqual(['movie:4', 'movie:5', 'movie:6'])
+    s = r.snap
+    r = applyCheck(s, [m(1, '2000-01-01'), m(2, '2026-12-10'), m(4, '2026-11-20'), m(5, '2028-01-01')], '2026-12-10')
+    expect(r.events.map((e) => e.kind + ':' + e.credit.id)).toEqual(['release:2'])
+    r = applyCheck(r.snap, [m(2, '2026-12-10')], '2026-12-11')
+    expect(r.events).toEqual([])
+  })
+  it('postponed date is updated, release fires on the new date', () => {
+    let s = applyCheck(null, [m(2, '2026-12-10')], T).snap
+    let r = applyCheck(s, [m(2, '2027-02-01')], '2026-12-15')
+    expect(r.events).toEqual([])
+    expect(r.snap.upcoming['movie:2']).toBe('2027-02-01')
+    r = applyCheck(r.snap, [m(2, '2027-02-01')], '2027-02-01')
+    expect(r.events.map((e) => e.kind)).toEqual(['release'])
   })
 })

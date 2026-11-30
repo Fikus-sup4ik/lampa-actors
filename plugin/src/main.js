@@ -11,6 +11,9 @@ import * as sync from './sync'
 import { MyActors } from './screens/my_actors'
 import * as extras from './extras'
 import * as server from './api/server'
+import * as tgDirect from './tg_direct'
+import * as notify from './notify'
+import * as telegram from './ui/telegram_modal'
 
 var ICON = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
     '<circle cx="9" cy="8" r="3.6" stroke="currentColor" stroke-width="2"/>' +
@@ -43,7 +46,7 @@ function detectServer() {
 // Підказка після підписки, якщо Telegram не підключено (не частіше разу на добу)
 function tgHint() {
     store.bus.follow('subscribe', function () {
-        if (server.linked()) return
+        if (telegram.linked()) return
         var last = Lampa.Storage.get('actors_tg_hint_at', 0)
         var now = new Date().getTime()
         if (now - last < 24 * 3600 * 1000) return
@@ -79,6 +82,8 @@ function init() {
     sync.init()
     detectServer()
     tgHint()
+    tgDirect.init()
+    notify.init()
 
     addMenu()
 }

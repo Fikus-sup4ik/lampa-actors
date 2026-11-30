@@ -5,7 +5,6 @@ import * as store from '../store'
 import { t } from '../lang'
 import { createScreen, actorTile } from '../ui/screen'
 import { openActions } from '../ui/actions'
-import * as server from '../api/server'
 import * as telegram from '../ui/telegram_modal'
 
 var KEY_SORT = 'actors_sort'
@@ -28,14 +27,14 @@ export function MyActors(object) {
 
     // банер Telegram: підключено — статус, ні — кнопка підключення
     function banner() {
-        if (server.linked()) {
+        if (telegram.linked()) {
             return $('<div class="actors-tg-banner actors-tg-banner--on"></div>').text('✅ ' + t('actors_tg_banner_on'))
         }
         var b = $('<div class="actors-tg-banner selector"><div class="actors-tg-banner__text"></div><div class="actors-tg-banner__btn"></div></div>')
         b.find('.actors-tg-banner__text').text('🔔 ' + t('actors_tg_banner'))
         b.find('.actors-tg-banner__btn').text(t('actors_tg_connect'))
         b.on('hover:enter', function () {
-            if (!server.configured()) return Lampa.Noty.show(t('actors_tg_no_server'))
+            if (!telegram.available()) return Lampa.Noty.show(t('actors_tg_need_setup'))
             telegram.open(redraw)
         })
         screen.focusable(b)

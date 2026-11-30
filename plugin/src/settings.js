@@ -3,6 +3,7 @@ import { t } from './lang'
 import * as server from './api/server'
 import * as sync from './sync'
 import * as telegram from './ui/telegram_modal'
+import * as direct from './tg_direct'
 import { deviceId } from './store'
 
 var COMPONENT = 'actors'
@@ -35,28 +36,41 @@ export function init(icon) {
         }
     })
 
+    // Токен бота: режим без сервера — Lampa сама працює як Telegram-бот
+    Lampa.SettingsApi.addParam({
+        component: COMPONENT,
+        param: { name: 'actors_bot_token', type: 'input', placeholder: '123456789:AA...', values: '', default: '' },
+        field: { name: t('actors_bot_token'), description: t('actors_bot_token_descr') },
+        onChange: function () { reopen() }
+    })
+
     Lampa.SettingsApi.addParam({
         component: COMPONENT,
         param: { name: 'actors_tg', type: 'button' },
         field: { name: t('actors_tg_connect'), description: t('actors_tg_connect_descr') },
         onRender: function (item) {
-            if (server.linked()) {
+            if (telegram.linked()) {
                 item.find('.settings-param__name').text(t('actors_tg_connected') + ' ✓')
-                item.append('<div class="settings-param__descr">' + t('actors_tg_disconnect') + '</div>')
+                item.find('.settings-param__descr').text(t('actors_tg_disconnect'))
             }
         },
         onChange: function () {
-            if (server.linked()) {
+            if (telegram.linked()) {
                 Lampa.Select.show({
                     title: t('actors_tg_connected'),
                     items: [
                         { title: t('actors_tg_disconnect'), unlink: true },
-                        { title: t('actors_tg_connect') + ' (' + t('actors_sync_now').toLowerCase() + ')', relink: true }
+                        { title: t('actors_tg_connect'), relink: true }
                     ],
                     onSelect: function (it) {
                         if (it.unlink) {
-                            server.request('POST', '/link/unlink', {}, function () {}, function () {})
-                            server.setToken('')
+                            if (server.linked()) {
+                                server.request('POST', '/link/unlink', {}, function () {}, function () {})
+                                server.setToken('')
+                            } else {
+                                direct.send(t('actors_bot_stopped'))
+                                direct.unlink()
+                            }
                             reopen()
                         } else {
                             backToSettings()
@@ -76,7 +90,7 @@ export function init(icon) {
         param: { name: 'actors_sync', type: 'button' },
         field: { name: t('actors_sync_now') },
         onChange: function () {
-            if (!server.linked()) return Lampa.Noty.show(t('actors_tg_no_server'))
+            if (!server.linked()) return Lampa.Noty.show(t('actors_sync_no_server'))
             sync.now(function (ok) {
                 Lampa.Noty.show(ok ? t('actors_synced') : t('actors_server_error'))
             })

@@ -478,6 +478,106 @@
         en: 'QR code → Telegram bot → notifications about new roles, announcements, releases and birthdays',
         ru: 'QR-код → бот в Telegram → уведомления о новых ролях, анонсах, релизах и днях рождения'
       },
+      actors_bot_token: {
+        uk: 'Токен Telegram-бота (без сервера)',
+        en: 'Telegram bot token (no server)',
+        ru: 'Токен Telegram-бота (без сервера)'
+      },
+      actors_bot_token_descr: {
+        uk: 'Від @BotFather. Тоді ботом буде сама Lampa: сповіщення й команди працюють, поки Lampa відкрита. Токен зберігається лише на цьому пристрої',
+        en: 'From @BotFather. Lampa itself becomes the bot: notifications and commands work while Lampa is open. The token is stored only on this device',
+        ru: 'От @BotFather. Тогда ботом будет сама Lampa: уведомления и команды работают, пока Lampa открыта. Токен хранится только на этом устройстве'
+      },
+      actors_bot_token_bad: {
+        uk: 'Невірний токен бота',
+        en: 'Invalid bot token',
+        ru: 'Неверный токен бота'
+      },
+      actors_tg_need_setup: {
+        uk: 'Вкажіть токен бота або адресу сервера в Налаштування → Актори',
+        en: 'Set the bot token or the server address in Settings → Actors',
+        ru: 'Укажите токен бота или адрес сервера в Настройки → Актёры'
+      },
+      actors_sync_no_server: {
+        uk: 'Синхронізація потрібна лише з сервером',
+        en: 'Sync is only needed with a server',
+        ru: 'Синхронизация нужна только с сервером'
+      },
+      actors_kind_new_work: {
+        uk: '🎬 Нова робота',
+        en: '🎬 New work',
+        ru: '🎬 Новая работа'
+      },
+      actors_kind_announce: {
+        uk: '📢 Анонс',
+        en: '📢 Announced',
+        ru: '📢 Анонс'
+      },
+      actors_kind_release: {
+        uk: '🍿 Вже вийшло',
+        en: '🍿 Out now',
+        ru: '🍿 Уже вышло'
+      },
+      actors_kind_birthday: {
+        uk: '🎂 День народження',
+        en: '🎂 Birthday',
+        ru: '🎂 День рождения'
+      },
+      actors_role: {
+        uk: 'Роль',
+        en: 'Role',
+        ru: 'Роль'
+      },
+      actors_release_date: {
+        uk: 'Дата релізу',
+        en: 'Release date',
+        ru: 'Дата релиза'
+      },
+      actors_bday_text: {
+        uk: 'Сьогодні {name} святкує {age}-річчя! 🎉',
+        en: 'Today {name} turns {age}! 🎉',
+        ru: 'Сегодня {name} празднует {age}-летие! 🎉'
+      },
+      actors_bot_hello: {
+        uk: '👋 Привіт! Я надсилаю сповіщення про нові ролі акторів з Lampa.\n\nЩоб підключити: Lampa → Мої актори → «Підключити Telegram», відскануйте QR-код або надішліть сюди код з екрана.',
+        en: '👋 Hi! I send notifications about new roles of actors from Lampa.\n\nTo connect: Lampa → My actors → "Connect Telegram", scan the QR code or send the code shown on screen.',
+        ru: '👋 Привет! Я присылаю уведомления о новых ролях актёров из Lampa.\n\nЧтобы подключить: Lampa → Мои актёры → «Подключить Telegram», отсканируйте QR-код или отправьте сюда код с экрана.'
+      },
+      actors_bot_linked: {
+        uk: '✅ Lampa підключено!\n\nЯ надсилатиму:\n🎬 нові ролі з постером і рейтингом\n📢 анонси та 🍿 день релізу\n🎂 дні народження акторів\n🔔 підтвердження підписок\n\nПеревірка йде, поки Lampa відкрита на ТВ. /list — мої актори, /help — довідка.',
+        en: '✅ Lampa connected!\n\nI will send:\n🎬 new roles with poster and rating\n📢 announcements and 🍿 release day\n🎂 actor birthdays\n🔔 subscription confirmations\n\nChecks run while Lampa is open on the TV. /list — my actors, /help — help.',
+        ru: '✅ Lampa подключена!\n\nЯ буду присылать:\n🎬 новые роли с постером и рейтингом\n📢 анонсы и 🍿 день релиза\n🎂 дни рождения актёров\n🔔 подтверждения подписок\n\nПроверка идёт, пока Lampa открыта на ТВ. /list — мои актёры, /help — справка.'
+      },
+      actors_bot_help: {
+        uk: 'Команди:\n/list — мої актори\n/stop — відключити сповіщення\n\nПідписки керуються в Lampa. Бот відповідає, поки Lampa відкрита на ТВ.',
+        en: 'Commands:\n/list — my actors\n/stop — disable notifications\n\nSubscriptions are managed in Lampa. The bot replies while Lampa is open on the TV.',
+        ru: 'Команды:\n/list — мои актёры\n/stop — отключить уведомления\n\nПодписки управляются в Lampa. Бот отвечает, пока Lampa открыта на ТВ.'
+      },
+      actors_bot_stopped: {
+        uk: '🔕 Сповіщення вимкнено. Підключити знову: Lampa → Мої актори → «Підключити Telegram».',
+        en: '🔕 Notifications disabled. To reconnect: Lampa → My actors → "Connect Telegram".',
+        ru: '🔕 Уведомления отключены. Подключить снова: Lampa → Мои актёры → «Подключить Telegram».'
+      },
+      actors_bot_list_empty: {
+        uk: 'У вас поки немає підписок. Підпишіться на акторів у Lampa.',
+        en: 'No subscriptions yet. Follow actors in Lampa.',
+        ru: 'У вас пока нет подписок. Подпишитесь на актёров в Lampa.'
+      },
+      actors_bot_list_title: {
+        uk: '🎭 Ваші актори ({n}):',
+        en: '🎭 Your actors ({n}):',
+        ru: '🎭 Ваши актёры ({n}):'
+      },
+      actors_bot_sub: {
+        uk: '🔔 Підписка: {name}\nПовідомлятиму про нові ролі, анонси й релізи.',
+        en: '🔔 Following {name}\nI will notify you about new roles, announcements and releases.',
+        ru: '🔔 Подписка: {name}\nБуду сообщать о новых ролях, анонсах и релизах.'
+      },
+      actors_bot_unsub: {
+        uk: '🔕 Відписка: {name}',
+        en: '🔕 Unfollowed {name}',
+        ru: '🔕 Отписка: {name}'
+      },
       actors_tg_expired: {
         uk: 'Код прострочено, спробуйте ще раз',
         en: 'Code expired, try again',
@@ -996,7 +1096,7 @@
         bus.remove('change', onChange);
       };
     }
-    function init$8() {
+    function init$a() {
       Lampa.Listener.follow('line', function (e) {
         if (!e.line || !e.line.person) return;
         if (e.type === 'append' || e.type === 'visible' || e.type === 'toggle') inject(e.line);
@@ -1049,7 +1149,7 @@
         })(list[i]);
       }
     }
-    function init$7() {
+    function init$9() {
       Lampa.Listener.follow('full', function (e) {
         if (e.type !== 'start' || !e.data || !e.data.persons) return;
         decorate(e.data.persons.cast);
@@ -1087,7 +1187,7 @@
           out.push(c);
         }
         ok(out);
-      }, err, 60 * 6);
+      }, err, 60 * 3);
     }
     function person(personId, ok, err) {
       get('person/' + personId, {}, ok, err, 60 * 24);
@@ -1128,37 +1228,283 @@
       }, err, 60 * 24 * 7);
     }
 
-    // Локальний підрахунок «нових робіт» без сервера.
-    // Перший знімок після підписки нічого не рахує (так само, як сервер нічого не надсилає).
+    // Чисті функції над фільмографією: статистика, фільтри, спільні роботи.
+    function today$2() {
+      return new Date().toISOString().slice(0, 10);
+    }
+    function dateOf$4(c) {
+      return c.release_date || c.first_air_date || '';
+    }
 
-    var INTERVAL = 1000 * 60 * 60 * 12;
-    var KEY_LAST = 'actors_local_check';
-    var running = false;
+    // Шум: ток-шоу, новини, реаліті, «грає самого себе», архівні кадри (як на сервері)
+    var NOISE_GENRES = [10763, 10764, 10767];
+    var SELF_RE = /^(self|himself|herself|themselves|себе|сам|сама)(\s|,|\(|-|$)|archive footage|архівн/i;
+    function isNoise(c) {
+      var g = c.genre_ids || [];
+      for (var i = 0; i < g.length; i++) if (NOISE_GENRES.indexOf(g[i]) >= 0) return true;
+      return SELF_RE.test(c.character || '');
+    }
 
-    // Чиста функція: { base: [...keys], fresh: [...keys] } + нові ключі → оновлений знімок
-    function applySnapshot(prev, keys) {
-      if (!prev || !prev.base) return {
-        base: keys.slice(),
-        fresh: []
+    // Рейтинг TMDB рахуємо лише для робіт з достатньою кількістю голосів
+    var MIN_VOTES = 30;
+    function stats(all, seenFn) {
+      var cast = all.filter(function (c) {
+        return !isNoise(c);
+      });
+      var t = today$2();
+      var out = {
+        works: cast.length,
+        movies: 0,
+        tv: 0,
+        avg: 0,
+        best: null,
+        latest: null,
+        from: 0,
+        to: 0,
+        seen: 0
       };
-      var known = {},
-        i;
+      var sum = 0,
+        n = 0;
+      for (var i = 0; i < cast.length; i++) {
+        var c = cast[i];
+        if (c.media_type === 'tv') out.tv++;else out.movies++;
+        if (seenFn && seenFn(c)) out.seen++;
+        if (c.vote_count >= MIN_VOTES && c.vote_average > 0) {
+          sum += c.vote_average;
+          n++;
+          if (c.media_type !== 'tv' && (!out.best || c.vote_average > out.best.vote_average)) out.best = c;
+        }
+        var d = dateOf$4(c);
+        if (d && d <= t) {
+          if (!out.latest || d > dateOf$4(out.latest)) out.latest = c;
+          var y = year(c);
+          if (y) {
+            if (!out.from || y < out.from) out.from = y;
+            if (y > out.to) out.to = y;
+          }
+        }
+      }
+      out.avg = n ? Math.round(sum / n * 10) / 10 : 0;
+      return out;
+    }
+
+    // filter: { type: 'all'|'movie'|'tv', from: number|0, to: number|0, minRating: number, lead: boolean }
+    var LEAD_ORDER = 3; // order 0..2 — головні ролі
+
+    function applyFilter(cast, f) {
+      return cast.filter(function (c) {
+        if (f.type && f.type !== 'all' && c.media_type !== f.type) return false;
+        var y = year(c);
+        if (f.from && (!y || y < f.from)) return false;
+        if (f.to && (!y || y > f.to)) return false;
+        if (f.minRating && !(c.vote_average >= f.minRating)) return false;
+        // «грає себе» / архівні кадри — не роль, навіть якщо order = 0
+        if (f.lead && (!(typeof c.order === 'number' && c.order < LEAD_ORDER) || isNoise(c))) return false;
+        return true;
+      }).sort(function (a, b) {
+        var da = dateOf$4(a),
+          db = dateOf$4(b);
+        if (!da && db) return -1; // анонси без дати — вгорі
+        if (da && !db) return 1;
+        return da < db ? 1 : da > db ? -1 : 0;
+      });
+    }
+    function common(castA, castB) {
+      var map = {};
+      for (var i = 0; i < castA.length; i++) map[creditKey(castA[i])] = castA[i];
+      var out = [];
+      for (var j = 0; j < castB.length; j++) {
+        var a = map[creditKey(castB[j])];
+        // ток-шоу, документалки «про себе», архівні кадри — не спільна робота
+        if (a && !isNoise(a) && !isNoise(castB[j])) out.push({
+          credit: a,
+          roleA: a.character || '',
+          roleB: castB[j].character || ''
+        });
+      }
+      out.sort(function (x, y) {
+        return dateOf$4(x.credit) < dateOf$4(y.credit) ? 1 : -1;
+      });
+      return out;
+    }
+    function yearRange(cast) {
+      var min = 0,
+        max = 0;
+      for (var i = 0; i < cast.length; i++) {
+        var y = year(cast[i]);
+        if (!y) continue;
+        if (!min || y < min) min = y;
+        if (y > max) max = y;
+      }
+      return {
+        min: min,
+        max: max
+      };
+    }
+
+    // «Часто знімається з»: works = [{ credit, cast: [{ id, name, profile_path, order, popularity }] }]
+    // Рахуємо лише помітні ролі (order < maxOrder), щоб масовка не потрапляла в рейтинг.
+    function rankCostars(selfId, works, opts) {
+      opts = opts || {};
+      var maxOrder = opts.maxOrder || 15;
+      var minCount = opts.minCount || 2;
+      var limit = opts.limit || 15;
+      var byId = {};
+      for (var i = 0; i < works.length; i++) {
+        var w = works[i];
+        var seenHere = {};
+        var cast = w.cast || [];
+        for (var j = 0; j < cast.length; j++) {
+          var p = cast[j];
+          if (!p || !p.id || p.id == selfId || seenHere[p.id]) continue;
+          if (typeof p.order === 'number' && p.order >= maxOrder) continue;
+          if (isNoise(p)) continue;
+          seenHere[p.id] = true;
+          var e = byId[p.id];
+          if (!e) {
+            e = byId[p.id] = {
+              person: {
+                id: p.id,
+                name: p.name,
+                profile_path: p.profile_path,
+                known_for_department: p.known_for_department || 'Acting'
+              },
+              count: 0,
+              popularity: p.popularity || 0,
+              works: []
+            };
+          }
+          e.count++;
+          e.works.push(w.credit.title || w.credit.name || '');
+        }
+      }
+      var list = [];
+      for (var k in byId) if (byId[k].count >= minCount) list.push(byId[k]);
+      list.sort(function (a, b) {
+        return b.count - a.count || b.popularity - a.popularity;
+      });
+      return list.slice(0, limit);
+    }
+
+    // Перевірка фільмографій на самому ТВ (без сервера): лічильник «нових робіт» і події для
+    // сповіщень (дзвіночок Lampa та Telegram напряму). Перший знімок після підписки — мовчки.
+
+    var INTERVAL = 1000 * 60 * 60 * 4; // поки Lampa відкрита — раз на 4 години
+    var KEY_LAST = 'actors_local_check';
+    var MAX_AGE_DAYS = 365; // роботи, які TMDB додав заднім числом, — без сповіщення
+    var running = false;
+    function dateOf$3(c) {
+      return c.release_date || c.first_air_date || '';
+    }
+    function daysBetween(a, b) {
+      return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+    }
+
+    /**
+     * Чиста функція: попередній знімок + фільмографія → новий знімок і події.
+     * Знімок: { base: [ключі], fresh: [нові ключі], upcoming: { ключ: 'YYYY-MM-DD' | '' } }
+     * Події: { kind: 'new_work' | 'announce' | 'release', credit }
+     */
+    function applyCheck(prev, cast, today, maxAgeDays) {
+      var maxAge = MAX_AGE_DAYS ;
+      var clean = cast.filter(function (c) {
+        return !isNoise(c);
+      });
+      var i, c, k, d;
+      if (!prev || !prev.base) {
+        var up0 = {};
+        for (i = 0; i < clean.length; i++) {
+          d = dateOf$3(clean[i]);
+          if (!d || d > today) up0[creditKey(clean[i])] = d;
+        }
+        return {
+          snap: {
+            base: cast.map(creditKey),
+            fresh: [],
+            upcoming: up0
+          },
+          events: []
+        };
+      }
+      var known = {};
       for (i = 0; i < prev.base.length; i++) known[prev.base[i]] = true;
       for (i = 0; i < (prev.fresh || []).length; i++) known[prev.fresh[i]] = true;
       var fresh = (prev.fresh || []).slice();
-      for (i = 0; i < keys.length; i++) if (!known[keys[i]]) fresh.push(keys[i]);
+      var upcoming = {};
+      for (k in prev.upcoming || {}) upcoming[k] = prev.upcoming[k];
+      var events = [];
+      for (i = 0; i < clean.length; i++) {
+        c = clean[i];
+        k = creditKey(c);
+        d = dateOf$3(c);
+        if (!known[k]) {
+          known[k] = true;
+          fresh.push(k);
+          if (d && d <= today) {
+            if (daysBetween(d, today) <= maxAge) events.push({
+              kind: 'new_work',
+              credit: c
+            });
+          } else {
+            upcoming[k] = d;
+            events.push({
+              kind: 'announce',
+              credit: c
+            });
+          }
+        } else if (upcoming.hasOwnProperty(k)) {
+          if (d && d <= today) {
+            delete upcoming[k];
+            events.push({
+              kind: 'release',
+              credit: c
+            });
+          } else {
+            upcoming[k] = d; // дату могли перенести
+          }
+        }
+      }
       return {
-        base: prev.base,
-        fresh: fresh
+        snap: {
+          base: prev.base,
+          fresh: fresh,
+          upcoming: upcoming
+        },
+        events: events
       };
+    }
+    function today$1() {
+      return new Date().toISOString().slice(0, 10);
     }
     function checkOne(sub, done) {
       credits(sub.id, function (cast) {
-        var keys = cast.map(creditKey);
         var snaps = snapshots();
-        var next = applySnapshot(snaps[sub.id] && snaps[sub.id].keys, keys);
-        saveSnapshot(sub.id, next);
-        setNewCount(sub.id, next.fresh.length);
+        var res = applyCheck(snaps[sub.id] && snaps[sub.id].keys, cast, today$1());
+        saveSnapshot(sub.id, res.snap);
+        setNewCount(sub.id, res.snap.fresh.length);
+        for (var i = 0; i < res.events.length; i++) {
+          bus.send('actor_event', {
+            kind: res.events[i].kind,
+            person: sub,
+            credit: res.events[i].credit
+          });
+        }
+        checkBirthday(sub, done);
+      }, done);
+    }
+
+    // День народження: подія раз на рік (дублі відсікає notify за id)
+    function checkBirthday(sub, done) {
+      person(sub.id, function (p) {
+        var t = today$1();
+        if (p && p.birthday && !p.deathday && p.birthday.slice(5) === t.slice(5)) {
+          bus.send('actor_event', {
+            kind: 'birthday',
+            person: sub,
+            details: p,
+            year: t.slice(0, 4)
+          });
+        }
         done();
       }, done);
     }
@@ -1170,7 +1516,8 @@
       if (!s || !s.fresh || !s.fresh.length) return;
       saveSnapshot(id, {
         base: s.base.concat(s.fresh),
-        fresh: []
+        fresh: [],
+        upcoming: s.upcoming || {}
       });
       setNewCount(id, 0);
       bus.send('change', {});
@@ -1196,12 +1543,18 @@
       };
       _next();
     }
-    function init$6() {
-      // новий підписник: одразу знімаємо базовий знімок
+    function init$8() {
+      // новий підписник: одразу знімаємо базовий знімок (мовчки)
       bus.follow('subscribe', function (e) {
         var sub = get$1(e.id);
         saveSnapshot(e.id, null);
-        if (sub) checkOne(sub, function () {});
+        if (sub) {
+          credits(sub.id, function (cast) {
+            var res = applyCheck(null, cast, today$1());
+            saveSnapshot(sub.id, res.snap);
+            setNewCount(sub.id, 0);
+          }, function () {});
+        }
       });
       Lampa.Listener.follow('activity', function (e) {
         if (e.type === 'start' && (e.component === 'actor' || e.component === 'actors_native_actor') && e.object && e.object.id) markSeen(e.object.id);
@@ -1209,27 +1562,31 @@
       setTimeout(function () {
         run();
       }, 15000);
+      // поки Lampa відкрита — періодично
+      setInterval(function () {
+        run();
+      }, 1000 * 60 * 30);
     }
 
     // REST-клієнт до власного сервера. Працює через Lampa.Reguest (jQuery ajax).
     var KEY_SERVER = 'actors_server';
-    var KEY_TOKEN = 'actors_token';
+    var KEY_TOKEN$1 = 'actors_token';
     function base() {
       var s = String(Lampa.Storage.get(KEY_SERVER, '') || '').trim();
       if (s && !/^https?:\/\//i.test(s)) s = 'https://' + s;
       return s.replace(/\/+$/, '');
     }
-    function token() {
-      return Lampa.Storage.get(KEY_TOKEN, '') || '';
+    function token$1() {
+      return Lampa.Storage.get(KEY_TOKEN$1, '') || '';
     }
     function setToken(t) {
-      Lampa.Storage.set(KEY_TOKEN, t || '');
+      Lampa.Storage.set(KEY_TOKEN$1, t || '');
     }
-    function configured() {
+    function configured$1() {
       return !!base();
     }
-    function linked() {
-      return !!(base() && token());
+    function linked$2() {
+      return !!(base() && token$1());
     }
 
     // method: GET | POST | PUT | DELETE
@@ -1246,7 +1603,7 @@
       var headers = {
         'X-Device-Id': deviceId()
       };
-      if (token()) headers.Authorization = 'Bearer ' + token();
+      if (token$1()) headers.Authorization = 'Bearer ' + token$1();
       var post = false;
       if (body !== null && body !== undefined) {
         post = JSON.stringify(body);
@@ -1256,7 +1613,7 @@
       net.silent(url + path, function (json) {
         if (ok) ok(json);
       }, function (xhr) {
-        if (xhr && xhr.status === 401 && token()) {
+        if (xhr && xhr.status === 401 && token$1()) {
           setToken('');
           Lampa.Listener.send('actors_unlinked', {});
         }
@@ -1271,19 +1628,19 @@
     // Без прив'язки до Telegram нічого не робить — плагін працює локально.
     var timer = null;
     var applying = false;
-    var busy = false;
+    var busy$1 = false;
     var again = false;
     function now(done) {
-      if (!linked()) {
+      if (!linked$2()) {
         if (done) done(false);
         return;
       }
-      if (busy) {
+      if (busy$1) {
         again = true;
         if (done) done(false);
         return;
       }
-      busy = true;
+      busy$1 = true;
       request('PUT', '/subscriptions', {
         items: raw()
       }, function (json) {
@@ -1300,22 +1657,22 @@
       });
     }
     function finish(ok, done) {
-      busy = false;
+      busy$1 = false;
       if (done) done(ok);
       if (again) {
         again = false;
-        schedule(1000);
+        schedule$1(1000);
       }
     }
-    function schedule(delay) {
+    function schedule$1(delay) {
       clearTimeout(timer);
       timer = setTimeout(function () {
         now();
       }, delay || 2000);
     }
-    function init$5() {
+    function init$7() {
       bus.follow('change', function () {
-        if (!applying) schedule(2000);
+        if (!applying) schedule$1(2000);
       });
       // періодично підтягуємо зміни з бота (/unsubscribe) та інших пристроїв
       setInterval(function () {
@@ -1326,14 +1683,245 @@
       }, 5000);
     }
 
+    // Telegram-бот без сервера: Lampa на ТВ сама звертається до Telegram Bot API
+    // (api.telegram.org дозволяє запити з браузера: Access-Control-Allow-Origin: *).
+    // Токен вводиться в налаштуваннях і зберігається лише на цьому пристрої.
+    // Бот «живий», поки Lampa відкрита: отримує команди (getUpdates) і надсилає сповіщення.
+
+    var KEY_TOKEN = 'actors_bot_token';
+    var KEY_CHAT = 'actors_bot_chat';
+    var KEY_OFFSET = 'actors_bot_offset';
+    var KEY_USER = 'actors_bot_username';
+    var POLL_IDLE = 20000; // звичайне опитування команд
+    var POLL_FAST = 3000; // поки відкрите вікно підключення
+    var pollTimer = null;
+    var polling = false;
+    var pendingCode = null; // код, що чекає на /start <code>
+    var onLinked = null;
+    var conflictUntil = 0;
+    function token() {
+      return String(Lampa.Storage.get(KEY_TOKEN, '') || '').trim();
+    }
+    function configured() {
+      return /^\d+:[A-Za-z0-9_-]{20,}$/.test(token());
+    }
+    function chatId() {
+      return Lampa.Storage.get(KEY_CHAT, '') || '';
+    }
+    function linked$1() {
+      return configured() && !!chatId();
+    }
+
+    // Виклик Bot API: POST JSON (content-type дозволено CORS-правилами Telegram)
+    function api(method, params, ok, err) {
+      if (!configured()) {
+        if (err) err({
+          description: 'no token'
+        });
+        return;
+      }
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', 'https://api.telegram.org/bot' + token() + '/' + method, true);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.timeout = 20000;
+      xhr.onload = function () {
+        var json = null;
+        try {
+          json = JSON.parse(xhr.responseText);
+        } catch (e) {}
+        if (json && json.ok) {
+          if (ok) ok(json.result);
+        } else if (err) err(json || {
+          error_code: xhr.status,
+          description: 'HTTP ' + xhr.status
+        });
+      };
+      xhr.onerror = xhr.ontimeout = function () {
+        if (err) err({
+          description: 'network'
+        });
+      };
+      xhr.send(JSON.stringify(params || {}));
+    }
+    function send(text, done) {
+      if (!linked$1()) return done && done(false);
+      api('sendMessage', {
+        chat_id: chatId(),
+        text: text,
+        parse_mode: 'HTML',
+        link_preview_options: {
+          is_disabled: true
+        }
+      }, function () {
+        if (done) done(true);
+      }, function () {
+        if (done) done(false);
+      });
+    }
+    function sendPhoto(photo, caption, done) {
+      if (!linked$1()) return done && done(false);
+      api('sendPhoto', {
+        chat_id: chatId(),
+        photo: photo,
+        caption: caption,
+        parse_mode: 'HTML'
+      }, function () {
+        if (done) done(true);
+      }, function () {
+        send(caption, done);
+      }); // постер не завантажився — шлемо текстом
+    }
+    function esc$1(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function randomCode() {
+      var a = '23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz',
+        s = '';
+      for (var i = 0; i < 10; i++) s += a.charAt(Math.floor(Math.random() * a.length));
+      return s;
+    }
+
+    // ---------- команди ----------
+
+    function listText() {
+      var subs = sorted('name');
+      if (!subs.length) return t('actors_bot_list_empty');
+      var lines = subs.map(function (s, i) {
+        return i + 1 + '. ' + (s.favorite ? '⭐ ' : '') + '<a href="https://www.themoviedb.org/person/' + s.id + '">' + esc$1(s.name) + '</a>' + (s.rating ? ' — ' + s.rating + '/10' : '');
+      });
+      return t('actors_bot_list_title').replace('{n}', subs.length) + '\n\n' + lines.join('\n');
+    }
+    function reply(chat, text) {
+      api('sendMessage', {
+        chat_id: chat,
+        text: text,
+        parse_mode: 'HTML',
+        link_preview_options: {
+          is_disabled: true
+        }
+      });
+    }
+    function handle(update) {
+      var msg = update.message;
+      if (!msg || !msg.chat || msg.chat.type !== 'private' || !msg.text) return;
+      var text = msg.text.trim();
+      var parts = text.split(/\s+/);
+      var cmd = parts[0].toLowerCase().replace(/@.*$/, '');
+      var arg = parts[1] || '';
+      var chat = msg.chat.id;
+
+      // підключення: /start <код> або просто код
+      var code = cmd === '/start' || cmd === '/link' ? arg : text.indexOf('/') === 0 ? '' : text;
+      if (pendingCode && code && code === pendingCode) {
+        Lampa.Storage.set(KEY_CHAT, chat);
+        pendingCode = null;
+        reply(chat, t('actors_bot_linked'));
+        var subs = list();
+        if (subs.length) reply(chat, listText());
+        if (onLinked) onLinked();
+        onLinked = null;
+        return;
+      }
+
+      // решта команд — лише від підключеного чату
+      if (String(chat) !== String(chatId())) {
+        if (cmd === '/start') reply(chat, t('actors_bot_hello'));
+        return;
+      }
+      if (cmd === '/start' || cmd === '/help') reply(chat, t('actors_bot_help'));else if (cmd === '/list') reply(chat, listText());else if (cmd === '/stop') {
+        reply(chat, t('actors_bot_stopped'));
+        Lampa.Storage.set(KEY_CHAT, '');
+      }
+    }
+    function poll() {
+      clearTimeout(pollTimer);
+      if (!configured() || polling) return schedule();
+      if (new Date().getTime() < conflictUntil) return schedule();
+      polling = true;
+      api('getUpdates', {
+        offset: Lampa.Storage.get(KEY_OFFSET, 0) || 0,
+        timeout: 0,
+        allowed_updates: ['message']
+      }, function (updates) {
+        polling = false;
+        for (var i = 0; i < updates.length; i++) {
+          Lampa.Storage.set(KEY_OFFSET, updates[i].update_id + 1);
+          try {
+            handle(updates[i]);
+          } catch (e) {}
+        }
+        schedule();
+      }, function (e) {
+        polling = false;
+        // 409: бот уже опитується деінде (сервер) — не заважаємо, пробуємо пізніше
+        if (e && e.error_code === 409) conflictUntil = new Date().getTime() + 5 * 60 * 1000;
+        schedule();
+      });
+    }
+    function schedule() {
+      clearTimeout(pollTimer);
+      if (!configured()) return;
+      pollTimer = setTimeout(poll, pendingCode ? POLL_FAST : POLL_IDLE);
+    }
+
+    // ---------- підключення ----------
+
+    /** Починає підключення: повертає { code, deep_link, bot } або помилку через err */
+    function startLink(ok, err, linkedCb) {
+      api('getMe', {}, function (me) {
+        Lampa.Storage.set(KEY_USER, me.username || '');
+        pendingCode = randomCode();
+        onLinked = linkedCb;
+        poll();
+        ok({
+          code: pendingCode,
+          bot: me.username,
+          deep_link: 'https://t.me/' + me.username + '?start=' + pendingCode
+        });
+      }, err);
+    }
+    function cancelLink() {
+      pendingCode = null;
+      onLinked = null;
+      schedule();
+    }
+    function unlink() {
+      Lampa.Storage.set(KEY_CHAT, '');
+    }
+    function init$6() {
+      if (configured()) setTimeout(poll, 5000);
+      Lampa.Storage.listener.follow('change', function (e) {
+        if (e.name === KEY_TOKEN) {
+          Lampa.Storage.set(KEY_CHAT, '');
+          Lampa.Storage.set(KEY_OFFSET, 0);
+          schedule();
+        }
+      });
+    }
+
     // «Підключити Telegram»: отримуємо одноразовий код, показуємо QR і deep-link,
     // опитуємо /link/status, поки бот не прийме /start <code>.
 
     var POLL_MS = 3000;
     function open(onDone) {
       var back = Lampa.Controller.enabled().name;
-      if (!configured()) {
-        Lampa.Noty.show(t('actors_tg_no_server'));
+
+      // режим без сервера: бот працює прямо в Lampa (токен вписано в налаштуваннях)
+      if (!configured$1() && configured()) {
+        var view = null;
+        startLink(function (res) {
+          res.direct = true;
+          res.expires_at = new Date().getTime() + 10 * 60 * 1000;
+          view = show(res, back, onDone);
+        }, function (e) {
+          Lampa.Noty.show(t('actors_bot_token_bad') + (e && e.description ? ' (' + e.description + ')' : ''));
+        }, function () {
+          if (view) view.linked();
+        });
+        return;
+      }
+      if (!configured$1()) {
+        Lampa.Noty.show(t('actors_tg_need_setup'));
         return;
       }
       request('POST', '/link/code', {
@@ -1396,6 +1984,7 @@
         if (closed) return;
         closed = true;
         clearTimeout(timer);
+        if (res.direct) cancelLink();
         Lampa.Modal.close();
         Lampa.Controller.toggle(back);
       }
@@ -1404,6 +1993,11 @@
         if (new Date().getTime() > res.expires_at) {
           Lampa.Noty.show(t('actors_tg_expired'));
           return close();
+        }
+        // без сервера: підключення ловить сам tg_direct (getUpdates), тут лише стежимо за таймаутом
+        if (res.direct) {
+          timer = setTimeout(poll, POLL_MS);
+          return;
         }
         request('GET', '/link/status?code=' + encodeURIComponent(res.code) + '&secret=' + encodeURIComponent(res.poll_secret), null, function (st) {
           if (closed) return;
@@ -1433,6 +2027,28 @@
         onBack: close
       });
       timer = setTimeout(poll, POLL_MS);
+      return {
+        // викликає tg_direct, коли бот отримав правильний код
+        linked: function linked() {
+          if (closed) return;
+          closed = true;
+          clearTimeout(timer);
+          Lampa.Modal.close();
+          Lampa.Controller.toggle(back);
+          Lampa.Noty.show(t('actors_tg_connected'));
+          if (onDone) onDone(true);
+        }
+      };
+    }
+
+    /** Telegram підключено (через сервер або напряму) */
+    function linked() {
+      return linked$2() || !configured$1() && linked$1();
+    }
+
+    /** Можна підключати: є сервер або токен бота */
+    function available() {
+      return configured$1() || configured();
     }
 
     // Розділ налаштувань «Актори» (Lampa.SettingsApi)
@@ -1450,7 +2066,7 @@
       // перебудувати сторінку налаштувань, щоб оновити статуси
       Lampa.Settings.create(COMPONENT);
     }
-    function init$4(icon) {
+    function init$5(icon) {
       Lampa.SettingsApi.addComponent({
         component: COMPONENT,
         name: t('actors_settings'),
@@ -1474,6 +2090,25 @@
           reopen();
         }
       });
+
+      // Токен бота: режим без сервера — Lampa сама працює як Telegram-бот
+      Lampa.SettingsApi.addParam({
+        component: COMPONENT,
+        param: {
+          name: 'actors_bot_token',
+          type: 'input',
+          placeholder: '123456789:AA...',
+          values: '',
+          default: ''
+        },
+        field: {
+          name: t('actors_bot_token'),
+          description: t('actors_bot_token_descr')
+        },
+        onChange: function onChange() {
+          reopen();
+        }
+      });
       Lampa.SettingsApi.addParam({
         component: COMPONENT,
         param: {
@@ -1487,7 +2122,7 @@
         onRender: function onRender(item) {
           if (linked()) {
             item.find('.settings-param__name').text(t('actors_tg_connected') + ' ✓');
-            item.append('<div class="settings-param__descr">' + t('actors_tg_disconnect') + '</div>');
+            item.find('.settings-param__descr').text(t('actors_tg_disconnect'));
           }
         },
         onChange: function onChange() {
@@ -1498,13 +2133,18 @@
                 title: t('actors_tg_disconnect'),
                 unlink: true
               }, {
-                title: t('actors_tg_connect') + ' (' + t('actors_sync_now').toLowerCase() + ')',
+                title: t('actors_tg_connect'),
                 relink: true
               }],
               onSelect: function onSelect(it) {
                 if (it.unlink) {
-                  request('POST', '/link/unlink', {}, function () {}, function () {});
-                  setToken('');
+                  if (linked$2()) {
+                    request('POST', '/link/unlink', {}, function () {}, function () {});
+                    setToken('');
+                  } else {
+                    send(t('actors_bot_stopped'));
+                    unlink();
+                  }
                   reopen();
                 } else {
                   backToSettings();
@@ -1528,7 +2168,7 @@
           name: t('actors_sync_now')
         },
         onChange: function onChange() {
-          if (!linked()) return Lampa.Noty.show(t('actors_tg_no_server'));
+          if (!linked$2()) return Lampa.Noty.show(t('actors_sync_no_server'));
           now(function (ok) {
             Lampa.Noty.show(ok ? t('actors_synced') : t('actors_server_error'));
           });
@@ -1545,7 +2185,7 @@
           name: t('actors_birthday')
         },
         onChange: function onChange() {
-          if (linked()) request('PUT', '/settings', {
+          if (linked$2()) request('PUT', '/settings', {
             birthdays: !!Lampa.Storage.field('actors_birthday')
           });
         }
@@ -1781,7 +2421,7 @@
         b.find('.actors-tg-banner__text').text('🔔 ' + t('actors_tg_banner'));
         b.find('.actors-tg-banner__btn').text(t('actors_tg_connect'));
         b.on('hover:enter', function () {
-          if (!configured()) return Lampa.Noty.show(t('actors_tg_no_server'));
+          if (!available()) return Lampa.Noty.show(t('actors_tg_need_setup'));
           open(redraw);
         });
         screen.focusable(b);
@@ -1996,7 +2636,7 @@
       if (card.media_type === 'tv' || card.media_type === 'movie') return card.media_type;
       return card.original_name || card.first_air_date || card.number_of_seasons ? 'tv' : 'movie';
     }
-    function key(card) {
+    function key$1(card) {
       return mediaOf(card) + ':' + card.id;
     }
     function set() {
@@ -2010,13 +2650,13 @@
             type: TYPES[i]
           }) || [];
         } catch (e) {}
-        for (var j = 0; j < list.length; j++) if (list[j] && list[j].id) cache[key(list[j])] = TYPES[i];
+        for (var j = 0; j < list.length; j++) if (list[j] && list[j].id) cache[key$1(list[j])] = TYPES[i];
       }
       cacheTime = now;
       return cache;
     }
     function isSeen(card) {
-      return !!set()[key(card)];
+      return !!set()[key$1(card)];
     }
     function badge(render, data) {
       if (!render || !data) return;
@@ -2071,7 +2711,7 @@
         return false;
       });
     }
-    function init$3() {
+    function init$4() {
       var onFavorite = function onFavorite() {
         cache = null;
         for (var i = 0; i < observers.length; i++) scan(observers[i].root);
@@ -2090,164 +2730,6 @@
         if (e.type === 'start') observe(e.object);
         if (e.type === 'destroy') release(e.object);
       });
-    }
-
-    // Чисті функції над фільмографією: статистика, фільтри, спільні роботи.
-    function today$1() {
-      return new Date().toISOString().slice(0, 10);
-    }
-    function dateOf$2(c) {
-      return c.release_date || c.first_air_date || '';
-    }
-
-    // Шум: ток-шоу, новини, реаліті, «грає самого себе», архівні кадри (як на сервері)
-    var NOISE_GENRES = [10763, 10764, 10767];
-    var SELF_RE = /^(self|himself|herself|themselves|себе|сам|сама)(\s|,|\(|-|$)|archive footage|архівн/i;
-    function isNoise(c) {
-      var g = c.genre_ids || [];
-      for (var i = 0; i < g.length; i++) if (NOISE_GENRES.indexOf(g[i]) >= 0) return true;
-      return SELF_RE.test(c.character || '');
-    }
-
-    // Рейтинг TMDB рахуємо лише для робіт з достатньою кількістю голосів
-    var MIN_VOTES = 30;
-    function stats(all, seenFn) {
-      var cast = all.filter(function (c) {
-        return !isNoise(c);
-      });
-      var t = today$1();
-      var out = {
-        works: cast.length,
-        movies: 0,
-        tv: 0,
-        avg: 0,
-        best: null,
-        latest: null,
-        from: 0,
-        to: 0,
-        seen: 0
-      };
-      var sum = 0,
-        n = 0;
-      for (var i = 0; i < cast.length; i++) {
-        var c = cast[i];
-        if (c.media_type === 'tv') out.tv++;else out.movies++;
-        if (seenFn && seenFn(c)) out.seen++;
-        if (c.vote_count >= MIN_VOTES && c.vote_average > 0) {
-          sum += c.vote_average;
-          n++;
-          if (c.media_type !== 'tv' && (!out.best || c.vote_average > out.best.vote_average)) out.best = c;
-        }
-        var d = dateOf$2(c);
-        if (d && d <= t) {
-          if (!out.latest || d > dateOf$2(out.latest)) out.latest = c;
-          var y = year(c);
-          if (y) {
-            if (!out.from || y < out.from) out.from = y;
-            if (y > out.to) out.to = y;
-          }
-        }
-      }
-      out.avg = n ? Math.round(sum / n * 10) / 10 : 0;
-      return out;
-    }
-
-    // filter: { type: 'all'|'movie'|'tv', from: number|0, to: number|0, minRating: number, lead: boolean }
-    var LEAD_ORDER = 3; // order 0..2 — головні ролі
-
-    function applyFilter(cast, f) {
-      return cast.filter(function (c) {
-        if (f.type && f.type !== 'all' && c.media_type !== f.type) return false;
-        var y = year(c);
-        if (f.from && (!y || y < f.from)) return false;
-        if (f.to && (!y || y > f.to)) return false;
-        if (f.minRating && !(c.vote_average >= f.minRating)) return false;
-        // «грає себе» / архівні кадри — не роль, навіть якщо order = 0
-        if (f.lead && (!(typeof c.order === 'number' && c.order < LEAD_ORDER) || isNoise(c))) return false;
-        return true;
-      }).sort(function (a, b) {
-        var da = dateOf$2(a),
-          db = dateOf$2(b);
-        if (!da && db) return -1; // анонси без дати — вгорі
-        if (da && !db) return 1;
-        return da < db ? 1 : da > db ? -1 : 0;
-      });
-    }
-    function common(castA, castB) {
-      var map = {};
-      for (var i = 0; i < castA.length; i++) map[creditKey(castA[i])] = castA[i];
-      var out = [];
-      for (var j = 0; j < castB.length; j++) {
-        var a = map[creditKey(castB[j])];
-        // ток-шоу, документалки «про себе», архівні кадри — не спільна робота
-        if (a && !isNoise(a) && !isNoise(castB[j])) out.push({
-          credit: a,
-          roleA: a.character || '',
-          roleB: castB[j].character || ''
-        });
-      }
-      out.sort(function (x, y) {
-        return dateOf$2(x.credit) < dateOf$2(y.credit) ? 1 : -1;
-      });
-      return out;
-    }
-    function yearRange(cast) {
-      var min = 0,
-        max = 0;
-      for (var i = 0; i < cast.length; i++) {
-        var y = year(cast[i]);
-        if (!y) continue;
-        if (!min || y < min) min = y;
-        if (y > max) max = y;
-      }
-      return {
-        min: min,
-        max: max
-      };
-    }
-
-    // «Часто знімається з»: works = [{ credit, cast: [{ id, name, profile_path, order, popularity }] }]
-    // Рахуємо лише помітні ролі (order < maxOrder), щоб масовка не потрапляла в рейтинг.
-    function rankCostars(selfId, works, opts) {
-      opts = opts || {};
-      var maxOrder = opts.maxOrder || 15;
-      var minCount = opts.minCount || 2;
-      var limit = opts.limit || 15;
-      var byId = {};
-      for (var i = 0; i < works.length; i++) {
-        var w = works[i];
-        var seenHere = {};
-        var cast = w.cast || [];
-        for (var j = 0; j < cast.length; j++) {
-          var p = cast[j];
-          if (!p || !p.id || p.id == selfId || seenHere[p.id]) continue;
-          if (typeof p.order === 'number' && p.order >= maxOrder) continue;
-          if (isNoise(p)) continue;
-          seenHere[p.id] = true;
-          var e = byId[p.id];
-          if (!e) {
-            e = byId[p.id] = {
-              person: {
-                id: p.id,
-                name: p.name,
-                profile_path: p.profile_path,
-                known_for_department: p.known_for_department || 'Acting'
-              },
-              count: 0,
-              popularity: p.popularity || 0,
-              works: []
-            };
-          }
-          e.count++;
-          e.works.push(w.credit.title || w.credit.name || '');
-        }
-      }
-      var list = [];
-      for (var k in byId) if (byId[k].count >= minCount) list.push(byId[k]);
-      list.sort(function (a, b) {
-        return b.count - a.count || b.popularity - a.popularity;
-      });
-      return list.slice(0, limit);
     }
 
     // Статистика актора: кількість робіт, середній рейтинг, найкращий і найновіший, роки активності.
@@ -2563,7 +3045,7 @@
 
     // Рядки на головній (Lampa.ContentRows): «Нове від моїх акторів» та блок улюбленого актора.
     var LOCAL_LIMIT_SUBS = 15;
-    function dateOf$1(c) {
+    function dateOf$2(c) {
       return c.release_date || c.first_air_date || '';
     }
     function shiftDate(days) {
@@ -2609,7 +3091,7 @@
           if (snap && snap.fresh) for (var i = 0; i < snap.fresh.length; i++) fresh[snap.fresh[i]] = true;
           cast.forEach(function (c) {
             var k = creditKey(c);
-            var d = dateOf$1(c);
+            var d = dateOf$2(c);
             if (seen[k] || !c.poster_path || isNoise(c)) return;
             if (fresh[k] || d && d >= from && d <= to) {
               seen[k] = true;
@@ -2623,7 +3105,7 @@
       });
       function finish() {
         out.sort(function (a, b) {
-          return dateOf$1(a) < dateOf$1(b) ? 1 : -1;
+          return dateOf$2(a) < dateOf$2(b) ? 1 : -1;
         });
         done(out.slice(0, 40));
       }
@@ -2643,7 +3125,7 @@
         }));
       }, fallback);
     }
-    function init$2() {
+    function init$3() {
       if (!Lampa.ContentRows) return;
       Lampa.ContentRows.add({
         name: 'actors_favorite',
@@ -2658,7 +3140,7 @@
               var list = cast.filter(function (c) {
                 return c.poster_path && !isNoise(c);
               }).sort(function (a, b) {
-                return dateOf$1(a) < dateOf$1(b) ? 1 : -1;
+                return dateOf$2(a) < dateOf$2(b) ? 1 : -1;
               });
               if (!list.length) return call();
               call({
@@ -2691,7 +3173,7 @@
             var local = function local() {
               localFeed(deliver);
             };
-            if (linked()) serverFeed(deliver, local);else local();
+            if (linked$2()) serverFeed(deliver, local);else local();
           };
         }
       });
@@ -2750,7 +3232,7 @@
         Lampa.Noty.show(t('actors_export_done') + ' (' + count + ')');
       }, function () {});
       // на ТВ буфер обміну часто недоступний — бот надішле файл
-      if (linked()) {
+      if (linked$2()) {
         request('POST', '/backup', {}, function () {
           Lampa.Noty.show(t('actors_export_tg') + ' (' + count + ')');
         }, function () {});
@@ -2805,12 +3287,12 @@
     function today() {
       return new Date().toISOString().slice(0, 10);
     }
-    function dateOf(c) {
+    function dateOf$1(c) {
       return c.release_date || c.first_air_date || '';
     }
     function byDateDesc(a, b) {
-      var da = dateOf(a),
-        db = dateOf(b);
+      var da = dateOf$1(a),
+        db = dateOf$1(b);
       return da < db ? 1 : da > db ? -1 : 0;
     }
     function formatDate(str) {
@@ -2905,7 +3387,7 @@
         if (person$1.deathday) meta.push('✝ ' + formatDate(person$1.deathday) + (a ? ' (' + a + ' ' + yearsWord(a) + ')' : ''));
         if (person$1.place_of_birth) meta.push('📍 ' + person$1.place_of_birth);
         var upcoming = cast.filter(function (c) {
-          return !isNoise(c) && (!dateOf(c) || dateOf(c) > today());
+          return !isNoise(c) && (!dateOf$1(c) || dateOf$1(c) > today());
         }).length;
         var chips = [s.works + ' ' + t('actors_chip_works'), s.avg ? '⭐ ' + s.avg.toFixed(1) : '', s.from ? s.from + (s.to && s.to !== s.from ? '–' + s.to : '') : '', s.seen ? '👁 ' + s.seen + ' ' + t('actors_chip_seen') : '', upcoming ? '🔜 ' + upcoming + ' ' + t('actors_chip_upcoming') : ''].filter(Boolean);
 
@@ -3131,16 +3613,16 @@
         screen.body.append(hero(stats(cast, isSeen)));
         var now = today();
         var upcoming = clean.filter(function (c) {
-          return !dateOf(c) || dateOf(c) > now;
+          return !dateOf$1(c) || dateOf$1(c) > now;
         }).sort(function (a, b) {
-          var da = dateOf(a),
-            db = dateOf(b);
+          var da = dateOf$1(a),
+            db = dateOf$1(b);
           if (!da) return 1;
           if (!db) return -1;
           return da < db ? -1 : 1;
         });
         row(t('actors_row_upcoming'), upcoming, function (c) {
-          return credit(c, dateOf(c) ? formatDate(dateOf(c)) : t('actors_date_tba'));
+          return credit(c, dateOf$1(c) ? formatDate(dateOf$1(c)) : t('actors_date_tba'));
         });
         var snap = snapshots()[personId];
         var fresh = {};
@@ -3163,11 +3645,11 @@
         screen.body.append(costarSlot);
         // для підрахунку — помітні ролі у відомих роботах, що вже вийшли
         var forCostars = known.filter(function (c) {
-          return dateOf(c) && dateOf(c) <= today() && (typeof c.order !== 'number' || c.order < 10);
+          return dateOf$1(c) && dateOf$1(c) <= today() && (typeof c.order !== 'number' || c.order < 10);
         });
         loadCostars(costarSlot, forCostars);
         var released = clean.filter(function (c) {
-          return dateOf(c) && dateOf(c) <= now;
+          return dateOf$1(c) && dateOf$1(c) <= now;
         });
         row(t('actors_filter_movie'), released.filter(function (c) {
           return c.media_type !== 'tv';
@@ -3265,7 +3747,7 @@
         known_for_department: p.known_for_department
       };
     }
-    function init$1() {
+    function init$2() {
       Lampa.Component.add('actors_top', TopActors);
       Lampa.Component.add('actors_stats', ActorStats);
       Lampa.Component.add('actors_filmography', Filmography);
@@ -3327,9 +3809,154 @@
         };
       });
       addParams(params);
+      init$4();
       init$3();
-      init$2();
       install();
+    }
+
+    // Розсилка подій про акторів: дзвіночок Lampa (завжди) + Telegram напряму з ТВ (якщо підключено
+    // і немає сервера; у серверному режимі сповіщення надсилає сервер). Дублі відсікаються за id.
+
+    var KEY_SENT = 'actors_notified';
+    var MAX_SENT = 400;
+    function dateOf(c) {
+      return c.release_date || c.first_air_date || '';
+    }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function key(c) {
+      return (c.media_type === 'tv' ? 'tv' : 'movie') + ':' + c.id;
+    }
+    function fmtDate(d) {
+      if (!d) return t('actors_date_tba');
+      return d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4);
+    }
+    function already(id) {
+      var sent = Lampa.Storage.get(KEY_SENT, '{}') || {};
+      return !!sent[id];
+    }
+    function remember(id) {
+      var sent = Lampa.Storage.get(KEY_SENT, '{}') || {};
+      sent[id] = new Date().getTime();
+      var keys = Object.keys(sent);
+      if (keys.length > MAX_SENT) {
+        keys.sort(function (a, b) {
+          return sent[a] - sent[b];
+        });
+        for (var i = 0; i < keys.length - MAX_SENT; i++) delete sent[keys[i]];
+      }
+      Lampa.Storage.set(KEY_SENT, sent);
+    }
+
+    // ---------- тексти ----------
+
+    function kindLabel(kind) {
+      return t('actors_kind_' + kind);
+    }
+    function telegramText(ev) {
+      var c = ev.credit;
+      var title = c.title || c.name || '';
+      var year = dateOf(c) ? ' (' + dateOf(c).slice(0, 4) + ')' : '';
+      var lines = [kindLabel(ev.kind) + ' · <b>' + esc(ev.person.name) + '</b>', '', '<b>' + esc(title) + '</b>' + year];
+      var meta = [t(c.media_type === 'tv' ? 'actors_filter_tv' : 'actors_filter_movie')];
+      if (c.vote_average) meta.push('⭐ ' + (Math.round(c.vote_average * 10) / 10).toFixed(1));
+      lines.push(meta.join(' · '));
+      if (c.character) lines.push(t('actors_role') + ': ' + esc(c.character));
+      if (ev.kind !== 'new_work') lines.push(t('actors_release_date') + ': ' + fmtDate(dateOf(c)));
+      lines.push('<a href="https://www.themoviedb.org/' + (c.media_type === 'tv' ? 'tv' : 'movie') + '/' + c.id + '">TMDB</a>');
+      return lines.join('\n');
+    }
+    function birthdayText(ev) {
+      var age = ev.details && ev.details.birthday ? parseInt(ev.year, 10) - parseInt(ev.details.birthday.slice(0, 4), 10) : 0;
+      return t('actors_kind_birthday') + '\n\n' + t('actors_bday_text').replace('{name}', '<b>' + esc(ev.person.name) + '</b>').replace('{age}', age || '');
+    }
+
+    // ---------- дзвіночок Lampa ----------
+
+    function pushNotice(id, ev) {
+      if (!Lampa.Notice || !Lampa.Notice.pushNotice) return;
+      var notice = {
+        id: id,
+        from: 'actors',
+        time: new Date().getTime()
+      };
+      if (ev.kind === 'birthday') {
+        notice.title = t('actors_kind_birthday') + ': ' + ev.person.name;
+        notice.text = t('actors_bday_text').replace('{name}', ev.person.name).replace('{age}', '').replace(/\s+!/, '!');
+        notice.icon = ev.person.profile_path || '';
+      } else {
+        var c = ev.credit;
+        notice.title = kindLabel(ev.kind) + ': ' + (c.title || c.name || '');
+        notice.text = ev.person.name + (c.character ? ' — ' + c.character : '') + (ev.kind !== 'new_work' ? ' · ' + fmtDate(dateOf(c)) : '');
+        notice.poster = c.poster_path || '';
+        notice.method = c.media_type === 'tv' ? 'tv' : 'movie';
+        notice.card = {
+          id: c.id,
+          source: 'tmdb',
+          poster_path: c.poster_path,
+          backdrop_path: c.backdrop_path,
+          title: c.title,
+          original_title: c.original_title,
+          name: c.name,
+          original_name: c.original_name,
+          release_date: c.release_date,
+          first_air_date: c.first_air_date,
+          vote_average: c.vote_average
+        };
+        notice.author = {
+          name: ev.person.name,
+          img: ev.person.profile_path || '',
+          text: c.character || ''
+        };
+      }
+      try {
+        Lampa.Notice.pushNotice('lampa', notice);
+      } catch (e) {}
+    }
+
+    // ---------- обробка ----------
+
+    var queue = [];
+    var busy = false;
+    function drain() {
+      if (busy || !queue.length) return;
+      busy = true;
+      var ev = queue.shift();
+      var id = 'actors:' + ev.person.id + ':' + (ev.kind === 'birthday' ? 'bday:' + ev.year : ev.kind + ':' + key(ev.credit));
+      if (already(id)) {
+        busy = false;
+        return drain();
+      }
+      remember(id);
+      pushNotice(id, ev);
+      var finish = function finish() {
+        busy = false;
+        setTimeout(drain, 1200); // Telegram: не частіше ~1 повідомлення/с у чат
+      };
+      // Telegram з ТВ — лише якщо немає сервера (інакше дублювали б серверні сповіщення)
+      if (linked$1() && !linked$2()) {
+        if (ev.kind === 'birthday') send(birthdayText(ev), finish);else if (ev.credit.poster_path) sendPhoto(Lampa.Api.img(ev.credit.poster_path, 'w500'), telegramText(ev), finish);else send(telegramText(ev), finish);
+      } else finish();
+    }
+    function init$1() {
+      bus.follow('actor_event', function (ev) {
+        queue.push(ev);
+        drain();
+      });
+      // підтвердження підписок у Telegram (серверний режим робить це на сервері)
+      bus.follow('subscribe', function (e) {
+        if (!linked$1() || linked$2()) return;
+        var s = get$1(e.id);
+        if (s) send(t('actors_bot_sub').replace('{name}', '<b>' + esc(s.name) + '</b>'));
+      });
+      bus.follow('unsubscribe', function (e) {
+        if (!linked$1() || linked$2()) return;
+        var s = null;
+        var raw$1 = raw();
+        for (var i = 0; i < raw$1.length; i++) if (raw$1[i].id == e.id) s = raw$1[i];
+        if (s) send(t('actors_bot_unsub').replace('{name}', '<b>' + esc(s.name) + '</b>'));
+      });
     }
 
     // Точка входу плагіна «Актори» для Lampa.
@@ -3387,14 +4014,16 @@
       $('body').append('<style id="actors-plugin-css">' + css + '</style>');
       deviceId();
       Lampa.Component.add('actors_my', MyActors);
+      init$a();
+      init$9();
       init$8();
+      init$2();
+      init$5(ICON);
       init$7();
-      init$6();
-      init$1();
-      init$4(ICON);
-      init$5();
       detectServer();
       tgHint();
+      init$6();
+      init$1();
       addMenu();
     }
     function start() {

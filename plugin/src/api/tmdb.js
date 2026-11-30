@@ -26,7 +26,7 @@ export function credits(personId, ok, err) {
             out.push(c)
         }
         ok(out)
-    }, err, 60 * 6)
+    }, err, 60 * 3)
 }
 
 export function person(personId, ok, err) {
