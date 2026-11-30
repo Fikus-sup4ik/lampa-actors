@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     env_file: .env
     volumes:
-      - actors-data:/data
+      - ./data:/data   # база SQLite поруч із проєктом: легко переносити й бекапити
     expose:
       - "8080"
     # Без домену/HTTPS: розкоментуйте, щоб відкрити порт напряму
@@ -31,6 +31,5 @@ services:
       - caddy-config:/config
 
 volumes:
-  actors-data:
   caddy-data:
   caddy-config:
