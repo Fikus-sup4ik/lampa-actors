@@ -1,7 +1,8 @@
 // Мінімальний клієнт Telegram Bot API (fetch, без залежностей)
 
 export class Telegram {
-  constructor(private token: string, private fetchImpl: typeof fetch = fetch) {}
+  // У Workers fetch не можна викликати як метод іншого об'єкта (Illegal invocation) — обгортаємо
+  constructor(private token: string, private fetchImpl: typeof fetch = (input, init) => fetch(input, init)) {}
 
   async call<T = unknown>(method: string, params: Record<string, unknown> = {}): Promise<T> {
     const res = await this.fetchImpl(`https://api.telegram.org/bot${this.token}/${method}`, {

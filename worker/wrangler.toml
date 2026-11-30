@@ -9,6 +9,11 @@ workers_dev = true
 [vars]
 BOT_USERNAME = "absolute_actor_bot"
 APP_URL = "https://fikus-sup4ik.github.io/lampa-actors/app/"
+WORKER_URL = "https://lampa-actors.historylampic.workers.dev"
+
+# самовідновлення налаштувань бота (webhook, меню)
+[triggers]
+crons = ["*/10 * * * *"]
 
 [[d1_databases]]
 binding = "DB"

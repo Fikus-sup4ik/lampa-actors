@@ -16,6 +16,7 @@ export interface Env {
   TRAKT_CLIENT_ID: string
   BOT_USERNAME: string
   APP_URL: string
+  WORKER_URL: string
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -59,16 +60,58 @@ async function notifySubs(env: Env, chatId: number | null, added: { id: number; 
   for (const text of subsMessage(added, removed)) await tg.send(chatId, text).catch(() => {})
 }
 
+// Налаштування бота: webhook (із секретним заголовком), команди, кнопка меню, опис
+export async function setupBot(env: Env, origin: string): Promise<Record<string, string>> {
+  const tg = new Telegram(env.BOT_TOKEN)
+  const results: Record<string, string> = {}
+  const step = async (name: string, fn: () => Promise<unknown>) => {
+    try { await fn(); results[name] = 'ok' } catch (e) { results[name] = (e as Error).message }
+  }
+  await step('webhook', () => tg.call('setWebhook', {
+    url: `${origin}/tg/webhook`, secret_token: env.WEBHOOK_SECRET,
+    allowed_updates: ['message', 'callback_query', 'my_chat_member'],
+  }))
+  await step('commands', () => tg.call('setMyCommands', { commands: [
+    { command: 'start', description: 'Головне меню' },
+    { command: 'list', description: 'Мої актори і відписка' },
+    { command: 'help', description: 'Як підписатися на актора' },
+  ] }))
+  await step('menu', () => tg.call('setChatMenuButton', { menu_button: { type: 'web_app', text: '🎭 Мої актори', web_app: { url: appUrl(env, origin) } } }))
+  await step('description', () => tg.call('setMyDescription', { description:
+    '🎭 Сповіщення про нові ролі ваших акторів з Lampa: нові фільми й серіали, анонси, релізи, дні народження.\n\n' +
+    'Натисніть «Почати», а потім у Lampa — «Мої актори» → «Підключити Telegram».' }))
+  await step('short', () => tg.call('setMyShortDescription', { short_description: 'Нові ролі ваших акторів з Lampa: релізи, анонси, дні народження.' }))
+  return results
+}
+
+function cleanEnv(rawEnv: Env): Env {
+  // секрети могли записатися з невидимим переносом рядка (PowerShell → wrangler) — обрізаємо
+  return {
+    ...rawEnv,
+    BOT_TOKEN: (rawEnv.BOT_TOKEN || '').trim(),
+    WEBHOOK_SECRET: (rawEnv.WEBHOOK_SECRET || '').trim(),
+    INTERNAL_SECRET: (rawEnv.INTERNAL_SECRET || '').trim(),
+    TRAKT_CLIENT_ID: (rawEnv.TRAKT_CLIENT_ID || '').trim(),
+  }
+}
+
 export default {
-  async fetch(req: Request, rawEnv: Env, ctx: ExecutionContext): Promise<Response> {
-    // секрети могли записатися з невидимим переносом рядка (PowerShell → wrangler) — обрізаємо
-    const env: Env = {
-      ...rawEnv,
-      BOT_TOKEN: (rawEnv.BOT_TOKEN || '').trim(),
-      WEBHOOK_SECRET: (rawEnv.WEBHOOK_SECRET || '').trim(),
-      INTERNAL_SECRET: (rawEnv.INTERNAL_SECRET || '').trim(),
-      TRAKT_CLIENT_ID: (rawEnv.TRAKT_CLIENT_ID || '').trim(),
+  // Самовідновлення: раз на 10 хв перевіряємо, що webhook вказує на цей Worker; якщо ні — налаштовуємо бота
+  async scheduled(_ev: ScheduledController, rawEnv: Env, _ctx: ExecutionContext): Promise<void> {
+    const env = cleanEnv(rawEnv)
+    if (!env.BOT_TOKEN || !env.WEBHOOK_SECRET) { console.log('setup: secrets missing'); return }
+    const origin = (env.WORKER_URL || '').replace(/\/+$/, '')
+    try {
+      const info = await new Telegram(env.BOT_TOKEN).call<{ url?: string }>('getWebhookInfo')
+      if (info.url === `${origin}/tg/webhook`) return
+      console.log('setup: webhook was', info.url || '(none)', '→ configuring')
+    } catch (e) {
+      console.log('setup: getWebhookInfo failed:', (e as Error).message)
     }
+    console.log('setup results', JSON.stringify(await setupBot(env, origin)))
+  },
+  async fetch(req: Request, rawEnv: Env, ctx: ExecutionContext): Promise<Response> {
+    const env = cleanEnv(rawEnv)
     const url = new URL(req.url)
     const path = url.pathname.replace(/\/+$/, '') || '/'
     const ip = req.headers.get('cf-connecting-ip') || 'unknown'
@@ -116,28 +159,7 @@ export default {
       const token = auth.startsWith('Bearer ') ? auth.slice(7) : ''
       if (!env.INTERNAL_SECRET || !token || !safeEqual(token, env.INTERNAL_SECRET)) return json({ error: 'unauthorized' }, 401)
       if (path === '/internal/users' && req.method === 'GET') return json({ users: await exportUsers(env.DB) })
-      if (path === '/internal/setup' && req.method === 'POST') {
-        const tg = new Telegram(env.BOT_TOKEN)
-        const results: Record<string, string> = {}
-        const step = async (name: string, fn: () => Promise<unknown>) => {
-          try { await fn(); results[name] = 'ok' } catch (e) { results[name] = (e as Error).message }
-        }
-        await step('webhook', () => tg.call('setWebhook', {
-          url: `${url.origin}/tg/webhook`, secret_token: env.WEBHOOK_SECRET,
-          allowed_updates: ['message', 'callback_query', 'my_chat_member'], drop_pending_updates: true,
-        }))
-        await step('commands', () => tg.call('setMyCommands', { commands: [
-          { command: 'start', description: 'Головне меню' },
-          { command: 'list', description: 'Мої актори і відписка' },
-          { command: 'help', description: 'Як підписатися на актора' },
-        ] }))
-        await step('menu', () => tg.call('setChatMenuButton', { menu_button: { type: 'web_app', text: '🎭 Мої актори', web_app: { url: appUrl(env, url.origin) } } }))
-        await step('description', () => tg.call('setMyDescription', { description:
-          '🎭 Сповіщення про нові ролі ваших акторів з Lampa: нові фільми й серіали, анонси, релізи, дні народження.\n\n' +
-          'Натисніть «Почати», а потім у Lampa — «Мої актори» → «Підключити Telegram».' }))
-        await step('short', () => tg.call('setMyShortDescription', { short_description: 'Нові ролі ваших акторів з Lampa: релізи, анонси, дні народження.' }))
-        return json(results)
-      }
+      if (path === '/internal/setup' && req.method === 'POST') return json(await setupBot(env, url.origin))
       return json({ error: 'not_found' }, 404)
     }
 
