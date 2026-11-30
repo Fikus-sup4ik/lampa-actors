@@ -1,0 +1,1162 @@
+/*
+ * Lampa — тема оформления.
+ * Все правила ограничены body.lp-theme: при выключении темы в настройках
+ * интерфейс мгновенно возвращается к оригинальному виду.
+ * CSS-переменные не используются намеренно (старые браузеры ТВ, Chrome 38).
+ *
+ * Палитра:
+ *   фон            #101116
+ *   вторичный фон  #191B24
+ *   поверхности    #22242D
+ *   текст          #F2F2F5
+ *   вторичный      #A7A9B2
+ *   акцент         серебристый / белый
+ */
+
+/* ===================================================================== */
+/* База                                                                  */
+/* ===================================================================== */
+
+body.lp-theme {
+    background-color: #101116;
+    color: #F2F2F5;
+}
+
+body.lp-theme .background {
+    background-color: #101116;
+}
+
+body.lp-theme .background canvas,
+body.lp-theme .background img {
+    opacity: 0.55;
+}
+
+/* ===================================================================== */
+/* Верхняя панель                                                        */
+/* ===================================================================== */
+
+body.lp-theme .head__body {
+    background: linear-gradient(180deg, rgba(16, 17, 22, 0.92) 0%, rgba(16, 17, 22, 0.78) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 0.6em 2em rgba(0, 0, 0, 0.25);
+    padding-top: 0.55em;
+    padding-bottom: 0.55em;
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    body.lp-theme.lp-glass .head__body {
+        background: linear-gradient(180deg, rgba(25, 27, 36, 0.62) 0%, rgba(16, 17, 22, 0.48) 100%);
+        -webkit-backdrop-filter: blur(22px) saturate(140%);
+        backdrop-filter: blur(22px) saturate(140%);
+    }
+}
+
+body.lp-theme .head__title {
+    font-size: 1.25em;
+    font-weight: 400;
+    color: #A7A9B2;
+    letter-spacing: 0.01em;
+    margin-left: 0.6em;
+}
+
+/* на разделах из верхней навигации заголовок дублирует вкладку — прячем */
+body.lp-theme.lp-nav-on.lp-on-section .head__title {
+    visibility: hidden;
+}
+
+body.lp-theme .head__action {
+    color: #F2F2F5;
+    background-color: rgba(255, 255, 255, 0.05);
+    -webkit-transition: background-color 0.2s, color 0.2s, -webkit-transform 0.2s;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+body.lp-theme .head__action.focus,
+body.lp-theme .head__action.hover {
+    background-color: #F2F2F5;
+    color: #101116;
+    -webkit-transform: scale(1.06);
+    transform: scale(1.06);
+}
+
+body.lp-theme .head__time-now {
+    font-weight: 300;
+    color: #F2F2F5;
+}
+
+body.lp-theme .head__time-date,
+body.lp-theme .head__time-week {
+    color: #A7A9B2;
+}
+
+/* --- вкладки навигации --- */
+
+.lp-nav {
+    display: none;
+}
+
+body.lp-theme.lp-nav-on .lp-nav {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    margin-left: 0.4em;
+    padding: 0.25em;
+    border-radius: 3em;
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.lp-nav__item {
+    position: relative;
+    padding: 0.5em 1.2em;
+    margin-right: 0.15em;
+    border-radius: 3em;
+    font-size: 1.15em;
+    font-weight: 500;
+    line-height: 1.2;
+    color: #A7A9B2;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-transition: background-color 0.22s, color 0.22s, box-shadow 0.22s;
+    transition: background-color 0.22s, color 0.22s, box-shadow 0.22s;
+}
+
+.lp-nav__item:last-child {
+    margin-right: 0;
+}
+
+/* выбранный раздел: серебристая подложка + тонкая линия снизу */
+.lp-nav__item--active {
+    color: #F2F2F5;
+    background-color: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.lp-nav__item::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0.18em;
+    width: 1.2em;
+    height: 0.14em;
+    margin-left: -0.6em;
+    border-radius: 1em;
+    background: linear-gradient(90deg, #C9CCD4, #FFFFFF);
+    opacity: 0;
+    -webkit-transform: scaleX(0.3);
+    transform: scaleX(0.3);
+    -webkit-transition: opacity 0.25s, -webkit-transform 0.25s;
+    transition: opacity 0.25s, transform 0.25s;
+}
+
+.lp-nav__item--active::after {
+    opacity: 1;
+    -webkit-transform: scaleX(1);
+    transform: scaleX(1);
+}
+
+/* фокус с пульта / наведение мышью */
+.lp-nav__item.focus,
+.lp-nav__item.hover {
+    color: #101116;
+    background-color: #F2F2F5;
+    box-shadow: 0 0.3em 1.2em rgba(255, 255, 255, 0.12);
+}
+
+.lp-nav__item.focus::after,
+.lp-nav__item.hover::after {
+    background: #101116;
+}
+
+@media screen and (max-width: 767px) {
+    body.lp-theme.lp-nav-on .lp-nav {
+        margin-left: 0;
+        overflow: hidden;
+    }
+
+    .lp-nav__item {
+        padding: 0.45em 0.8em;
+        font-size: 1em;
+    }
+
+    body.lp-theme.lp-nav-on .head__title,
+    body.lp-theme.lp-nav-on .head__time {
+        display: none;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .lp-nav__item {
+        padding: 0.4em 0.6em;
+        font-size: 0.9em;
+    }
+}
+
+/* ===================================================================== */
+/* Боковое меню (остаётся доступным: «влево» с края экрана)              */
+/* ===================================================================== */
+
+body.lp-theme .wrap__left {
+    background: linear-gradient(90deg, rgba(16, 17, 22, 0.97) 0%, rgba(16, 17, 22, 0.9) 100%);
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+body.lp-theme .menu__item {
+    border-radius: 1em;
+    color: #A7A9B2;
+    -webkit-transition: background-color 0.2s, color 0.2s;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+body.lp-theme .menu__item.focus,
+body.lp-theme .menu__item.hover {
+    background-color: #F2F2F5;
+    color: #101116;
+}
+
+body.lp-theme .menu__split {
+    border-color: rgba(255, 255, 255, 0.06);
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* ===================================================================== */
+/* Кинематографический баннер                                            */
+/* ===================================================================== */
+
+.lp-hero {
+    display: none;
+}
+
+body.lp-theme .lp-screen {
+    position: relative;
+}
+
+body.lp-theme .lp-heroed > .lp-hero {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -4em; /* под стеклянную панель: .wrap__content имеет padding-top 4em */
+    height: 74vh;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-transition: opacity 0.5s ease, -webkit-transform 0.5s ease;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+body.lp-theme .lp-heroed > .scroll {
+    position: relative;
+    z-index: 1;
+}
+
+.lp-hero__layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #101116;
+    background-size: cover;
+    background-position: 50% 20%;
+    background-repeat: no-repeat;
+    opacity: 0;
+    -webkit-transform: scale(1.04);
+    transform: scale(1.04);
+    -webkit-transition: opacity 1.1s ease, -webkit-transform 8s linear;
+    transition: opacity 1.1s ease, transform 8s linear;
+    will-change: opacity;
+}
+
+.lp-hero__layer--on {
+    opacity: 1;
+    -webkit-transform: scale(1);
+    transform: scale(1);
+}
+
+/* затемнение: снизу в цвет фона, слева под текст, лёгкая виньетка сверху */
+.lp-hero__shade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background:
+        linear-gradient(0deg, #101116 0%, rgba(16, 17, 22, 0.86) 18%, rgba(16, 17, 22, 0.15) 55%, rgba(16, 17, 22, 0.35) 100%),
+        linear-gradient(90deg, rgba(16, 17, 22, 0.92) 0%, rgba(16, 17, 22, 0.55) 38%, rgba(16, 17, 22, 0) 70%);
+}
+
+.lp-hero__info {
+    position: absolute;
+    left: 2.5em;
+    bottom: 36%;
+    width: 46%;
+    max-width: 44em;
+    -webkit-transition: opacity 0.26s ease, -webkit-transform 0.26s ease;
+    transition: opacity 0.26s ease, transform 0.26s ease;
+}
+
+.lp-hero__info--out {
+    opacity: 0;
+    -webkit-transform: translateY(0.6em);
+    transform: translateY(0.6em);
+}
+
+.lp-hero__meta {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    font-size: 1.05em;
+    color: #A7A9B2;
+    letter-spacing: 0.02em;
+}
+
+.lp-hero__meta i {
+    display: inline-block;
+    width: 0.3em;
+    height: 0.3em;
+    margin: 0 0.7em;
+    border-radius: 50%;
+    background-color: rgba(167, 169, 178, 0.6);
+}
+
+.lp-hero__type {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 0.85em;
+    font-weight: 600;
+    color: #D9DBE1;
+}
+
+.lp-hero__rate b {
+    font-weight: 700;
+    color: #F2F2F5;
+    margin-right: 0.2em;
+}
+
+.lp-hero__title {
+    margin-top: 0.35em;
+    font-size: 3.6em;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: #F2F2F5;
+    text-shadow: 0 0.08em 0.6em rgba(0, 0, 0, 0.35);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.lp-hero__title--long {
+    font-size: 2.6em;
+    line-height: 1.1;
+}
+
+.lp-hero__descr {
+    margin-top: 0.8em;
+    font-size: 1.15em;
+    line-height: 1.5;
+    color: #C4C6CE;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.lp-hero__dots {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    margin-top: 1.3em;
+}
+
+.lp-hero__dots span {
+    width: 0.45em;
+    height: 0.45em;
+    margin-right: 0.5em;
+    border-radius: 1em;
+    background-color: rgba(255, 255, 255, 0.25);
+    -webkit-transition: width 0.4s ease, background-color 0.4s ease;
+    transition: width 0.4s ease, background-color 0.4s ease;
+}
+
+.lp-hero__dots span.active {
+    width: 1.8em;
+    background-color: #F2F2F5;
+}
+
+/* Подборки начинаются ниже баннера. Сдвиг сделан transform'ом (GPU), а не padding'ом —
+   так он не вызывает перерасчёт раскладки на телевизорах. */
+body.lp-theme .lp-heroed > .lp-screen__scroll > .scroll__content {
+    -webkit-transform: translate3d(0, 44vh, 0);
+    transform: translate3d(0, 44vh, 0);
+    -webkit-transition: -webkit-transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+body.lp-theme .lp-heroed--collapsed > .lp-screen__scroll > .scroll__content {
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+}
+
+/* при переходе к нижним подборкам баннер становится мягкой подсветкой фона */
+body.lp-theme .lp-heroed > .lp-hero--collapsed {
+    opacity: 0.28;
+    -webkit-transform: translate3d(0, -6vh, 0);
+    transform: translate3d(0, -6vh, 0);
+}
+
+body.lp-theme .lp-heroed > .lp-hero--collapsed .lp-hero__info {
+    opacity: 0;
+}
+
+/* без верхней маски у основного скролла: баннер и так даёт плавный переход */
+body.lp-theme .lp-heroed:not(.lp-heroed--collapsed) > .lp-screen__scroll.scroll--mask {
+    -webkit-mask-image: linear-gradient(to bottom, #fff 0%, #fff 92%, rgba(255, 255, 255, 0) 100%);
+    mask-image: linear-gradient(to bottom, #fff 0%, #fff 92%, rgba(255, 255, 255, 0) 100%);
+}
+
+@media screen and (max-width: 767px) {
+    body.lp-theme .lp-heroed > .lp-hero {
+        height: 62vh;
+    }
+
+    .lp-hero__info {
+        left: 1.5em;
+        right: 1.5em;
+        width: auto;
+        bottom: 38%;
+    }
+
+    .lp-hero__title {
+        font-size: 2.4em;
+    }
+
+    .lp-hero__title--long {
+        font-size: 1.9em;
+    }
+
+    .lp-hero__descr {
+        -webkit-line-clamp: 2;
+    }
+
+    body.lp-theme .lp-heroed > .lp-screen__scroll > .scroll__content {
+        -webkit-transform: translate3d(0, 34vh, 0);
+        transform: translate3d(0, 34vh, 0);
+    }
+}
+
+/* ===================================================================== */
+/* Подборки                                                              */
+/* ===================================================================== */
+
+body.lp-theme .items-line {
+    padding-bottom: 2.4em;
+}
+
+body.lp-theme .items-line__head {
+    margin-bottom: 1em;
+}
+
+body.lp-theme .items-line__title {
+    font-size: 1.55em;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    color: #F2F2F5;
+}
+
+body.lp-theme .items-line__more {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #A7A9B2;
+    -webkit-transition: background-color 0.2s, color 0.2s;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+body.lp-theme .items-line__more.focus,
+body.lp-theme .items-line__more.hover {
+    background-color: #F2F2F5;
+    color: #101116;
+}
+
+/* ===================================================================== */
+/* Карточки                                                              */
+/* ===================================================================== */
+
+/* Размеры в em — масштабируются вместе с настройкой «Размер интерфейса» Lampa.
+   Оригинальная ширина карточки 12.75em. */
+body.lp-theme .items-line .card:not(.card--wide):not(.card--collection):not(.card--category) {
+    width: 15em;
+    margin-right: 1.1em;
+}
+
+body.lp-theme.lp-cards--compact .items-line .card:not(.card--wide):not(.card--collection):not(.card--category) {
+    width: 13em;
+}
+
+body.lp-theme.lp-cards--large .items-line .card:not(.card--wide):not(.card--collection):not(.card--category) {
+    width: 16.5em;
+}
+
+/* «Новинки»: около 4 крупных постеров на экране, остальные — прокруткой.
+   Ширина экрана Lampa ≈ 84em (размер шрифта body пропорционален ширине окна),
+   полезная ширина подборки ≈ 79em: 4 × (17.5 + 1.3) = 75.2em — четыре постера и край пятого. */
+body.lp-theme .items-line.lp-line--new .card:not(.card--wide):not(.card--collection):not(.card--category) {
+    width: 17.5em;
+    margin-right: 1.3em;
+}
+
+body.lp-theme.lp-cards--large .items-line.lp-line--new .card:not(.card--wide):not(.card--collection):not(.card--category) {
+    width: 18.3em;
+}
+
+body.lp-theme .card__view {
+    border-radius: 1.1em;
+    -webkit-transition: -webkit-transform 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition: transform 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+}
+
+body.lp-theme .card__img {
+    border-radius: 1.1em;
+    background-color: #22242D;
+}
+
+/* лёгкая внутренняя рамка, чтобы постер не сливался с фоном */
+body.lp-theme .card--lp .card__view::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 1.1em;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    z-index: 1;
+    pointer-events: none;
+}
+
+body.lp-theme .card.focus .card__view,
+body.lp-theme .card.hover .card__view {
+    -webkit-transform: scale(1.06);
+    transform: scale(1.06);
+}
+
+/* оригинальная рамка фокуса Lampa — тоньше и мягче */
+body.lp-theme .card.focus .card__view::after,
+body.lp-theme .card.hover .card__view::after {
+    top: -0.3em;
+    left: -0.3em;
+    right: -0.3em;
+    bottom: -0.3em;
+    border: 0.18em solid rgba(242, 242, 245, 0.92);
+    border-radius: 1.35em;
+    box-shadow: 0 0 1.4em rgba(255, 255, 255, 0.12);
+}
+
+body.lp-theme .card.hover:not(.focus) .card__view::after {
+    border-color: rgba(242, 242, 245, 0.45);
+    box-shadow: none;
+}
+
+body.lp-theme .card__title {
+    margin-top: 0.15em;
+    font-size: 1.15em;
+    font-weight: 500;
+    line-height: 1.25;
+    color: #F2F2F5;
+    -webkit-line-clamp: 2;
+    max-height: 2.5em;
+}
+
+body.lp-theme .card__age {
+    margin-top: 0.35em;
+    font-size: 0.95em;
+    color: #A7A9B2;
+}
+
+body.lp-theme .card.focus .card__title {
+    color: #FFFFFF;
+}
+
+/* рейтинг: стеклянная плашка в левом нижнем углу постера */
+.card__lp-rate {
+    display: none;
+}
+
+body.lp-theme .card--lp .card__vote {
+    display: none;
+}
+
+body.lp-theme .card__lp-rate {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    align-items: center;
+    position: absolute;
+    left: 0.6em;
+    bottom: 0.6em;
+    z-index: 2;
+    padding: 0.28em 0.55em;
+    border-radius: 0.6em;
+    background-color: rgba(16, 17, 22, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.85em;
+    line-height: 1.1;
+    color: #F2F2F5;
+}
+
+body.lp-theme .card__lp-rate b {
+    margin-right: 0.35em;
+    font-size: 0.78em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #A7A9B2;
+}
+
+body.lp-theme .card__lp-rate--imdb b {
+    color: #E8E9ED;
+}
+
+body.lp-theme .card__lp-rate span {
+    font-weight: 600;
+}
+
+/* маркеры Lampa («смотрю», «продолжено» и т.п.) поднимаем над рейтингом */
+body.lp-theme .card--lp .card__marker {
+    bottom: 2.6em;
+}
+
+/* значок 4K */
+.card__lp-4k {
+    display: none;
+}
+
+.lp-badge-4k {
+    display: inline-block;
+    padding: 0.2em 0.45em;
+    border-radius: 0.4em;
+    background: linear-gradient(135deg, #FFFFFF 0%, #C9CCD4 100%);
+    color: #101116;
+    font-size: 0.75em;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+}
+
+body.lp-theme .card__lp-4k {
+    display: block;
+    position: absolute;
+    right: 0.6em;
+    top: 0.6em;
+    z-index: 2;
+}
+
+body.lp-theme .card__quality {
+    border-radius: 0.5em;
+    background-color: rgba(16, 17, 22, 0.78);
+    color: #F2F2F5;
+}
+
+body.lp-theme .card__icons-inner {
+    background-color: rgba(16, 17, 22, 0.7);
+}
+
+/* широкие промо-карточки Lampa */
+body.lp-theme .card--wide .card__view {
+    border-radius: 1.1em;
+}
+
+body.lp-theme .card__promo {
+    background: linear-gradient(0deg, rgba(16, 17, 22, 0.92) 0%, rgba(16, 17, 22, 0) 100%);
+}
+
+/* ===================================================================== */
+/* Страница фильма                                                       */
+/* ===================================================================== */
+
+body.lp-theme .full-start__background {
+    opacity: 0;
+    -webkit-transition: opacity 0.8s ease;
+    transition: opacity 0.8s ease;
+}
+
+body.lp-theme .full-start__background.loaded {
+    opacity: 0.62;
+}
+
+body.lp-theme .lp-full::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -4em;
+    right: 0;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, rgba(16, 17, 22, 0.95) 0%, rgba(16, 17, 22, 0.75) 40%, rgba(16, 17, 22, 0.2) 100%),
+        linear-gradient(0deg, #101116 0%, rgba(16, 17, 22, 0) 45%);
+}
+
+body.lp-theme .lp-full > * {
+    position: relative;
+    z-index: 1;
+}
+
+body.lp-theme .lp-full > .full-start__background {
+    position: absolute;
+    z-index: 0;
+}
+
+body.lp-theme .full-start-new__poster {
+    border-radius: 1.3em;
+    overflow: hidden;
+    box-shadow: 0 1.5em 3.5em rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+body.lp-theme .full-start-new__img {
+    border-radius: 1.3em;
+}
+
+body.lp-theme .full-start-new__head {
+    color: #A7A9B2;
+    letter-spacing: 0.04em;
+}
+
+body.lp-theme .full-start-new__title {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+    color: #F2F2F5;
+}
+
+body.lp-theme .full-start-new__tagline {
+    color: #C4C6CE;
+    font-style: italic;
+    font-weight: 300;
+}
+
+body.lp-theme .full-start-new__details {
+    color: #A7A9B2;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+body.lp-theme .full-start__rate {
+    border-radius: 0.6em;
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+body.lp-theme .full-start__rate > div:first-child {
+    background-color: transparent;
+    font-weight: 700;
+    color: #F2F2F5;
+}
+
+body.lp-theme .full-start__pg,
+body.lp-theme .full-start__status {
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #D9DBE1;
+}
+
+body.lp-theme .full-start-new__reactions {
+    opacity: 0.8;
+}
+
+/* кнопки: стеклянные «таблетки», фокус — белый */
+body.lp-theme .full-start__button {
+    border-radius: 3em;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #F2F2F5;
+    -webkit-transition: background-color 0.2s, color 0.2s, -webkit-transform 0.2s;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+body.lp-theme .full-start__button.focus,
+body.lp-theme .full-start__button.hover {
+    background-color: #F2F2F5;
+    border-color: #F2F2F5;
+    color: #101116;
+    -webkit-transform: scale(1.04);
+    transform: scale(1.04);
+}
+
+body.lp-theme .full-start__button.button--play,
+body.lp-theme .full-start__button.button--priority {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(201, 204, 212, 0.12) 100%);
+    border-color: rgba(255, 255, 255, 0.2);
+    font-weight: 600;
+}
+
+body.lp-theme .full-start__button.button--play.focus,
+body.lp-theme .full-start__button.button--play.hover,
+body.lp-theme .full-start__button.button--priority.focus,
+body.lp-theme .full-start__button.button--priority.hover {
+    background: #F2F2F5;
+    color: #101116;
+}
+
+.lp-btn-more {
+    display: none !important;
+}
+
+body.lp-theme .lp-btn-more {
+    display: -webkit-box !important;
+    display: -webkit-flex !important;
+    display: flex !important;
+}
+
+body.lp-theme .lp-btn-more svg {
+    width: 1.6em;
+    height: 1.6em;
+}
+
+/* актёры и съёмочная группа (оригинальный ряд Lampa) */
+body.lp-theme .full-person__photo {
+    border-radius: 50%;
+    background-color: #22242D;
+}
+
+body.lp-theme .full-person.focus .full-person__photo,
+body.lp-theme .full-person.hover .full-person__photo {
+    box-shadow: 0 0 0 0.18em #F2F2F5;
+}
+
+body.lp-theme .full-person__role {
+    color: #A7A9B2;
+}
+
+body.lp-theme .full-descr__text {
+    line-height: 1.55;
+    color: #D9DBE1;
+}
+
+/* ===================================================================== */
+/* Окно «Подробнее»                                                      */
+/* ===================================================================== */
+
+.lp-details__row {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    padding: 0.85em 1em;
+    border-radius: 0.9em;
+    -webkit-transition: background-color 0.18s;
+    transition: background-color 0.18s;
+}
+
+.lp-details__row + .lp-details__row {
+    margin-top: 0.15em;
+}
+
+.lp-details__row.focus,
+.lp-details__row.hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.lp-details__label {
+    width: 34%;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    padding-right: 1em;
+    color: #A7A9B2;
+}
+
+.lp-details__value {
+    -webkit-box-flex: 1;
+    -webkit-flex-grow: 1;
+    flex-grow: 1;
+    min-width: 0;
+    color: #F2F2F5;
+    line-height: 1.4;
+}
+
+.lp-details__rates {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+}
+
+.lp-details__rate {
+    margin: 0 0.6em 0.3em 0;
+    padding: 0.2em 0.6em;
+    border-radius: 0.5em;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.lp-details__rate b {
+    color: #A7A9B2;
+    font-size: 0.85em;
+}
+
+.lp-details__head {
+    margin: 1.4em 1em 0.8em;
+    font-size: 1.2em;
+    font-weight: 600;
+    color: #F2F2F5;
+}
+
+.lp-details__cast {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    padding: 0 0.5em;
+}
+
+.lp-person {
+    width: 7.6em;
+    margin: 0 0.4em 0.8em;
+    padding: 0.5em;
+    border-radius: 1em;
+    text-align: center;
+    -webkit-transition: background-color 0.18s;
+    transition: background-color 0.18s;
+}
+
+.lp-person.focus,
+.lp-person.hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.lp-person__photo {
+    width: 5.6em;
+    height: 5.6em;
+    margin: 0 auto;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: #22242D;
+}
+
+.lp-person__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.lp-person__photo--empty {
+    line-height: 5.6em;
+    font-size: 1em;
+    font-weight: 700;
+    color: #A7A9B2;
+}
+
+.lp-person.focus .lp-person__photo {
+    box-shadow: 0 0 0 0.16em #F2F2F5;
+}
+
+.lp-person__name {
+    margin-top: 0.5em;
+    font-size: 0.95em;
+    line-height: 1.25;
+    color: #F2F2F5;
+}
+
+.lp-person__role {
+    margin-top: 0.2em;
+    font-size: 0.8em;
+    line-height: 1.2;
+    color: #A7A9B2;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* ===================================================================== */
+/* Окна, списки выбора, настройки — графит и стекло                      */
+/* ===================================================================== */
+
+body.lp-theme .selectbox__content,
+body.lp-theme .settings__content,
+body.lp-theme .settings-input__content,
+body.lp-theme .modal__content {
+    background-color: #191B24;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    body.lp-theme.lp-glass .selectbox__content,
+    body.lp-theme.lp-glass .settings__content,
+    body.lp-theme.lp-glass .modal__content {
+        background-color: rgba(25, 27, 36, 0.86);
+        -webkit-backdrop-filter: blur(24px);
+        backdrop-filter: blur(24px);
+    }
+}
+
+body.lp-theme .modal__title,
+body.lp-theme .selectbox__title,
+body.lp-theme .settings__title {
+    font-weight: 600;
+    color: #F2F2F5;
+}
+
+body.lp-theme .selectbox-item,
+body.lp-theme .settings-folder,
+body.lp-theme .settings-param {
+    border-radius: 0.9em;
+    -webkit-transition: background-color 0.18s, color 0.18s;
+    transition: background-color 0.18s, color 0.18s;
+}
+
+body.lp-theme .selectbox-item.focus,
+body.lp-theme .selectbox-item.hover,
+body.lp-theme .settings-folder.focus,
+body.lp-theme .settings-folder.hover,
+body.lp-theme .settings-param.focus,
+body.lp-theme .settings-param.hover {
+    background-color: #F2F2F5;
+    color: #101116;
+}
+
+body.lp-theme .selectbox-item__subtitle,
+body.lp-theme .settings-param__descr {
+    color: #A7A9B2;
+}
+
+body.lp-theme .selectbox-item.focus .selectbox-item__subtitle,
+body.lp-theme .settings-param.focus .settings-param__descr {
+    color: #4A4C55;
+    opacity: 0.9;
+}
+
+body.lp-theme .settings-folder.focus .settings-folder__icon svg,
+body.lp-theme .settings-folder.focus .settings-folder__icon img {
+    color: #101116;
+}
+
+body.lp-theme .simple-button {
+    border-radius: 3em;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+body.lp-theme .simple-button.focus,
+body.lp-theme .simple-button.hover {
+    background-color: #F2F2F5;
+    color: #101116;
+}
+
+/* поиск */
+body.lp-theme .search-source,
+body.lp-theme .search__input,
+body.lp-theme .search-box__input {
+    border-radius: 3em;
+}
+
+body.lp-theme .search-source.focus,
+body.lp-theme .search-source.hover,
+body.lp-theme .search-history-key.focus {
+    background-color: #F2F2F5;
+    color: #101116;
+}
+
+body.lp-theme .simple-keyboard .hg-button {
+    border-radius: 0.6em;
+    background-color: #22242D;
+}
+
+body.lp-theme .simple-keyboard .hg-button.focus {
+    background-color: #F2F2F5;
+    color: #101116;
+}
+
+/* уведомления */
+body.lp-theme .noty__body {
+    border-radius: 1em;
+    background-color: #22242D;
+    color: #F2F2F5;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ===================================================================== */
+/* Плеер: только цвет. Разметка, логика, кнопки и функции — оригинальные */
+/* ===================================================================== */
+
+body.lp-theme .player-panel__body {
+    background: linear-gradient(0deg, rgba(16, 17, 22, 0.88) 0%, rgba(16, 17, 22, 0.55) 60%, rgba(16, 17, 22, 0) 100%);
+}
+
+body.lp-theme .player-panel__timeline {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+body.lp-theme .player-panel__peding {
+    background-color: rgba(255, 255, 255, 0.28);
+}
+
+body.lp-theme .player-panel__position {
+    background: linear-gradient(90deg, #C9CCD4 0%, #FFFFFF 100%);
+}
+
+body.lp-theme .player-panel__time {
+    background-color: rgba(25, 27, 36, 0.9);
+    color: #F2F2F5;
+}
+
+body.lp-theme .player-panel .button.focus,
+body.lp-theme .player-panel .button.hover {
+    background-color: #F2F2F5;
+    color: #101116;
+}
+
+body.lp-theme .player-info__body {
+    background: linear-gradient(180deg, rgba(16, 17, 22, 0.8) 0%, rgba(16, 17, 22, 0) 100%);
+}
+
+/* ===================================================================== */
+/* Производительность: выключенные анимации Lampa выключают и наши       */
+/* ===================================================================== */
+
+body.lp-noanim .lp-nav__item,
+body.lp-noanim .lp-nav__item::after,
+body.lp-noanim .lp-hero,
+body.lp-noanim .lp-hero__layer,
+body.lp-noanim .lp-hero__info,
+body.lp-noanim .lp-hero__dots span,
+body.lp-noanim.lp-theme .card__view,
+body.lp-noanim.lp-theme .full-start__button,
+body.lp-noanim.lp-theme .head__action,
+body.lp-noanim.lp-theme .lp-heroed > .lp-screen__scroll > .scroll__content {
+    -webkit-transition: none !important;
+    transition: none !important;
+}
+
+body.lp-noanim .lp-hero__layer {
+    -webkit-transform: none;
+    transform: none;
+}
+
+/* облегчённая версия Lampa: без увеличения и медленного «наезда» фона */
+body.light--version.lp-theme .card.focus .card__view {
+    -webkit-transform: none;
+    transform: none;
+}
+
+body.light--version .lp-hero__layer {
+    -webkit-transition: opacity 0.6s ease;
+    transition: opacity 0.6s ease;
+    -webkit-transform: none;
+    transform: none;
+}
