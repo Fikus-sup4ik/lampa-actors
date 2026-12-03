@@ -148,7 +148,7 @@ export function ActorPage(object) {
                 '</div>' +
             '</div>'
         )
-        html.find('.actors-hero__dept').text(department(person.known_for_department) + '  ·  v3')
+        html.find('.actors-hero__dept').text(department(person.known_for_department) + '  ·  v4')
         html.find('.actors-hero__name').text(person.name)
         if (orig) html.find('.actors-hero__orig').text(orig)
         else html.find('.actors-hero__orig').remove()
@@ -269,47 +269,70 @@ export function ActorPage(object) {
         return el
     }
 
+    var FAMILY_WAIT = 20000 // далі не чекаємо: показуємо, що є, або прибираємо рядок
+
     function loadFamily(slot) {
-        wikidata.personInfo(personId, function (info) {
-            if (!screen.alive()) return
-            wd = info
-            if (!info) return slot.remove()
-            paintMeta()
-            // кнопку «Нагороди» додаємо лише коли вони є (прихована кнопка заважала б навігації)
-            if (info.awards.length && buttons.pick && !buttons.awards) {
-                buttons.awards = button('🏆', t('actors_awards') + ' · ' + info.awards.length, openAwards)
-                buttons.pick.after(buttons.awards)
-            }
-            var fam = info.family
-            if (!fam.length) {
+        var fam = null
+        var rendered = false
+        var render = function () {
+            if (rendered || !screen.alive()) return
+            rendered = true
+            clearTimeout(safety)
+            if (!fam || !fam.length) {
                 slot.remove()
-                return screen.refresh()
-            }
-            screen.refresh()
-            // фото родичів, що мають сторінку в TMDB. Якщо TMDB id з Wikidata не прийшов
-            // (запит до query.wikidata.org впав) — шукаємо людину в TMDB за точним ім'ям
-            var left = 0
-            var done = function () {
-                if (--left > 0 || !screen.alive()) return
+            } else {
                 slot.removeClass('actors-row--loading')
                 row(t('actors_row_family'), fam, familyTile, null, slot)
-                screen.refresh()
             }
-            left = 1
-            fam.forEach(function (m) {
-                left++
-                if (m.tmdb) {
-                    tmdb.person(m.tmdb, function (p) {
-                        if (p && p.profile_path) m.profile_path = p.profile_path
-                        if (p && p.name) m.name = p.name
-                        if (p && !m.gender) m.gender = tmdbGender(p.gender)
-                        done()
-                    }, done)
-                } else {
-                    resolveByName(m, function () { done() })
+            screen.refresh()
+        }
+        // запасний вихід: якщо якийсь запит на ТВ так і не відповів — рядок не висить вічно на «…»
+        var safety = setTimeout(render, FAMILY_WAIT)
+
+        wikidata.personInfo(personId, function (info) {
+            if (!screen.alive() || rendered) return
+            try {
+                wd = info
+                if (!info) return render()
+                paintMeta()
+                // кнопку «Нагороди» додаємо лише коли вони є (прихована кнопка заважала б навігації)
+                if (info.awards.length && buttons.pick && !buttons.awards) {
+                    buttons.awards = button('🏆', t('actors_awards') + ' · ' + info.awards.length, openAwards)
+                    buttons.pick.after(buttons.awards)
+                    screen.refresh()
                 }
-            })
-            done()
+                fam = info.family
+                if (!fam.length) return render()
+                // фото родичів, що мають сторінку в TMDB. Якщо TMDB id з Wikidata не прийшов
+                // (запит до query.wikidata.org впав) — шукаємо людину в TMDB за точним ім'ям
+                var left = 1
+                var done = function () {
+                    if (--left <= 0) render()
+                }
+                fam.forEach(function (m) {
+                    left++
+                    var once = false
+                    var step = function () {
+                        if (once) return
+                        once = true
+                        done()
+                    }
+                    if (m.tmdb) {
+                        tmdb.person(m.tmdb, function (p) {
+                            if (p && p.profile_path) m.profile_path = p.profile_path
+                            if (p && p.name) m.name = p.name
+                            if (p && !m.gender) m.gender = tmdbGender(p.gender)
+                            step()
+                        }, step)
+                    } else {
+                        resolveByName(m, step)
+                    }
+                })
+                done()
+            } catch (e) {
+                fam = null
+                render()
+            }
         })
     }
 

@@ -23,20 +23,36 @@ var FAMILY = [
 ]
 var AWARDS_MAX = 40
 
+// Відповідь гарантовано приходить рівно один раз: на деяких ТВ запит «висне» без onerror/ontimeout,
+// тому є власний таймер
 function xhr(url, headers, ok, err) {
+    var finished = false
+    var timer
+    var finish = function (fn, arg) {
+        if (finished) return
+        finished = true
+        clearTimeout(timer)
+        try { fn(arg) } catch (e) { if (fn !== err) err() }
+    }
+    timer = setTimeout(function () {
+        finish(err)
+        try { x.abort() } catch (e) {}
+    }, 12000)
     try {
         var x = new XMLHttpRequest()
         x.open('GET', url, true)
-        x.timeout = 15000
+        try { x.timeout = 11000 } catch (e) {}
         for (var h in headers) x.setRequestHeader(h, headers[h])
         x.onload = function () {
-            if (x.status !== 200) return err()
-            try { ok(JSON.parse(x.responseText)) } catch (e) { err() }
+            if (x.status !== 200) return finish(err)
+            var json
+            try { json = JSON.parse(x.responseText) } catch (e) { return finish(err) }
+            finish(ok, json)
         }
-        x.onerror = x.ontimeout = function () { err() }
+        x.onerror = x.ontimeout = x.onabort = function () { finish(err) }
         x.send()
     } catch (e) {
-        err()
+        finish(err)
     }
 }
 
@@ -150,12 +166,23 @@ export function sortAwards(names) {
 // ---------- кеш ----------
 
 function cacheGet(id) {
-    var all = Lampa.Storage.get(CACHE_KEY, '{}') || {}
-    var e = all[id + ':' + langCode()]
-    return e && Date.now() - e.t < CACHE_DAYS * 864e5 ? e.d : null
+    try {
+        var all = Lampa.Storage.get(CACHE_KEY, '{}') || {}
+        var e = all[id + ':' + langCode()]
+        return e && e.d && Date.now() - e.t < CACHE_DAYS * 864e5 ? e.d : null
+    } catch (err) {
+        return null
+    }
 }
 
+// кеш необов'язковий: переповнене сховище на ТВ не повинне ламати показ
 function cachePut(id, data) {
+    try {
+        cacheWrite(id, data)
+    } catch (e) {}
+}
+
+function cacheWrite(id, data) {
     var all = Lampa.Storage.get(CACHE_KEY, '{}') || {}
     all[id + ':' + langCode()] = { t: Date.now(), d: data }
     var keys = Object.keys(all)

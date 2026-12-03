@@ -2470,7 +2470,7 @@
     function init$5(icon) {
       Lampa.SettingsApi.addComponent({
         component: COMPONENT,
-        name: t('actors_settings') + ' · v3',
+        name: t('actors_settings') + ' · v4',
         icon: icon
       });
       Lampa.SettingsApi.addParam({
@@ -4109,26 +4109,51 @@
     // порядок показу: пара, діти, батьки, брати/сестри
     var FAMILY = [['P26', 'spouse'], ['P451', 'partner'], ['P40', 'child'], ['P22', 'father'], ['P25', 'mother'], ['P3373', 'sibling']];
     var AWARDS_MAX = 40;
+
+    // Відповідь гарантовано приходить рівно один раз: на деяких ТВ запит «висне» без onerror/ontimeout,
+    // тому є власний таймер
     function xhr(url, headers, ok, err) {
+      var finished = false;
+      var timer;
+      var finish = function finish(fn, arg) {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        try {
+          fn(arg);
+        } catch (e) {
+          if (fn !== err) err();
+        }
+      };
+      timer = setTimeout(function () {
+        finish(err);
+        try {
+          x.abort();
+        } catch (e) {}
+      }, 12000);
       try {
         var x = new XMLHttpRequest();
         x.open('GET', url, true);
-        x.timeout = 15000;
+        try {
+          x.timeout = 11000;
+        } catch (e) {}
         for (var h in headers) x.setRequestHeader(h, headers[h]);
         x.onload = function () {
-          if (x.status !== 200) return err();
+          if (x.status !== 200) return finish(err);
+          var json;
           try {
-            ok(JSON.parse(x.responseText));
+            json = JSON.parse(x.responseText);
           } catch (e) {
-            err();
+            return finish(err);
           }
+          finish(ok, json);
         };
-        x.onerror = x.ontimeout = function () {
-          err();
+        x.onerror = x.ontimeout = x.onabort = function () {
+          finish(err);
         };
         x.send();
       } catch (e) {
-        err();
+        finish(err);
       }
     }
     function api(params, ok, err) {
@@ -4276,11 +4301,22 @@
     // ---------- кеш ----------
 
     function cacheGet(id) {
-      var all = Lampa.Storage.get(CACHE_KEY, '{}') || {};
-      var e = all[id + ':' + langCode()];
-      return e && Date.now() - e.t < CACHE_DAYS * 864e5 ? e.d : null;
+      try {
+        var all = Lampa.Storage.get(CACHE_KEY, '{}') || {};
+        var e = all[id + ':' + langCode()];
+        return e && e.d && Date.now() - e.t < CACHE_DAYS * 864e5 ? e.d : null;
+      } catch (err) {
+        return null;
+      }
     }
+
+    // кеш необов'язковий: переповнене сховище на ТВ не повинне ламати показ
     function cachePut(id, data) {
+      try {
+        cacheWrite(id, data);
+      } catch (e) {}
+    }
+    function cacheWrite(id, data) {
       var all = Lampa.Storage.get(CACHE_KEY, '{}') || {};
       all[id + ':' + langCode()] = {
         t: Date.now(),
@@ -4520,7 +4556,7 @@
         // ім'я англійською (з англомовного запиту TMDB), якщо відрізняється від локалізованого
         var orig = person$1.name_en && person$1.name_en !== person$1.name ? person$1.name_en : '';
         var html = $('<div class="actors-hero">' + '<div class="actors-hero__bg"></div>' + '<div class="actors-hero__body">' + '<div class="actors-hero__photo"><img src="./img/actor.svg" /></div>' + '<div class="actors-hero__info">' + '<div class="actors-hero__dept"></div>' + '<div class="actors-hero__name"></div>' + '<div class="actors-hero__orig"></div>' + '<div class="actors-hero__meta"></div>' + '<div class="actors-hero__bio"></div>' + '<div class="actors-hero__chips"></div>' + '<div class="actors-hero__buttons"></div>' + '</div>' + '</div>' + '</div>');
-        html.find('.actors-hero__dept').text(department(person$1.known_for_department) + '  ·  v3');
+        html.find('.actors-hero__dept').text(department(person$1.known_for_department) + '  ·  v4');
         html.find('.actors-hero__name').text(person$1.name);
         if (orig) html.find('.actors-hero__orig').text(orig);else html.find('.actors-hero__orig').remove();
         metaEl = html.find('.actors-hero__meta');
@@ -4677,49 +4713,69 @@
         });
         return el;
       }
+      var FAMILY_WAIT = 20000; // далі не чекаємо: показуємо, що є, або прибираємо рядок
+
       function loadFamily(slot) {
-        personInfo(personId, function (info) {
-          if (!screen.alive()) return;
-          wd = info;
-          if (!info) return slot.remove();
-          paintMeta();
-          // кнопку «Нагороди» додаємо лише коли вони є (прихована кнопка заважала б навігації)
-          if (info.awards.length && buttons.pick && !buttons.awards) {
-            buttons.awards = button('🏆', t('actors_awards') + ' · ' + info.awards.length, openAwards);
-            buttons.pick.after(buttons.awards);
-          }
-          var fam = info.family;
-          if (!fam.length) {
+        var fam = null;
+        var rendered = false;
+        var render = function render() {
+          if (rendered || !screen.alive()) return;
+          rendered = true;
+          clearTimeout(safety);
+          if (!fam || !fam.length) {
             slot.remove();
-            return screen.refresh();
-          }
-          screen.refresh();
-          // фото родичів, що мають сторінку в TMDB. Якщо TMDB id з Wikidata не прийшов
-          // (запит до query.wikidata.org впав) — шукаємо людину в TMDB за точним ім'ям
-          var left = 0;
-          var done = function done() {
-            if (--left > 0 || !screen.alive()) return;
+          } else {
             slot.removeClass('actors-row--loading');
             row(t('actors_row_family'), fam, familyTile, null, slot);
-            screen.refresh();
-          };
-          left = 1;
-          fam.forEach(function (m) {
-            left++;
-            if (m.tmdb) {
-              person(m.tmdb, function (p) {
-                if (p && p.profile_path) m.profile_path = p.profile_path;
-                if (p && p.name) m.name = p.name;
-                if (p && !m.gender) m.gender = tmdbGender(p.gender);
-                done();
-              }, done);
-            } else {
-              resolveByName(m, function () {
-                done();
-              });
+          }
+          screen.refresh();
+        };
+        // запасний вихід: якщо якийсь запит на ТВ так і не відповів — рядок не висить вічно на «…»
+        var safety = setTimeout(render, FAMILY_WAIT);
+        personInfo(personId, function (info) {
+          if (!screen.alive() || rendered) return;
+          try {
+            wd = info;
+            if (!info) return render();
+            paintMeta();
+            // кнопку «Нагороди» додаємо лише коли вони є (прихована кнопка заважала б навігації)
+            if (info.awards.length && buttons.pick && !buttons.awards) {
+              buttons.awards = button('🏆', t('actors_awards') + ' · ' + info.awards.length, openAwards);
+              buttons.pick.after(buttons.awards);
+              screen.refresh();
             }
-          });
-          done();
+            fam = info.family;
+            if (!fam.length) return render();
+            // фото родичів, що мають сторінку в TMDB. Якщо TMDB id з Wikidata не прийшов
+            // (запит до query.wikidata.org впав) — шукаємо людину в TMDB за точним ім'ям
+            var left = 1;
+            var done = function done() {
+              if (--left <= 0) render();
+            };
+            fam.forEach(function (m) {
+              left++;
+              var once = false;
+              var step = function step() {
+                if (once) return;
+                once = true;
+                done();
+              };
+              if (m.tmdb) {
+                person(m.tmdb, function (p) {
+                  if (p && p.profile_path) m.profile_path = p.profile_path;
+                  if (p && p.name) m.name = p.name;
+                  if (p && !m.gender) m.gender = tmdbGender(p.gender);
+                  step();
+                }, step);
+              } else {
+                resolveByName(m, step);
+              }
+            });
+            done();
+          } catch (e) {
+            fam = null;
+            render();
+          }
         });
       }
 
