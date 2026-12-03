@@ -24,7 +24,7 @@ function reopen() {
 }
 
 export function init(icon) {
-    Lampa.SettingsApi.addComponent({ component: COMPONENT, name: t('actors_settings'), icon: icon })
+    Lampa.SettingsApi.addComponent({ component: COMPONENT, name: t('actors_settings') + ' · v3', icon: icon })
 
     Lampa.SettingsApi.addParam({
         component: COMPONENT,

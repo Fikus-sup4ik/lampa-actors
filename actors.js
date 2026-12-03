@@ -2470,7 +2470,7 @@
     function init$5(icon) {
       Lampa.SettingsApi.addComponent({
         component: COMPONENT,
-        name: t('actors_settings'),
+        name: t('actors_settings') + ' · v3',
         icon: icon
       });
       Lampa.SettingsApi.addParam({
@@ -4520,7 +4520,7 @@
         // ім'я англійською (з англомовного запиту TMDB), якщо відрізняється від локалізованого
         var orig = person$1.name_en && person$1.name_en !== person$1.name ? person$1.name_en : '';
         var html = $('<div class="actors-hero">' + '<div class="actors-hero__bg"></div>' + '<div class="actors-hero__body">' + '<div class="actors-hero__photo"><img src="./img/actor.svg" /></div>' + '<div class="actors-hero__info">' + '<div class="actors-hero__dept"></div>' + '<div class="actors-hero__name"></div>' + '<div class="actors-hero__orig"></div>' + '<div class="actors-hero__meta"></div>' + '<div class="actors-hero__bio"></div>' + '<div class="actors-hero__chips"></div>' + '<div class="actors-hero__buttons"></div>' + '</div>' + '</div>' + '</div>');
-        html.find('.actors-hero__dept').text(department(person$1.known_for_department));
+        html.find('.actors-hero__dept').text(department(person$1.known_for_department) + '  ·  v3');
         html.find('.actors-hero__name').text(person$1.name);
         if (orig) html.find('.actors-hero__orig').text(orig);else html.find('.actors-hero__orig').remove();
         metaEl = html.find('.actors-hero__meta');

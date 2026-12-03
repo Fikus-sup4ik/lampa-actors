@@ -148,7 +148,7 @@ export function ActorPage(object) {
                 '</div>' +
             '</div>'
         )
-        html.find('.actors-hero__dept').text(department(person.known_for_department))
+        html.find('.actors-hero__dept').text(department(person.known_for_department) + '  ·  v3')
         html.find('.actors-hero__name').text(person.name)
         if (orig) html.find('.actors-hero__orig').text(orig)
         else html.find('.actors-hero__orig').remove()
