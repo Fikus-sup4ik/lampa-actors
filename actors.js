@@ -883,6 +883,16 @@
         en: 'By year',
         ru: 'По годам'
       },
+      actors_chrono_year: {
+        uk: 'Рік',
+        en: 'Year',
+        ru: 'Год'
+      },
+      actors_chrono_all_years: {
+        uk: 'Усі роки',
+        en: 'All years',
+        ru: 'Все годы'
+      },
       actors_chrono_age: {
         uk: 'вік',
         en: 'age',
@@ -3693,9 +3703,56 @@
       var cast = [];
       var type = 'all';
       var rows = [];
-      var typeBtn;
+      var typeBtn, yearBtn;
+      var year = object.year ? String(object.year) : ''; // '' — усі роки
+
       function typeLabel() {
         typeBtn.text(t('actors_filter_type') + ': ' + t('actors_filter_' + type));
+      }
+      function yearLabel() {
+        yearBtn.text(t('actors_chrono_year') + ': ' + (year === 'soon' ? t('actors_chrono_soon') : year || t('actors_chrono_all_years')));
+      }
+      function now() {
+        return new Date().toISOString().slice(0, 10);
+      }
+      function birthYear() {
+        return person.birthday ? parseInt(person.birthday.slice(0, 4), 10) : 0;
+      }
+      function ageText(y) {
+        var a = person.deathday && y > person.deathday.slice(0, 4) ? 0 : ageInYear(person.birthday, y);
+        return a ? t('actors_chrono_age') + ' ' + a : '';
+      }
+
+      // список років із кількістю робіт — OK показує тільки вибраний рік
+      function pickYear() {
+        var back = Lampa.Controller.enabled().name;
+        var groups = groupByYear(cast, type, now(), birthYear());
+        var items = [{
+          title: t('actors_chrono_all_years'),
+          value: '',
+          selected: !year
+        }];
+        groups.forEach(function (g) {
+          items.push({
+            title: g.year === 'soon' ? '🔜 ' + t('actors_chrono_soon') : g.year,
+            subtitle: [g.items.length + ' ' + t('actors_chip_works'), g.year === 'soon' ? '' : ageText(g.year)].filter(Boolean).join(' · '),
+            value: g.year,
+            selected: g.year === year
+          });
+        });
+        Lampa.Select.show({
+          title: t('actors_chrono_year'),
+          items: items,
+          onSelect: function onSelect(it) {
+            year = it.value;
+            yearLabel();
+            Lampa.Controller.toggle(back);
+            draw();
+          },
+          onBack: function onBack() {
+            Lampa.Controller.toggle(back);
+          }
+        });
       }
       function row(title, sub, items) {
         var wrap = $('<div class="actors-row"><div class="actors-row__head"><div class="actors-row__title"></div><div class="actors-row__count"></div></div></div>');
@@ -3729,13 +3786,16 @@
         });
         rows = [];
         screen.clear();
-        var groups = groupByYear(cast, type, new Date().toISOString().slice(0, 10), person.birthday ? parseInt(person.birthday.slice(0, 4), 10) : 0);
+        var all = groupByYear(cast, type, now(), birthYear());
+        var lastYear = all.length ? all[all.length - 1].year : '';
+        var groups = year ? all.filter(function (g) {
+          return g.year === year;
+        }) : all;
         if (!groups.length) screen.empty(t('actors_nothing'));
-        var lastYear = groups.length ? groups[groups.length - 1].year : '';
         groups.forEach(function (g) {
           if (g.year === 'soon') return row('🔜 ' + t('actors_chrono_soon'), g.items.length, g.items);
-          var a = person.deathday && g.year > person.deathday.slice(0, 4) ? 0 : ageInYear(person.birthday, g.year);
-          var title = g.year + (a ? '  ·  ' + t('actors_chrono_age') + ' ' + a : '') + (g.year === lastYear ? '  ·  ' + t('actors_debut') : '');
+          var a = ageText(g.year);
+          var title = g.year + (a ? '  ·  ' + a : '') + (g.year === lastYear && lastYear !== 'soon' ? '  ·  ' + t('actors_debut') : '');
           row(title, g.items.length, g.items);
         });
         screen.refresh();
@@ -3754,6 +3814,13 @@
           onSelect: function onSelect(it) {
             type = it.value;
             typeLabel();
+            // рік міг зникнути після зміни типу — тоді показуємо всі
+            if (year && !groupByYear(cast, type, now(), birthYear()).some(function (g) {
+              return g.year === year;
+            })) {
+              year = '';
+              yearLabel();
+            }
             Lampa.Controller.toggle(back);
             draw();
           },
@@ -3763,6 +3830,8 @@
         });
       });
       typeLabel();
+      yearBtn = screen.button('', pickYear);
+      yearLabel();
       this.create = function () {
         self.activity.loader(true);
         credits(person.id, function (c) {
@@ -4031,7 +4100,7 @@
 
     var API = 'https://www.wikidata.org/w/api.php';
     var SPARQL = 'https://query.wikidata.org/sparql';
-    var CACHE_KEY = 'actors_wd';
+    var CACHE_KEY = 'actors_wd2';
     var CACHE_DAYS = 7;
     var CACHE_MAX = 80;
     var MALE = 'Q6581097';
@@ -4297,9 +4366,11 @@
               qid: qid,
               family: parsed.family.slice(0, 30).map(function (f) {
                 var r = rel[f.qid] || {};
+                var en = labels[f.qid] && labels[f.qid].labels && labels[f.qid].labels.en;
                 return {
                   qid: f.qid,
                   name: name(f.qid),
+                  name_en: en ? en.value : '',
                   kind: f.kind,
                   gender: r.gender || '',
                   tmdb: r.tmdb || 0,
@@ -4554,6 +4625,35 @@
         var years = m.from ? m.from + '–' + (m.to || '') : '';
         return t(relationKey(m)) + (years ? ' · ' + years : '');
       }
+
+      // TMDB: 1 — жінка, 2 — чоловік
+      function tmdbGender(g) {
+        return g === 1 ? 'f' : g === 2 ? 'm' : '';
+      }
+      function normName(n) {
+        return String(n || '').toLowerCase().replace(/[^a-zа-яіїєґё0-9]+/gi, ' ').trim();
+      }
+
+      // TMDB-людина з тим самим ім'ям (англійською або мовою інтерфейсу); ok(true/false)
+      function resolveByName(m, ok) {
+        var names = [normName(m.name_en), normName(m.name)].filter(Boolean);
+        var q = m.name_en || m.name;
+        if (!q) return ok(false);
+        searchPeople(q, function (list) {
+          var hit = null;
+          for (var i = 0; i < list.length && !hit; i++) {
+            if (names.indexOf(normName(list[i].name)) >= 0 || names.indexOf(normName(list[i].original_name)) >= 0) hit = list[i];
+          }
+          if (hit) {
+            m.tmdb = hit.id;
+            if (hit.profile_path) m.profile_path = hit.profile_path;
+            if (!m.gender) m.gender = tmdbGender(hit.gender);
+          }
+          ok(!!hit);
+        }, function () {
+          ok(false);
+        });
+      }
       function familyTile(m) {
         var el = actorTile({
           name: m.name,
@@ -4562,11 +4662,18 @@
           sub: relSub(m)
         });
         if (!m.tmdb) el.addClass('actors-tile--plain');
-        el.on('hover:enter', function () {
-          if (m.tmdb) Lampa.Router.call('actor', {
+        var open = function open() {
+          Lampa.Router.call('actor', {
             id: m.tmdb,
             name: m.name
-          });else Lampa.Noty.show(m.name + ': ' + t('actors_rel_not_actor'));
+          });
+        };
+        el.on('hover:enter', function () {
+          if (m.tmdb) return open();
+          // ще раз спробувати знайти в TMDB (мережа могла бути недоступна під час завантаження)
+          resolveByName(m, function (found) {
+            if (found) open();else Lampa.Noty.show(m.name + ': ' + t('actors_rel_not_actor'));
+          });
         });
         return el;
       }
@@ -4587,7 +4694,8 @@
             return screen.refresh();
           }
           screen.refresh();
-          // фото родичів, що мають сторінку в TMDB
+          // фото родичів, що мають сторінку в TMDB. Якщо TMDB id з Wikidata не прийшов
+          // (запит до query.wikidata.org впав) — шукаємо людину в TMDB за точним ім'ям
           var left = 0;
           var done = function done() {
             if (--left > 0 || !screen.alive()) return;
@@ -4597,13 +4705,19 @@
           };
           left = 1;
           fam.forEach(function (m) {
-            if (!m.tmdb) return;
             left++;
-            person(m.tmdb, function (p) {
-              if (p && p.profile_path) m.profile_path = p.profile_path;
-              if (p && p.name) m.name = p.name;
-              done();
-            }, done);
+            if (m.tmdb) {
+              person(m.tmdb, function (p) {
+                if (p && p.profile_path) m.profile_path = p.profile_path;
+                if (p && p.name) m.name = p.name;
+                if (p && !m.gender) m.gender = tmdbGender(p.gender);
+                done();
+              }, done);
+            } else {
+              resolveByName(m, function () {
+                done();
+              });
+            }
           });
           done();
         });

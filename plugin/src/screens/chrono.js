@@ -57,10 +57,54 @@ export function Chrono(object) {
     var cast = []
     var type = 'all'
     var rows = []
-    var typeBtn
+    var typeBtn, yearBtn
+    var year = object.year ? String(object.year) : '' // '' — усі роки
 
     function typeLabel() {
         typeBtn.text(t('actors_filter_type') + ': ' + t('actors_filter_' + type))
+    }
+
+    function yearLabel() {
+        yearBtn.text(t('actors_chrono_year') + ': ' + (year === 'soon' ? t('actors_chrono_soon') : year || t('actors_chrono_all_years')))
+    }
+
+    function now() {
+        return new Date().toISOString().slice(0, 10)
+    }
+
+    function birthYear() {
+        return person.birthday ? parseInt(person.birthday.slice(0, 4), 10) : 0
+    }
+
+    function ageText(y) {
+        var a = person.deathday && y > person.deathday.slice(0, 4) ? 0 : ageInYear(person.birthday, y)
+        return a ? t('actors_chrono_age') + ' ' + a : ''
+    }
+
+    // список років із кількістю робіт — OK показує тільки вибраний рік
+    function pickYear() {
+        var back = Lampa.Controller.enabled().name
+        var groups = groupByYear(cast, type, now(), birthYear())
+        var items = [{ title: t('actors_chrono_all_years'), value: '', selected: !year }]
+        groups.forEach(function (g) {
+            items.push({
+                title: g.year === 'soon' ? '🔜 ' + t('actors_chrono_soon') : g.year,
+                subtitle: [g.items.length + ' ' + t('actors_chip_works'), g.year === 'soon' ? '' : ageText(g.year)].filter(Boolean).join(' · '),
+                value: g.year,
+                selected: g.year === year
+            })
+        })
+        Lampa.Select.show({
+            title: t('actors_chrono_year'),
+            items: items,
+            onSelect: function (it) {
+                year = it.value
+                yearLabel()
+                Lampa.Controller.toggle(back)
+                draw()
+            },
+            onBack: function () { Lampa.Controller.toggle(back) }
+        })
     }
 
     function row(title, sub, items) {
@@ -88,13 +132,14 @@ export function Chrono(object) {
         rows.forEach(function (r) { r.destroy() })
         rows = []
         screen.clear()
-        var groups = groupByYear(cast, type, new Date().toISOString().slice(0, 10), person.birthday ? parseInt(person.birthday.slice(0, 4), 10) : 0)
+        var all = groupByYear(cast, type, now(), birthYear())
+        var lastYear = all.length ? all[all.length - 1].year : ''
+        var groups = year ? all.filter(function (g) { return g.year === year }) : all
         if (!groups.length) screen.empty(t('actors_nothing'))
-        var lastYear = groups.length ? groups[groups.length - 1].year : ''
         groups.forEach(function (g) {
             if (g.year === 'soon') return row('🔜 ' + t('actors_chrono_soon'), g.items.length, g.items)
-            var a = person.deathday && g.year > person.deathday.slice(0, 4) ? 0 : ageInYear(person.birthday, g.year)
-            var title = g.year + (a ? '  ·  ' + t('actors_chrono_age') + ' ' + a : '') + (g.year === lastYear ? '  ·  ' + t('actors_debut') : '')
+            var a = ageText(g.year)
+            var title = g.year + (a ? '  ·  ' + a : '') + (g.year === lastYear && lastYear !== 'soon' ? '  ·  ' + t('actors_debut') : '')
             row(title, g.items.length, g.items)
         })
         screen.refresh()
@@ -108,6 +153,11 @@ export function Chrono(object) {
             onSelect: function (it) {
                 type = it.value
                 typeLabel()
+                // рік міг зникнути після зміни типу — тоді показуємо всі
+                if (year && !groupByYear(cast, type, now(), birthYear()).some(function (g) { return g.year === year })) {
+                    year = ''
+                    yearLabel()
+                }
                 Lampa.Controller.toggle(back)
                 draw()
             },
@@ -115,6 +165,8 @@ export function Chrono(object) {
         })
     })
     typeLabel()
+    yearBtn = screen.button('', pickYear)
+    yearLabel()
 
     this.create = function () {
         self.activity.loader(true)

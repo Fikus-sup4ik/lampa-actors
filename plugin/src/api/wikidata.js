@@ -6,7 +6,7 @@ import { langCode } from '../lang'
 
 var API = 'https://www.wikidata.org/w/api.php'
 var SPARQL = 'https://query.wikidata.org/sparql'
-var CACHE_KEY = 'actors_wd'
+var CACHE_KEY = 'actors_wd2'
 var CACHE_DAYS = 7
 var CACHE_MAX = 80
 var MALE = 'Q6581097'
@@ -212,7 +212,8 @@ export function personInfo(tmdbId, ok) {
                     qid: qid,
                     family: parsed.family.slice(0, 30).map(function (f) {
                         var r = rel[f.qid] || {}
-                        return { qid: f.qid, name: name(f.qid), kind: f.kind, gender: r.gender || '', tmdb: r.tmdb || 0, from: f.from, to: f.to }
+                        var en = labels[f.qid] && labels[f.qid].labels && labels[f.qid].labels.en
+                        return { qid: f.qid, name: name(f.qid), name_en: en ? en.value : '', kind: f.kind, gender: r.gender || '', tmdb: r.tmdb || 0, from: f.from, to: f.to }
                     }).filter(function (f) { return f.name && !/^Q\d+$/.test(f.name) }),
                     awards: sortAwards(parsed.awards.map(name).filter(Boolean)),
                     countries: parsed.countries.map(name).filter(Boolean),

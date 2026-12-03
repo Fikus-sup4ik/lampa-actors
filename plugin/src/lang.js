@@ -181,6 +181,8 @@ var STRINGS = {
     actors_awards_none:      { uk: 'Нагород у Wikidata не знайдено', en: 'No awards found in Wikidata', ru: 'Наград в Wikidata не найдено' },
     actors_height_cm:        { uk: 'см', en: 'cm', ru: 'см' },
     actors_chrono:           { uk: 'По роках', en: 'By year', ru: 'По годам' },
+    actors_chrono_year:      { uk: 'Рік', en: 'Year', ru: 'Год' },
+    actors_chrono_all_years: { uk: 'Усі роки', en: 'All years', ru: 'Все годы' },
     actors_chrono_age:       { uk: 'вік', en: 'age', ru: 'возраст' },
     actors_chrono_soon:      { uk: 'Скоро', en: 'Coming soon', ru: 'Скоро' },
     actors_pick:             { uk: 'Що подивитися', en: 'What to watch', ru: 'Что посмотреть' },

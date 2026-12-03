@@ -226,12 +226,45 @@ export function ActorPage(object) {
         return t(wikidata.relationKey(m)) + (years ? ' · ' + years : '')
     }
 
+    // TMDB: 1 — жінка, 2 — чоловік
+    function tmdbGender(g) {
+        return g === 1 ? 'f' : g === 2 ? 'm' : ''
+    }
+
+    function normName(n) {
+        return String(n || '').toLowerCase().replace(/[^a-zа-яіїєґё0-9]+/gi, ' ').trim()
+    }
+
+    // TMDB-людина з тим самим ім'ям (англійською або мовою інтерфейсу); ok(true/false)
+    function resolveByName(m, ok) {
+        var names = [normName(m.name_en), normName(m.name)].filter(Boolean)
+        var q = m.name_en || m.name
+        if (!q) return ok(false)
+        tmdb.searchPeople(q, function (list) {
+            var hit = null
+            for (var i = 0; i < list.length && !hit; i++) {
+                if (names.indexOf(normName(list[i].name)) >= 0 || names.indexOf(normName(list[i].original_name)) >= 0) hit = list[i]
+            }
+            if (hit) {
+                m.tmdb = hit.id
+                if (hit.profile_path) m.profile_path = hit.profile_path
+                if (!m.gender) m.gender = tmdbGender(hit.gender)
+            }
+            ok(!!hit)
+        }, function () { ok(false) })
+    }
+
     function familyTile(m) {
         var el = actorTile({ name: m.name, profile_path: m.profile_path || '' }, { sub: relSub(m) })
         if (!m.tmdb) el.addClass('actors-tile--plain')
+        var open = function () { Lampa.Router.call('actor', { id: m.tmdb, name: m.name }) }
         el.on('hover:enter', function () {
-            if (m.tmdb) Lampa.Router.call('actor', { id: m.tmdb, name: m.name })
-            else Lampa.Noty.show(m.name + ': ' + t('actors_rel_not_actor'))
+            if (m.tmdb) return open()
+            // ще раз спробувати знайти в TMDB (мережа могла бути недоступна під час завантаження)
+            resolveByName(m, function (found) {
+                if (found) open()
+                else Lampa.Noty.show(m.name + ': ' + t('actors_rel_not_actor'))
+            })
         })
         return el
     }
@@ -253,7 +286,8 @@ export function ActorPage(object) {
                 return screen.refresh()
             }
             screen.refresh()
-            // фото родичів, що мають сторінку в TMDB
+            // фото родичів, що мають сторінку в TMDB. Якщо TMDB id з Wikidata не прийшов
+            // (запит до query.wikidata.org впав) — шукаємо людину в TMDB за точним ім'ям
             var left = 0
             var done = function () {
                 if (--left > 0 || !screen.alive()) return
@@ -263,13 +297,17 @@ export function ActorPage(object) {
             }
             left = 1
             fam.forEach(function (m) {
-                if (!m.tmdb) return
                 left++
-                tmdb.person(m.tmdb, function (p) {
-                    if (p && p.profile_path) m.profile_path = p.profile_path
-                    if (p && p.name) m.name = p.name
-                    done()
-                }, done)
+                if (m.tmdb) {
+                    tmdb.person(m.tmdb, function (p) {
+                        if (p && p.profile_path) m.profile_path = p.profile_path
+                        if (p && p.name) m.name = p.name
+                        if (p && !m.gender) m.gender = tmdbGender(p.gender)
+                        done()
+                    }, done)
+                } else {
+                    resolveByName(m, function () { done() })
+                }
             })
             done()
         })
