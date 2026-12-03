@@ -7,6 +7,7 @@ import { TopActors } from './screens/top'
 import { ActorStats } from './screens/stats'
 import { Filmography } from './screens/filmography'
 import { CommonFilms, pickSecond, pickTwo } from './screens/common'
+import { Chrono } from './screens/chrono'
 import * as seen from './seen'
 import * as mainRows from './main_rows'
 import * as backup from './backup'
@@ -21,6 +22,7 @@ export function init() {
     Lampa.Component.add('actors_stats', ActorStats)
     Lampa.Component.add('actors_filmography', Filmography)
     Lampa.Component.add('actors_common', CommonFilms)
+    Lampa.Component.add('actors_chrono', Chrono)
 
     addAction(function (p) {
         return {

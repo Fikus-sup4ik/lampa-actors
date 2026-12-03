@@ -3,8 +3,9 @@
 import * as store from '../store'
 import * as tmdb from '../api/tmdb'
 import * as seen from '../seen'
+import * as wikidata from '../api/wikidata'
 import { stats, isNoise, rankCostars } from '../filmography'
-import { t, tmdbLang } from '../lang'
+import { t, tmdbLang, langCode } from '../lang'
 import { createScreen, workTile, actorTile } from '../ui/screen'
 import { openRating, notifyToggle } from '../ui/actions'
 import { pickSecond } from './common'
@@ -35,7 +36,7 @@ function formatDate(str) {
     }
 }
 
-function age(birthday, deathday) {
+export function age(birthday, deathday) {
     if (!birthday) return 0
     var end = deathday ? new Date(deathday) : new Date()
     var b = new Date(birthday)
@@ -44,8 +45,8 @@ function age(birthday, deathday) {
     return a > 0 && a < 130 ? a : 0
 }
 
-function yearsWord(n) {
-    var code = Lampa.Storage.get('language', 'uk')
+export function yearsWord(n) {
+    var code = langCode()
     if (code === 'en') return n === 1 ? 'year' : 'years'
     var m10 = n % 10, m100 = n % 100
     var forms = code === 'ru' ? ['год', 'года', 'лет'] : ['рік', 'роки', 'років']
@@ -68,6 +69,9 @@ export function ActorPage(object) {
     var rows = [] // горизонтальні Lampa.Scroll — знищуємо в destroy
     var buttons = {}
     var backdrop = ''
+    var wd = null // дані Wikidata (родина, нагороди…), приходять у фоні
+    var metaEl = null
+    var metaBase = []
 
     screen.toolbar.addClass('hide')
     screen.root.addClass('actors-page')
@@ -148,7 +152,9 @@ export function ActorPage(object) {
         html.find('.actors-hero__name').text(person.name)
         if (orig) html.find('.actors-hero__orig').text(orig)
         else html.find('.actors-hero__orig').remove()
-        html.find('.actors-hero__meta').text(meta.join('   ·   '))
+        metaEl = html.find('.actors-hero__meta')
+        metaBase = meta
+        paintMeta()
         if (person.biography) html.find('.actors-hero__bio').text(person.biography)
         else html.find('.actors-hero__bio').remove()
         var chipBox = html.find('.actors-hero__chips')
@@ -176,6 +182,9 @@ export function ActorPage(object) {
         box.append(button('🎛', t('actors_filters'), function () {
             Lampa.Activity.push({ url: '', title: person.name + ' — ' + t('actors_filmography'), component: 'actors_filmography', person: personRef(), page: 1 })
         }))
+        box.append(button('📅', t('actors_chrono'), openChrono))
+        box.append(button('🎲', t('actors_pick'), pickWatch))
+        buttons.pick = box.children().last()
         box.append(button('👥', t('actors_common'), function () { pickSecond(personRef()) }))
         if (Lampa.Component.get('actors_native_actor')) {
             box.append(button('↩', t('actors_classic'), function () {
@@ -184,6 +193,132 @@ export function ActorPage(object) {
         }
         paintButtons()
         return html
+    }
+
+    // ---------- Wikidata: країна, зріст, нагороди, родина ----------
+
+    function paintMeta() {
+        if (!metaEl) return
+        var m = metaBase.slice()
+        if (wd && wd.countries.length) m.push('🌍 ' + wd.countries.join(', '))
+        if (wd && wd.height) m.push('📏 ' + wd.height + ' ' + t('actors_height_cm'))
+        metaEl.text(m.join('   ·   '))
+    }
+
+    // список нагород — у бічному меню Lampa (Select): гортається пультом, Back закриває
+    function openAwards() {
+        var list = wikidata.sortAwards((wd && wd.awards) || [])
+        var back = Lampa.Controller.enabled().name
+        var close = function () { Lampa.Controller.toggle(back) }
+        var items = list.map(function (a) { return { title: (wikidata.isMajorAward(a) ? '🏆 ' : '🎖 ') + a } })
+        if (!items.length) items.push({ title: t('actors_awards_none') })
+        items.push({ title: t('actors_wd_source'), subtitle: '' })
+        Lampa.Select.show({
+            title: t('actors_awards') + ' (' + list.length + ')',
+            items: items,
+            onSelect: close,
+            onBack: close
+        })
+    }
+
+    function relSub(m) {
+        var years = m.from ? m.from + '–' + (m.to || '') : ''
+        return t(wikidata.relationKey(m)) + (years ? ' · ' + years : '')
+    }
+
+    function familyTile(m) {
+        var el = actorTile({ name: m.name, profile_path: m.profile_path || '' }, { sub: relSub(m) })
+        if (!m.tmdb) el.addClass('actors-tile--plain')
+        el.on('hover:enter', function () {
+            if (m.tmdb) Lampa.Router.call('actor', { id: m.tmdb, name: m.name })
+            else Lampa.Noty.show(m.name + ': ' + t('actors_rel_not_actor'))
+        })
+        return el
+    }
+
+    function loadFamily(slot) {
+        wikidata.personInfo(personId, function (info) {
+            if (!screen.alive()) return
+            wd = info
+            if (!info) return slot.remove()
+            paintMeta()
+            // кнопку «Нагороди» додаємо лише коли вони є (прихована кнопка заважала б навігації)
+            if (info.awards.length && buttons.pick && !buttons.awards) {
+                buttons.awards = button('🏆', t('actors_awards') + ' · ' + info.awards.length, openAwards)
+                buttons.pick.after(buttons.awards)
+            }
+            var fam = info.family
+            if (!fam.length) {
+                slot.remove()
+                return screen.refresh()
+            }
+            screen.refresh()
+            // фото родичів, що мають сторінку в TMDB
+            var left = 0
+            var done = function () {
+                if (--left > 0 || !screen.alive()) return
+                slot.removeClass('actors-row--loading')
+                row(t('actors_row_family'), fam, familyTile, null, slot)
+                screen.refresh()
+            }
+            left = 1
+            fam.forEach(function (m) {
+                if (!m.tmdb) return
+                left++
+                tmdb.person(m.tmdb, function (p) {
+                    if (p && p.profile_path) m.profile_path = p.profile_path
+                    if (p && p.name) m.name = p.name
+                    done()
+                }, done)
+            })
+            done()
+        })
+    }
+
+    // ---------- «Що подивитися»: найкраще непереглянуте ----------
+
+    function pickWatch() {
+        var back = Lampa.Controller.enabled().name
+        var now = today()
+        var pool = cast.filter(function (c) {
+            return !isNoise(c) && dateOf(c) && dateOf(c) <= now && !seen.isSeen(c) && (c.vote_count || 0) >= 50
+        }).sort(function (a, b) {
+            return (b.vote_average || 0) * Math.log(b.vote_count || 1) - (a.vote_average || 0) * Math.log(a.vote_count || 1)
+        }).slice(0, 12)
+        var restore = function () { Lampa.Controller.toggle(back) }
+        if (!pool.length) return Lampa.Noty.show(t('actors_pick_none'))
+        var shown = []
+        var show = function () {
+            var rest = pool.filter(function (c) { return shown.indexOf(c) < 0 })
+            if (!rest.length) { shown = []; rest = pool }
+            var c = rest[Math.floor(Math.random() * rest.length)]
+            shown.push(c)
+            var y = dateOf(c).slice(0, 4)
+            var items = [{ title: '▶ ' + (c.title || c.name) + ' (' + y + ')', subtitle: [c.media_type === 'tv' ? t('actors_filter_tv') : t('actors_filter_movie'), c.vote_average ? '⭐ ' + (Math.round(c.vote_average * 10) / 10) : '', c.character || ''].filter(Boolean).join(' · '), action: 'open' }]
+            if (pool.length > 1) items.push({ title: '🎲 ' + t('actors_pick_again'), action: 'again' })
+            Lampa.Select.show({
+                title: t('actors_pick_title'),
+                items: items,
+                onSelect: function (it) {
+                    if (it.action === 'again') return show()
+                    restore()
+                    Lampa.Router.call('full', {
+                        id: c.id, name: c.name, title: c.title, original_title: c.original_title,
+                        original_name: c.original_name || (c.media_type === 'tv' ? (c.name || ' ') : undefined),
+                        poster_path: c.poster_path, source: 'tmdb'
+                    })
+                },
+                onBack: restore
+            })
+        }
+        show()
+    }
+
+    function openChrono() {
+        Lampa.Activity.push({
+            url: '', title: person.name + ' — ' + t('actors_chrono'), component: 'actors_chrono',
+            person: { id: personId, name: person.name, birthday: person.birthday || '', deathday: person.deathday || '' }, page: 1
+        })
     }
 
     // ---------- рядки ----------
@@ -335,6 +470,13 @@ export function ActorPage(object) {
         })
 
         row(t('actors_row_known'), known.slice(0, 20), function (c) { return credit(c) })
+
+        // «Родина» з Wikidata — у фоні; рядок з'явиться, якщо дані є
+        var familySlot = $('<div class="actors-row actors-row--loading"><div class="actors-row__head"><div class="actors-row__title"></div></div><div class="actors-row__loading"></div></div>')
+        familySlot.find('.actors-row__title').text(t('actors_row_family'))
+        familySlot.find('.actors-row__loading').text('…')
+        screen.body.append(familySlot)
+        loadFamily(familySlot)
 
         // місце під «Часто знімається з» — заповнюється у фоні, сторінка не чекає
         var costarSlot = $('<div class="actors-row actors-row--loading"><div class="actors-row__head"><div class="actors-row__title"></div></div><div class="actors-row__loading"></div></div>')

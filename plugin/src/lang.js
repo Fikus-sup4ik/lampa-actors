@@ -156,11 +156,48 @@ var STRINGS = {
     actors_import:           { uk: 'Імпорт підписок (JSON)', en: 'Import subscriptions (JSON)', ru: 'Импорт подписок (JSON)' },
     actors_import_done:      { uk: 'Імпортовано підписок:', en: 'Subscriptions imported:', ru: 'Импортировано подписок:' },
     actors_import_error:     { uk: 'Невірний JSON', en: 'Invalid JSON', ru: 'Неверный JSON' },
-    actors_device:           { uk: 'ID пристрою', en: 'Device ID', ru: 'ID устройства' }
+    actors_device:           { uk: 'ID пристрою', en: 'Device ID', ru: 'ID устройства' },
+    actors_row_family:       { uk: 'Родина', en: 'Family', ru: 'Семья' },
+    actors_rel_husband:      { uk: 'Чоловік', en: 'Husband', ru: 'Муж' },
+    actors_rel_wife:         { uk: 'Дружина', en: 'Wife', ru: 'Жена' },
+    actors_rel_spouse:       { uk: 'Подружжя', en: 'Spouse', ru: 'Супруг(а)' },
+    actors_rel_husband_ex:   { uk: 'Колишній чоловік', en: 'Ex-husband', ru: 'Бывший муж' },
+    actors_rel_wife_ex:      { uk: 'Колишня дружина', en: 'Ex-wife', ru: 'Бывшая жена' },
+    actors_rel_spouse_ex:    { uk: 'Колишнє подружжя', en: 'Ex-spouse', ru: 'Бывший супруг' },
+    actors_rel_partner_m:    { uk: 'Партнер', en: 'Partner', ru: 'Партнёр' },
+    actors_rel_partner_f:    { uk: 'Партнерка', en: 'Partner', ru: 'Партнёрша' },
+    actors_rel_partner_m_ex: { uk: 'Колишній партнер', en: 'Ex-partner', ru: 'Бывший партнёр' },
+    actors_rel_partner_f_ex: { uk: 'Колишня партнерка', en: 'Ex-partner', ru: 'Бывшая партнёрша' },
+    actors_rel_son:          { uk: 'Син', en: 'Son', ru: 'Сын' },
+    actors_rel_daughter:     { uk: 'Донька', en: 'Daughter', ru: 'Дочь' },
+    actors_rel_child:        { uk: 'Дитина', en: 'Child', ru: 'Ребёнок' },
+    actors_rel_father:       { uk: 'Батько', en: 'Father', ru: 'Отец' },
+    actors_rel_mother:       { uk: 'Мати', en: 'Mother', ru: 'Мать' },
+    actors_rel_brother:      { uk: 'Брат', en: 'Brother', ru: 'Брат' },
+    actors_rel_sister:       { uk: 'Сестра', en: 'Sister', ru: 'Сестра' },
+    actors_rel_sibling:      { uk: 'Брат / сестра', en: 'Sibling', ru: 'Брат / сестра' },
+    actors_rel_not_actor:    { uk: 'Сторінки в TMDB немає', en: 'No TMDB page', ru: 'Страницы в TMDB нет' },
+    actors_awards:           { uk: 'Нагороди', en: 'Awards', ru: 'Награды' },
+    actors_awards_none:      { uk: 'Нагород у Wikidata не знайдено', en: 'No awards found in Wikidata', ru: 'Наград в Wikidata не найдено' },
+    actors_height_cm:        { uk: 'см', en: 'cm', ru: 'см' },
+    actors_chrono:           { uk: 'По роках', en: 'By year', ru: 'По годам' },
+    actors_chrono_age:       { uk: 'вік', en: 'age', ru: 'возраст' },
+    actors_chrono_soon:      { uk: 'Скоро', en: 'Coming soon', ru: 'Скоро' },
+    actors_pick:             { uk: 'Що подивитися', en: 'What to watch', ru: 'Что посмотреть' },
+    actors_pick_title:       { uk: 'Раджу подивитися', en: 'I suggest watching', ru: 'Советую посмотреть' },
+    actors_pick_none:        { uk: 'Ви вже бачили все найкраще з цим актором 👏', en: 'You have seen all the best with this actor 👏', ru: 'Вы уже видели всё лучшее с этим актёром 👏' },
+    actors_pick_open:        { uk: 'Відкрити', en: 'Open', ru: 'Открыть' },
+    actors_pick_again:       { uk: 'Інший варіант', en: 'Another one', ru: 'Другой вариант' },
+    actors_debut:            { uk: 'Дебют', en: 'Debut', ru: 'Дебют' },
+    actors_wd_source:        { uk: 'Дані: Wikidata', en: 'Data: Wikidata', ru: 'Данные: Wikidata' }
 }
 
 // Мова плагіна: за замовчуванням українська (незалежно від мови Lampa);
 // у налаштуваннях можна вибрати «як у Lampa», English чи російську
+export function langCode() {
+    return code()
+}
+
 function code() {
     if (!(window.Lampa && Lampa.Storage)) return 'uk'
     var own = Lampa.Storage.get('actors_lang', 'uk')

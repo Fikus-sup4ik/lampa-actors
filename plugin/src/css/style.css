@@ -169,3 +169,6 @@
 .actors-search--empty .actors-search__text { opacity: 0.55; }
 .actors-search.focus, .actors-search.hover { background: #fff; color: #000; }
 .actors-badge--sub { right: 0.8em; background: #43a047; color: #fff; }
+
+/* родич без сторінки в TMDB */
+.actors-tile--plain .actors-tile__photo { opacity: 0.55; }

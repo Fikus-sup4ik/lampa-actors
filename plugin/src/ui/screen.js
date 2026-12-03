@@ -16,6 +16,34 @@ export function createScreen(component, object) {
     root.append(toolbar).append(body)
     scroll.append(root)
 
+    // Navigator переходить лише на елементи, що стоять точно над/під поточним.
+    // Якщо таких немає (напр. крайня ліва картка під кнопками, зсунутими вправо) — шукаємо
+    // найближчий елемент у сусідньому ряду самі. dir: -1 вгору, 1 вниз.
+    function jump(dir) {
+        var cur = last && document.body.contains(last) ? last : root.find('.selector.focus')[0]
+        if (!cur) return false
+        var c = cur.getBoundingClientRect()
+        var cx = c.left + c.width / 2
+        var best = null, bestRow = 0, bestDx = 0
+        root.find('.selector').each(function () {
+            if (this === cur) return
+            var r = this.getBoundingClientRect()
+            if (!r.width || !r.height) return
+            var dy = dir < 0 ? c.top - r.bottom : r.top - c.bottom
+            if (dy < -2) return // не в тому напрямку
+            var row = Math.round(dir < 0 ? -r.bottom : r.top)
+            var dx = Math.abs(r.left + r.width / 2 - cx)
+            if (!best || row < bestRow || (row === bestRow && dx < bestDx)) {
+                best = this
+                bestRow = row
+                bestDx = dx
+            }
+        })
+        if (!best) return false
+        Lampa.Controller.collectionFocus(best, scroll.render())
+        return true
+    }
+
     var screen = {
         scroll: scroll,
         root: root,
@@ -79,9 +107,12 @@ export function createScreen(component, object) {
                 right: function () { Navigator.move('right') },
                 up: function () {
                     if (Navigator.canmove('up')) Navigator.move('up')
-                    else Lampa.Controller.toggle('head')
+                    else if (!jump(-1)) Lampa.Controller.toggle('head')
                 },
-                down: function () { if (Navigator.canmove('down')) Navigator.move('down') },
+                down: function () {
+                    if (Navigator.canmove('down')) Navigator.move('down')
+                    else jump(1)
+                },
                 back: function () { Lampa.Activity.backward() }
             })
             Lampa.Controller.toggle('content')

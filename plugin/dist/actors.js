@@ -1,7 +1,7 @@
 /* Lampa Actors plugin v1.0.0 */
 (function () {
 
-    var css = ".actors-screen { padding: 1.5em 1.5em 3em; }\r\n.actors-toolbar { display: flex; flex-wrap: wrap; margin-bottom: 1.2em; }\r\n.actors-btn {\r\n    padding: 0.6em 1.2em; margin: 0 0.8em 0.8em 0; border-radius: 1em;\r\n    background: rgba(255,255,255,0.1); font-size: 1.1em; line-height: 1.3;\r\n}\r\n.actors-btn.focus, .actors-btn.hover { background: #fff; color: #000; }\r\n.actors-btn--active { background: rgba(255,255,255,0.3); }\r\n.actors-empty { padding: 3em 1em; font-size: 1.3em; opacity: 0.7; text-align: center; }\r\n.actors-section-title { font-size: 1.5em; font-weight: 600; margin: 1em 0 0.6em; }\r\n\r\n.actors-grid { display: flex; flex-wrap: wrap; }\r\n.actors-tile {\r\n    position: relative; width: 11em; margin: 0 1.2em 1.6em 0;\r\n    border-radius: 1em; padding: 0.4em; box-sizing: border-box;\r\n}\r\n.actors-tile__photo {\r\n    width: 100%; padding-bottom: 127%; position: relative; border-radius: 0.8em;\r\n    overflow: hidden; background: rgba(255,255,255,0.06);\r\n}\r\n.actors-tile__photo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\r\n.actors-tile__name { margin-top: 0.6em; font-size: 1.1em; font-weight: 600; line-height: 1.25; }\r\n.actors-tile__sub { font-size: 0.9em; opacity: 0.6; margin-top: 0.2em; min-height: 1.1em; }\r\n.actors-tile.focus, .actors-tile.hover { background: rgba(255,255,255,0.12); }\r\n.actors-tile.focus .actors-tile__photo { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-tile--favorite .actors-tile__photo { box-shadow: 0 0 0 0.2em #f5c518; }\r\n\r\n.actors-badge {\r\n    position: absolute; top: 0.8em; padding: 0.15em 0.5em; border-radius: 0.5em;\r\n    font-size: 0.9em; font-weight: 700; line-height: 1.3;\r\n}\r\n.actors-badge--fav { left: 0.8em; background: #f5c518; color: #000; }\r\n.actors-badge--new { right: 0.8em; background: #e53935; color: #fff; }\r\n.actors-badge--rank { left: 0.8em; background: rgba(0,0,0,0.7); color: #fff; }\r\n.actors-badge--vote { right: 0.8em; background: rgba(0,0,0,0.75); color: #fff; }\r\n.actors-badge--seen { left: 0.8em; background: #43a047; color: #fff; }\r\n.actors-badge--label { left: 0.8em; top: auto; bottom: 4.6em; background: #1e88e5; color: #fff; }\r\n\r\n.actors-work {\r\n    position: relative; width: 10em; margin: 0 1.2em 1.6em 0; padding: 0.4em;\r\n    border-radius: 1em; box-sizing: border-box;\r\n}\r\n.actors-work__poster {\r\n    width: 100%; padding-bottom: 150%; position: relative; border-radius: 0.8em;\r\n    overflow: hidden; background: rgba(255,255,255,0.06);\r\n}\r\n.actors-work__poster img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\r\n.actors-work__title { margin-top: 0.6em; font-size: 1em; font-weight: 600; line-height: 1.25; }\r\n.actors-work__meta { font-size: 0.85em; opacity: 0.6; margin-top: 0.2em; }\r\n.actors-work.focus, .actors-work.hover { background: rgba(255,255,255,0.12); }\r\n.actors-work.focus .actors-work__poster { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-work--seen .actors-work__poster img { opacity: 0.55; }\r\n\r\n.button--actors-sub.actors-sub--active:not(.focus) { color: #f5c518; }\r\n\r\n.full-person { position: relative; }\r\n.actors-person__bell { display: none; position: absolute; top: 0.3em; right: 0.3em; font-size: 0.9em; }\r\n.actors-person--subscribed .actors-person__bell { display: block; }\r\n.actors-person--favorite .full-person__photo { box-shadow: 0 0 0 0.2em #f5c518; }\r\n\r\n.actors-stats { display: flex; flex-wrap: wrap; }\r\n.actors-stat {\r\n    width: 15em; margin: 0 1em 1em 0; padding: 1em; border-radius: 1em;\r\n    background: rgba(255,255,255,0.07); box-sizing: border-box;\r\n}\r\n.actors-stat.focus { background: rgba(255,255,255,0.2); }\r\n.actors-stat__label { opacity: 0.6; font-size: 0.9em; }\r\n.actors-stat__value { font-size: 1.5em; font-weight: 700; margin-top: 0.3em; }\r\n\r\n.actors-fav-block { display: flex; align-items: center; padding: 1em; border-radius: 1em; background: rgba(245,197,24,0.12); }\r\n.actors-tg-link { margin-top: 1em; font-size: 1.1em; word-break: break-all; opacity: 0.85; }\r\n\r\n.actors-seen-badge {\r\n    position: absolute; left: 0.5em; bottom: 0.5em; z-index: 2; padding: 0.15em 0.5em;\r\n    border-radius: 0.5em; background: #43a047; color: #fff; font-size: 0.8em; font-weight: 700;\r\n}\r\n.actors-more { display: inline-block; margin-top: 0.5em; }\r\n.actors-tg-code-hint { margin-top: 1em; opacity: 0.7; }\r\n.actors-tg-code { font-size: 2em; font-weight: 700; letter-spacing: 0.08em; font-family: monospace; margin-top: 0.2em; }\r\n\r\n/* ---------- власна сторінка актора ---------- */\r\n.actors-hero { position: relative; margin: -1.5em -1.5em 1.5em; padding: 2.5em 2em 2em; overflow: hidden; border-radius: 0 0 1.5em 1.5em; }\r\n.actors-hero__bg {\r\n    position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-size: cover; background-position: center 20%;\r\n    opacity: 0.35; filter: blur(2px);\r\n}\r\n.actors-hero::after {\r\n    content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0;\r\n    background: linear-gradient(90deg, rgba(10,10,20,0.95) 0%, rgba(10,10,20,0.75) 45%, rgba(10,10,20,0.35) 100%),\r\n                linear-gradient(0deg, rgba(10,10,20,0.9) 0%, rgba(10,10,20,0) 40%);\r\n}\r\n.actors-hero__body { position: relative; z-index: 1; display: flex; align-items: flex-start; }\r\n.actors-hero__photo {\r\n    flex: 0 0 15em; width: 15em; height: 21em; border-radius: 1.2em; overflow: hidden; margin-right: 2.2em;\r\n    box-shadow: 0 1em 3em rgba(0,0,0,0.6); background: rgba(255,255,255,0.06);\r\n}\r\n.actors-hero__photo img { width: 100%; height: 100%; object-fit: cover; }\r\n.actors-hero__info { flex: 1; min-width: 0; }\r\n.actors-hero__dept { text-transform: uppercase; letter-spacing: 0.15em; font-size: 0.85em; color: #f5c518; font-weight: 700; }\r\n.actors-hero__name { font-size: 3em; font-weight: 800; line-height: 1.1; margin-top: 0.15em; }\r\n.actors-hero__orig { font-size: 1.2em; opacity: 0.6; margin-top: 0.2em; }\r\n.actors-hero__meta { margin-top: 0.8em; font-size: 1.05em; opacity: 0.85; }\r\n.actors-hero__bio {\r\n    margin-top: 0.9em; max-width: 52em; line-height: 1.45; opacity: 0.8;\r\n    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;\r\n}\r\n.actors-hero__chips { margin-top: 1em; display: flex; flex-wrap: wrap; }\r\n.actors-chip {\r\n    padding: 0.3em 0.8em; margin: 0 0.6em 0.6em 0; border-radius: 2em; font-size: 0.95em;\r\n    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12);\r\n}\r\n.actors-hero__buttons { margin-top: 1em; display: flex; flex-wrap: wrap; }\r\n.actors-hbtn {\r\n    display: flex; align-items: center; padding: 0.65em 1.2em; margin: 0 0.7em 0.7em 0; border-radius: 0.9em;\r\n    background: rgba(255,255,255,0.12); font-size: 1.05em; font-weight: 600;\r\n}\r\n.actors-hbtn__ico { margin-right: 0.5em; }\r\n.actors-hbtn--primary { background: rgba(245,197,24,0.2); }\r\n.actors-hbtn--active .actors-hbtn__ico, .actors-hbtn--gold .actors-hbtn__ico { color: #f5c518; }\r\n.actors-hbtn.focus, .actors-hbtn.hover { background: #fff; color: #000; }\r\n\r\n.actors-row { margin-bottom: 1.6em; }\r\n.actors-row__head { display: flex; align-items: baseline; margin-bottom: 0.7em; }\r\n.actors-row__title { font-size: 1.5em; font-weight: 700; }\r\n.actors-row__count { margin-left: 0.6em; opacity: 0.45; font-size: 1.1em; }\r\n.actors-row__line { display: flex; flex-wrap: nowrap; padding: 0.4em 0.2em; }\r\n.actors-row__line .actors-work { flex: 0 0 10em; }\r\n.actors-more-tile {\r\n    flex: 0 0 9em; height: 14.5em; margin: 0.4em 1.2em 0 0; border-radius: 1em; display: flex; flex-direction: column;\r\n    align-items: center; justify-content: center; background: rgba(255,255,255,0.08); font-size: 1.2em; font-weight: 700;\r\n}\r\n.actors-more-tile span { opacity: 0.5; font-size: 0.8em; margin-top: 0.3em; }\r\n.actors-more-tile.focus { background: #fff; color: #000; }\r\n.actors-photo { flex: 0 0 9em; height: 13.5em; margin-right: 1em; border-radius: 1em; overflow: hidden; background: rgba(255,255,255,0.06); }\r\n.actors-photo img { width: 100%; height: 100%; object-fit: cover; }\r\n.actors-photo.focus { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-photo-full { text-align: center; }\r\n.actors-photo-full img { max-width: 100%; max-height: 75vh; border-radius: 1em; }\r\n.actors-work .actors-badge--label { top: 0.8em; bottom: auto; left: 0.8em; right: auto; background: rgba(30,136,229,0.95); }\r\n.actors-row__loading { opacity: 0.5; padding: 1em 0.2em 2em; }\r\n.actors-row__line .actors-tile { flex: 0 0 10em; width: 10em; margin-right: 1.2em; }\r\n\r\n.actors-tg-banner {\r\n    display: flex; align-items: center; justify-content: space-between; padding: 1em 1.3em; margin: 0 0 1.4em;\r\n    border-radius: 1em; background: linear-gradient(90deg, rgba(42,171,238,0.25), rgba(42,171,238,0.08)); font-size: 1.1em;\r\n}\r\n.actors-tg-banner__btn { padding: 0.5em 1.1em; border-radius: 0.8em; background: #2aabee; color: #fff; font-weight: 700; white-space: nowrap; margin-left: 1em; }\r\n.actors-tg-banner.focus { background: #fff; color: #000; }\r\n.actors-tg-banner--on { background: rgba(67,160,71,0.18); font-size: 1em; padding: 0.7em 1.1em; }\r\n.actors-tg-steps div { margin-bottom: 0.35em; line-height: 1.4; }\r\n\r\n/* ---------- хаб «Мої актори» ---------- */\r\n.actors-hub .actors-toolbar { margin-bottom: 1.4em; }\r\n.actors-tab { font-size: 1.3em; padding: 0.6em 1.4em; border-radius: 1.2em; margin-right: 0.8em; }\r\n.actors-tab--active { background: rgba(245,197,24,0.25); color: #f5c518; }\r\n.actors-tab.focus, .actors-tab.hover { background: #fff; color: #000; }\r\n.actors-chips { display: flex; flex-wrap: wrap; margin-bottom: 1.2em; }\r\n.actors-chip-btn { padding: 0.45em 1em; margin: 0 0.6em 0.6em 0; border-radius: 2em; background: rgba(255,255,255,0.08); font-size: 1em; }\r\n.actors-chip-btn--active { background: rgba(255,255,255,0.25); font-weight: 700; }\r\n.actors-chip-btn.focus, .actors-chip-btn.hover { background: #fff; color: #000; }\r\n.actors-hint { opacity: 0.45; font-size: 0.95em; margin: 0.5em 0 2em; }\r\n.actors-empty-box { padding: 2em 0; }\r\n.actors-empty-box .actors-empty { text-align: left; padding: 0 0 1em; }\r\n.actors-search {\r\n    display: flex; align-items: center; padding: 1em 1.4em; margin-bottom: 1.4em; border-radius: 1.2em;\r\n    background: rgba(255,255,255,0.1); font-size: 1.3em; max-width: 40em;\r\n}\r\n.actors-search__ico { margin-right: 0.7em; }\r\n.actors-search--empty .actors-search__text { opacity: 0.55; }\r\n.actors-search.focus, .actors-search.hover { background: #fff; color: #000; }\r\n.actors-badge--sub { right: 0.8em; background: #43a047; color: #fff; }\r\n";
+    var css = ".actors-screen { padding: 1.5em 1.5em 3em; }\r\n.actors-toolbar { display: flex; flex-wrap: wrap; margin-bottom: 1.2em; }\r\n.actors-btn {\r\n    padding: 0.6em 1.2em; margin: 0 0.8em 0.8em 0; border-radius: 1em;\r\n    background: rgba(255,255,255,0.1); font-size: 1.1em; line-height: 1.3;\r\n}\r\n.actors-btn.focus, .actors-btn.hover { background: #fff; color: #000; }\r\n.actors-btn--active { background: rgba(255,255,255,0.3); }\r\n.actors-empty { padding: 3em 1em; font-size: 1.3em; opacity: 0.7; text-align: center; }\r\n.actors-section-title { font-size: 1.5em; font-weight: 600; margin: 1em 0 0.6em; }\r\n\r\n.actors-grid { display: flex; flex-wrap: wrap; }\r\n.actors-tile {\r\n    position: relative; width: 11em; margin: 0 1.2em 1.6em 0;\r\n    border-radius: 1em; padding: 0.4em; box-sizing: border-box;\r\n}\r\n.actors-tile__photo {\r\n    width: 100%; padding-bottom: 127%; position: relative; border-radius: 0.8em;\r\n    overflow: hidden; background: rgba(255,255,255,0.06);\r\n}\r\n.actors-tile__photo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\r\n.actors-tile__name { margin-top: 0.6em; font-size: 1.1em; font-weight: 600; line-height: 1.25; }\r\n.actors-tile__sub { font-size: 0.9em; opacity: 0.6; margin-top: 0.2em; min-height: 1.1em; }\r\n.actors-tile.focus, .actors-tile.hover { background: rgba(255,255,255,0.12); }\r\n.actors-tile.focus .actors-tile__photo { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-tile--favorite .actors-tile__photo { box-shadow: 0 0 0 0.2em #f5c518; }\r\n\r\n.actors-badge {\r\n    position: absolute; top: 0.8em; padding: 0.15em 0.5em; border-radius: 0.5em;\r\n    font-size: 0.9em; font-weight: 700; line-height: 1.3;\r\n}\r\n.actors-badge--fav { left: 0.8em; background: #f5c518; color: #000; }\r\n.actors-badge--new { right: 0.8em; background: #e53935; color: #fff; }\r\n.actors-badge--rank { left: 0.8em; background: rgba(0,0,0,0.7); color: #fff; }\r\n.actors-badge--vote { right: 0.8em; background: rgba(0,0,0,0.75); color: #fff; }\r\n.actors-badge--seen { left: 0.8em; background: #43a047; color: #fff; }\r\n.actors-badge--label { left: 0.8em; top: auto; bottom: 4.6em; background: #1e88e5; color: #fff; }\r\n\r\n.actors-work {\r\n    position: relative; width: 10em; margin: 0 1.2em 1.6em 0; padding: 0.4em;\r\n    border-radius: 1em; box-sizing: border-box;\r\n}\r\n.actors-work__poster {\r\n    width: 100%; padding-bottom: 150%; position: relative; border-radius: 0.8em;\r\n    overflow: hidden; background: rgba(255,255,255,0.06);\r\n}\r\n.actors-work__poster img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }\r\n.actors-work__title { margin-top: 0.6em; font-size: 1em; font-weight: 600; line-height: 1.25; }\r\n.actors-work__meta { font-size: 0.85em; opacity: 0.6; margin-top: 0.2em; }\r\n.actors-work.focus, .actors-work.hover { background: rgba(255,255,255,0.12); }\r\n.actors-work.focus .actors-work__poster { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-work--seen .actors-work__poster img { opacity: 0.55; }\r\n\r\n.button--actors-sub.actors-sub--active:not(.focus) { color: #f5c518; }\r\n\r\n.full-person { position: relative; }\r\n.actors-person__bell { display: none; position: absolute; top: 0.3em; right: 0.3em; font-size: 0.9em; }\r\n.actors-person--subscribed .actors-person__bell { display: block; }\r\n.actors-person--favorite .full-person__photo { box-shadow: 0 0 0 0.2em #f5c518; }\r\n\r\n.actors-stats { display: flex; flex-wrap: wrap; }\r\n.actors-stat {\r\n    width: 15em; margin: 0 1em 1em 0; padding: 1em; border-radius: 1em;\r\n    background: rgba(255,255,255,0.07); box-sizing: border-box;\r\n}\r\n.actors-stat.focus { background: rgba(255,255,255,0.2); }\r\n.actors-stat__label { opacity: 0.6; font-size: 0.9em; }\r\n.actors-stat__value { font-size: 1.5em; font-weight: 700; margin-top: 0.3em; }\r\n\r\n.actors-fav-block { display: flex; align-items: center; padding: 1em; border-radius: 1em; background: rgba(245,197,24,0.12); }\r\n.actors-tg-link { margin-top: 1em; font-size: 1.1em; word-break: break-all; opacity: 0.85; }\r\n\r\n.actors-seen-badge {\r\n    position: absolute; left: 0.5em; bottom: 0.5em; z-index: 2; padding: 0.15em 0.5em;\r\n    border-radius: 0.5em; background: #43a047; color: #fff; font-size: 0.8em; font-weight: 700;\r\n}\r\n.actors-more { display: inline-block; margin-top: 0.5em; }\r\n.actors-tg-code-hint { margin-top: 1em; opacity: 0.7; }\r\n.actors-tg-code { font-size: 2em; font-weight: 700; letter-spacing: 0.08em; font-family: monospace; margin-top: 0.2em; }\r\n\r\n/* ---------- власна сторінка актора ---------- */\r\n.actors-hero { position: relative; margin: -1.5em -1.5em 1.5em; padding: 2.5em 2em 2em; overflow: hidden; border-radius: 0 0 1.5em 1.5em; }\r\n.actors-hero__bg {\r\n    position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-size: cover; background-position: center 20%;\r\n    opacity: 0.35; filter: blur(2px);\r\n}\r\n.actors-hero::after {\r\n    content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0;\r\n    background: linear-gradient(90deg, rgba(10,10,20,0.95) 0%, rgba(10,10,20,0.75) 45%, rgba(10,10,20,0.35) 100%),\r\n                linear-gradient(0deg, rgba(10,10,20,0.9) 0%, rgba(10,10,20,0) 40%);\r\n}\r\n.actors-hero__body { position: relative; z-index: 1; display: flex; align-items: flex-start; }\r\n.actors-hero__photo {\r\n    flex: 0 0 15em; width: 15em; height: 21em; border-radius: 1.2em; overflow: hidden; margin-right: 2.2em;\r\n    box-shadow: 0 1em 3em rgba(0,0,0,0.6); background: rgba(255,255,255,0.06);\r\n}\r\n.actors-hero__photo img { width: 100%; height: 100%; object-fit: cover; }\r\n.actors-hero__info { flex: 1; min-width: 0; }\r\n.actors-hero__dept { text-transform: uppercase; letter-spacing: 0.15em; font-size: 0.85em; color: #f5c518; font-weight: 700; }\r\n.actors-hero__name { font-size: 3em; font-weight: 800; line-height: 1.1; margin-top: 0.15em; }\r\n.actors-hero__orig { font-size: 1.2em; opacity: 0.6; margin-top: 0.2em; }\r\n.actors-hero__meta { margin-top: 0.8em; font-size: 1.05em; opacity: 0.85; }\r\n.actors-hero__bio {\r\n    margin-top: 0.9em; max-width: 52em; line-height: 1.45; opacity: 0.8;\r\n    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;\r\n}\r\n.actors-hero__chips { margin-top: 1em; display: flex; flex-wrap: wrap; }\r\n.actors-chip {\r\n    padding: 0.3em 0.8em; margin: 0 0.6em 0.6em 0; border-radius: 2em; font-size: 0.95em;\r\n    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12);\r\n}\r\n.actors-hero__buttons { margin-top: 1em; display: flex; flex-wrap: wrap; }\r\n.actors-hbtn {\r\n    display: flex; align-items: center; padding: 0.65em 1.2em; margin: 0 0.7em 0.7em 0; border-radius: 0.9em;\r\n    background: rgba(255,255,255,0.12); font-size: 1.05em; font-weight: 600;\r\n}\r\n.actors-hbtn__ico { margin-right: 0.5em; }\r\n.actors-hbtn--primary { background: rgba(245,197,24,0.2); }\r\n.actors-hbtn--active .actors-hbtn__ico, .actors-hbtn--gold .actors-hbtn__ico { color: #f5c518; }\r\n.actors-hbtn.focus, .actors-hbtn.hover { background: #fff; color: #000; }\r\n\r\n.actors-row { margin-bottom: 1.6em; }\r\n.actors-row__head { display: flex; align-items: baseline; margin-bottom: 0.7em; }\r\n.actors-row__title { font-size: 1.5em; font-weight: 700; }\r\n.actors-row__count { margin-left: 0.6em; opacity: 0.45; font-size: 1.1em; }\r\n.actors-row__line { display: flex; flex-wrap: nowrap; padding: 0.4em 0.2em; }\r\n.actors-row__line .actors-work { flex: 0 0 10em; }\r\n.actors-more-tile {\r\n    flex: 0 0 9em; height: 14.5em; margin: 0.4em 1.2em 0 0; border-radius: 1em; display: flex; flex-direction: column;\r\n    align-items: center; justify-content: center; background: rgba(255,255,255,0.08); font-size: 1.2em; font-weight: 700;\r\n}\r\n.actors-more-tile span { opacity: 0.5; font-size: 0.8em; margin-top: 0.3em; }\r\n.actors-more-tile.focus { background: #fff; color: #000; }\r\n.actors-photo { flex: 0 0 9em; height: 13.5em; margin-right: 1em; border-radius: 1em; overflow: hidden; background: rgba(255,255,255,0.06); }\r\n.actors-photo img { width: 100%; height: 100%; object-fit: cover; }\r\n.actors-photo.focus { box-shadow: 0 0 0 0.25em #fff; }\r\n.actors-photo-full { text-align: center; }\r\n.actors-photo-full img { max-width: 100%; max-height: 75vh; border-radius: 1em; }\r\n.actors-work .actors-badge--label { top: 0.8em; bottom: auto; left: 0.8em; right: auto; background: rgba(30,136,229,0.95); }\r\n.actors-row__loading { opacity: 0.5; padding: 1em 0.2em 2em; }\r\n.actors-row__line .actors-tile { flex: 0 0 10em; width: 10em; margin-right: 1.2em; }\r\n\r\n.actors-tg-banner {\r\n    display: flex; align-items: center; justify-content: space-between; padding: 1em 1.3em; margin: 0 0 1.4em;\r\n    border-radius: 1em; background: linear-gradient(90deg, rgba(42,171,238,0.25), rgba(42,171,238,0.08)); font-size: 1.1em;\r\n}\r\n.actors-tg-banner__btn { padding: 0.5em 1.1em; border-radius: 0.8em; background: #2aabee; color: #fff; font-weight: 700; white-space: nowrap; margin-left: 1em; }\r\n.actors-tg-banner.focus { background: #fff; color: #000; }\r\n.actors-tg-banner--on { background: rgba(67,160,71,0.18); font-size: 1em; padding: 0.7em 1.1em; }\r\n.actors-tg-steps div { margin-bottom: 0.35em; line-height: 1.4; }\r\n\r\n/* ---------- хаб «Мої актори» ---------- */\r\n.actors-hub .actors-toolbar { margin-bottom: 1.4em; }\r\n.actors-tab { font-size: 1.3em; padding: 0.6em 1.4em; border-radius: 1.2em; margin-right: 0.8em; }\r\n.actors-tab--active { background: rgba(245,197,24,0.25); color: #f5c518; }\r\n.actors-tab.focus, .actors-tab.hover { background: #fff; color: #000; }\r\n.actors-chips { display: flex; flex-wrap: wrap; margin-bottom: 1.2em; }\r\n.actors-chip-btn { padding: 0.45em 1em; margin: 0 0.6em 0.6em 0; border-radius: 2em; background: rgba(255,255,255,0.08); font-size: 1em; }\r\n.actors-chip-btn--active { background: rgba(255,255,255,0.25); font-weight: 700; }\r\n.actors-chip-btn.focus, .actors-chip-btn.hover { background: #fff; color: #000; }\r\n.actors-hint { opacity: 0.45; font-size: 0.95em; margin: 0.5em 0 2em; }\r\n.actors-empty-box { padding: 2em 0; }\r\n.actors-empty-box .actors-empty { text-align: left; padding: 0 0 1em; }\r\n.actors-search {\r\n    display: flex; align-items: center; padding: 1em 1.4em; margin-bottom: 1.4em; border-radius: 1.2em;\r\n    background: rgba(255,255,255,0.1); font-size: 1.3em; max-width: 40em;\r\n}\r\n.actors-search__ico { margin-right: 0.7em; }\r\n.actors-search--empty .actors-search__text { opacity: 0.55; }\r\n.actors-search.focus, .actors-search.hover { background: #fff; color: #000; }\r\n.actors-badge--sub { right: 0.8em; background: #43a047; color: #fff; }\r\n\r\n/* родич без сторінки в TMDB */\r\n.actors-tile--plain .actors-tile__photo { opacity: 0.55; }\r\n";
 
     // Локалізація. Українська — мова за замовчуванням (фолбек), далі en, ru.
     // Lampa.Lang.translate() при відсутньому ключі падає на 'ru', тому для власних
@@ -762,11 +762,179 @@
         uk: 'ID пристрою',
         en: 'Device ID',
         ru: 'ID устройства'
+      },
+      actors_row_family: {
+        uk: 'Родина',
+        en: 'Family',
+        ru: 'Семья'
+      },
+      actors_rel_husband: {
+        uk: 'Чоловік',
+        en: 'Husband',
+        ru: 'Муж'
+      },
+      actors_rel_wife: {
+        uk: 'Дружина',
+        en: 'Wife',
+        ru: 'Жена'
+      },
+      actors_rel_spouse: {
+        uk: 'Подружжя',
+        en: 'Spouse',
+        ru: 'Супруг(а)'
+      },
+      actors_rel_husband_ex: {
+        uk: 'Колишній чоловік',
+        en: 'Ex-husband',
+        ru: 'Бывший муж'
+      },
+      actors_rel_wife_ex: {
+        uk: 'Колишня дружина',
+        en: 'Ex-wife',
+        ru: 'Бывшая жена'
+      },
+      actors_rel_spouse_ex: {
+        uk: 'Колишнє подружжя',
+        en: 'Ex-spouse',
+        ru: 'Бывший супруг'
+      },
+      actors_rel_partner_m: {
+        uk: 'Партнер',
+        en: 'Partner',
+        ru: 'Партнёр'
+      },
+      actors_rel_partner_f: {
+        uk: 'Партнерка',
+        en: 'Partner',
+        ru: 'Партнёрша'
+      },
+      actors_rel_partner_m_ex: {
+        uk: 'Колишній партнер',
+        en: 'Ex-partner',
+        ru: 'Бывший партнёр'
+      },
+      actors_rel_partner_f_ex: {
+        uk: 'Колишня партнерка',
+        en: 'Ex-partner',
+        ru: 'Бывшая партнёрша'
+      },
+      actors_rel_son: {
+        uk: 'Син',
+        en: 'Son',
+        ru: 'Сын'
+      },
+      actors_rel_daughter: {
+        uk: 'Донька',
+        en: 'Daughter',
+        ru: 'Дочь'
+      },
+      actors_rel_child: {
+        uk: 'Дитина',
+        en: 'Child',
+        ru: 'Ребёнок'
+      },
+      actors_rel_father: {
+        uk: 'Батько',
+        en: 'Father',
+        ru: 'Отец'
+      },
+      actors_rel_mother: {
+        uk: 'Мати',
+        en: 'Mother',
+        ru: 'Мать'
+      },
+      actors_rel_brother: {
+        uk: 'Брат',
+        en: 'Brother',
+        ru: 'Брат'
+      },
+      actors_rel_sister: {
+        uk: 'Сестра',
+        en: 'Sister',
+        ru: 'Сестра'
+      },
+      actors_rel_sibling: {
+        uk: 'Брат / сестра',
+        en: 'Sibling',
+        ru: 'Брат / сестра'
+      },
+      actors_rel_not_actor: {
+        uk: 'Сторінки в TMDB немає',
+        en: 'No TMDB page',
+        ru: 'Страницы в TMDB нет'
+      },
+      actors_awards: {
+        uk: 'Нагороди',
+        en: 'Awards',
+        ru: 'Награды'
+      },
+      actors_awards_none: {
+        uk: 'Нагород у Wikidata не знайдено',
+        en: 'No awards found in Wikidata',
+        ru: 'Наград в Wikidata не найдено'
+      },
+      actors_height_cm: {
+        uk: 'см',
+        en: 'cm',
+        ru: 'см'
+      },
+      actors_chrono: {
+        uk: 'По роках',
+        en: 'By year',
+        ru: 'По годам'
+      },
+      actors_chrono_age: {
+        uk: 'вік',
+        en: 'age',
+        ru: 'возраст'
+      },
+      actors_chrono_soon: {
+        uk: 'Скоро',
+        en: 'Coming soon',
+        ru: 'Скоро'
+      },
+      actors_pick: {
+        uk: 'Що подивитися',
+        en: 'What to watch',
+        ru: 'Что посмотреть'
+      },
+      actors_pick_title: {
+        uk: 'Раджу подивитися',
+        en: 'I suggest watching',
+        ru: 'Советую посмотреть'
+      },
+      actors_pick_none: {
+        uk: 'Ви вже бачили все найкраще з цим актором 👏',
+        en: 'You have seen all the best with this actor 👏',
+        ru: 'Вы уже видели всё лучшее с этим актёром 👏'
+      },
+      actors_pick_open: {
+        uk: 'Відкрити',
+        en: 'Open',
+        ru: 'Открыть'
+      },
+      actors_pick_again: {
+        uk: 'Інший варіант',
+        en: 'Another one',
+        ru: 'Другой вариант'
+      },
+      actors_debut: {
+        uk: 'Дебют',
+        en: 'Debut',
+        ru: 'Дебют'
+      },
+      actors_wd_source: {
+        uk: 'Дані: Wikidata',
+        en: 'Data: Wikidata',
+        ru: 'Данные: Wikidata'
       }
     };
 
     // Мова плагіна: за замовчуванням українська (незалежно від мови Lampa);
     // у налаштуваннях можна вибрати «як у Lampa», English чи російську
+    function langCode() {
+      return code();
+    }
     function code() {
       if (!(window.Lampa && Lampa.Storage)) return 'uk';
       var own = Lampa.Storage.get('actors_lang', 'uk');
@@ -1375,7 +1543,7 @@
     function today$2() {
       return new Date().toISOString().slice(0, 10);
     }
-    function dateOf$4(c) {
+    function dateOf$5(c) {
       return c.release_date || c.first_air_date || '';
     }
 
@@ -1417,9 +1585,9 @@
           n++;
           if (c.media_type !== 'tv' && (!out.best || c.vote_average > out.best.vote_average)) out.best = c;
         }
-        var d = dateOf$4(c);
+        var d = dateOf$5(c);
         if (d && d <= t) {
-          if (!out.latest || d > dateOf$4(out.latest)) out.latest = c;
+          if (!out.latest || d > dateOf$5(out.latest)) out.latest = c;
           var y = year(c);
           if (y) {
             if (!out.from || y < out.from) out.from = y;
@@ -1445,8 +1613,8 @@
         if (f.lead && (!(typeof c.order === 'number' && c.order < LEAD_ORDER) || isNoise(c))) return false;
         return true;
       }).sort(function (a, b) {
-        var da = dateOf$4(a),
-          db = dateOf$4(b);
+        var da = dateOf$5(a),
+          db = dateOf$5(b);
         if (!da && db) return -1; // анонси без дати — вгорі
         if (da && !db) return 1;
         return da < db ? 1 : da > db ? -1 : 0;
@@ -1466,7 +1634,7 @@
         });
       }
       out.sort(function (x, y) {
-        return dateOf$4(x.credit) < dateOf$4(y.credit) ? 1 : -1;
+        return dateOf$5(x.credit) < dateOf$5(y.credit) ? 1 : -1;
       });
       return out;
     }
@@ -1536,7 +1704,7 @@
     var KEY_LAST = 'actors_local_check';
     var MAX_AGE_DAYS = 365; // роботи, які TMDB додав заднім числом, — без сповіщення
     var running = false;
-    function dateOf$3(c) {
+    function dateOf$4(c) {
       return c.release_date || c.first_air_date || '';
     }
     function daysBetween(a, b) {
@@ -1557,7 +1725,7 @@
       if (!prev || !prev.base) {
         var up0 = {};
         for (i = 0; i < clean.length; i++) {
-          d = dateOf$3(clean[i]);
+          d = dateOf$4(clean[i]);
           if (!d || d > today) up0[creditKey(clean[i])] = d;
         }
         return {
@@ -1579,7 +1747,7 @@
       for (i = 0; i < clean.length; i++) {
         c = clean[i];
         k = creditKey(c);
-        d = dateOf$3(c);
+        d = dateOf$4(c);
         if (!known[k]) {
           known[k] = true;
           fresh.push(k);
@@ -1860,7 +2028,7 @@
     }
 
     // Виклик Bot API: POST JSON (content-type дозволено CORS-правилами Telegram)
-    function api(method, params, ok, err) {
+    function api$1(method, params, ok, err) {
       if (!configured()) {
         if (err) err({
           description: 'no token'
@@ -1892,7 +2060,7 @@
     }
     function send(text, done) {
       if (!linked$1()) return done && done(false);
-      api('sendMessage', {
+      api$1('sendMessage', {
         chat_id: chatId(),
         text: text,
         parse_mode: 'HTML',
@@ -1907,7 +2075,7 @@
     }
     function sendPhoto(photo, caption, done) {
       if (!linked$1()) return done && done(false);
-      api('sendPhoto', {
+      api$1('sendPhoto', {
         chat_id: chatId(),
         photo: photo,
         caption: caption,
@@ -1939,7 +2107,7 @@
       return t('actors_bot_list_title').replace('{n}', subs.length) + '\n\n' + lines.join('\n');
     }
     function reply(chat, text) {
-      api('sendMessage', {
+      api$1('sendMessage', {
         chat_id: chat,
         text: text,
         parse_mode: 'HTML',
@@ -1984,7 +2152,7 @@
       if (!configured() || polling) return schedule();
       if (new Date().getTime() < conflictUntil) return schedule();
       polling = true;
-      api('getUpdates', {
+      api$1('getUpdates', {
         offset: Lampa.Storage.get(KEY_OFFSET, 0) || 0,
         timeout: 0,
         allowed_updates: ['message']
@@ -2014,7 +2182,7 @@
 
     /** Починає підключення: повертає { code, deep_link, bot } або помилку через err */
     function startLink(ok, err, linkedCb) {
-      api('getMe', {}, function (me) {
+      api$1('getMe', {}, function (me) {
         Lampa.Storage.set(KEY_USER, me.username || '');
         pendingCode = randomCode();
         onLinked = linkedCb;
@@ -2064,7 +2232,7 @@
       };
     }
     function pinNew(msg) {
-      api('sendMessage', {
+      api$1('sendMessage', {
         chat_id: chatId(),
         text: msg.text,
         entities: msg.entities,
@@ -2075,7 +2243,7 @@
       }, function (m) {
         if (!m || !m.message_id) return;
         Lampa.Storage.set(KEY_PIN, m.message_id);
-        api('pinChatMessage', {
+        api$1('pinChatMessage', {
           chat_id: chatId(),
           message_id: m.message_id,
           disable_notification: true
@@ -2087,7 +2255,7 @@
       var msg = buildPinned(sorted('name'));
       var id = Lampa.Storage.get(KEY_PIN, '');
       if (!id) return pinNew(msg);
-      api('editMessageText', {
+      api$1('editMessageText', {
         chat_id: chatId(),
         message_id: id,
         text: msg.text,
@@ -2490,6 +2658,36 @@
       var _alive = true;
       root.append(toolbar).append(body);
       scroll.append(root);
+
+      // Navigator переходить лише на елементи, що стоять точно над/під поточним.
+      // Якщо таких немає (напр. крайня ліва картка під кнопками, зсунутими вправо) — шукаємо
+      // найближчий елемент у сусідньому ряду самі. dir: -1 вгору, 1 вниз.
+      function jump(dir) {
+        var cur = last && document.body.contains(last) ? last : root.find('.selector.focus')[0];
+        if (!cur) return false;
+        var c = cur.getBoundingClientRect();
+        var cx = c.left + c.width / 2;
+        var best = null,
+          bestRow = 0,
+          bestDx = 0;
+        root.find('.selector').each(function () {
+          if (this === cur) return;
+          var r = this.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          var dy = dir < 0 ? c.top - r.bottom : r.top - c.bottom;
+          if (dy < -2) return; // не в тому напрямку
+          var row = Math.round(dir < 0 ? -r.bottom : r.top);
+          var dx = Math.abs(r.left + r.width / 2 - cx);
+          if (!best || row < bestRow || row === bestRow && dx < bestDx) {
+            best = this;
+            bestRow = row;
+            bestDx = dx;
+          }
+        });
+        if (!best) return false;
+        Lampa.Controller.collectionFocus(best, scroll.render());
+        return true;
+      }
       var screen = {
         scroll: scroll,
         root: root,
@@ -2548,10 +2746,10 @@
               Navigator.move('right');
             },
             up: function up() {
-              if (Navigator.canmove('up')) Navigator.move('up');else Lampa.Controller.toggle('head');
+              if (Navigator.canmove('up')) Navigator.move('up');else if (!jump(-1)) Lampa.Controller.toggle('head');
             },
             down: function down() {
-              if (Navigator.canmove('down')) Navigator.move('down');
+              if (Navigator.canmove('down')) Navigator.move('down');else jump(1);
             },
             back: function back() {
               Lampa.Activity.backward();
@@ -3438,6 +3636,157 @@
       });
     }
 
+    // Фільми й серіали по роках: рядок на кожен рік (новіші вгорі) з віком актора в той рік.
+    var ROW_LIMIT$1 = 40;
+    function dateOf$3(c) {
+      return c.release_date || c.first_air_date || '';
+    }
+
+    // Групування (чиста функція): [{ year, items }] — роки за спаданням; без дати чи майбутні — у групі 'soon'.
+    // birthYear: у серіалів TMDB дає рік старту всього серіалу, а не ролі — гостьова роль у шоу 1972 року
+    // у актора 1968 р.н. потрапила б у «вік 4». Такі неможливі роки (до 8 років) пропускаємо.
+    function groupByYear(cast, type, now, birthYear) {
+      var groups = {},
+        soon = [];
+      cast.forEach(function (c) {
+        if (isNoise(c)) return;
+        if (type === 'movie' && c.media_type === 'tv') return;
+        if (type === 'tv' && c.media_type !== 'tv') return;
+        var d = dateOf$3(c);
+        if (!d || d > now) return soon.push(c);
+        var y = d.slice(0, 4);
+        if (c.media_type === 'tv' && birthYear && parseInt(y, 10) < birthYear + 8) return;
+        (groups[y] = groups[y] || []).push(c);
+      });
+      var out = Object.keys(groups).sort().reverse().map(function (y) {
+        return {
+          year: y,
+          items: groups[y].sort(function (a, b) {
+            return dateOf$3(a) < dateOf$3(b) ? 1 : dateOf$3(a) > dateOf$3(b) ? -1 : 0;
+          })
+        };
+      });
+      if (soon.length) {
+        soon.sort(function (a, b) {
+          var da = dateOf$3(a),
+            db = dateOf$3(b);
+          if (!da) return 1;
+          if (!db) return -1;
+          return da < db ? -1 : 1;
+        });
+        out.unshift({
+          year: 'soon',
+          items: soon
+        });
+      }
+      return out;
+    }
+    function ageInYear(birthday, year) {
+      if (!birthday) return 0;
+      var a = parseInt(year, 10) - parseInt(birthday.slice(0, 4), 10);
+      return a >= 0 && a < 120 ? a : 0;
+    }
+    function Chrono(object) {
+      var self = this;
+      var screen = createScreen(this);
+      var person = object.person || {};
+      var cast = [];
+      var type = 'all';
+      var rows = [];
+      var typeBtn;
+      function typeLabel() {
+        typeBtn.text(t('actors_filter_type') + ': ' + t('actors_filter_' + type));
+      }
+      function row(title, sub, items) {
+        var wrap = $('<div class="actors-row"><div class="actors-row__head"><div class="actors-row__title"></div><div class="actors-row__count"></div></div></div>');
+        wrap.find('.actors-row__title').text(title);
+        wrap.find('.actors-row__count').text(sub);
+        var hs = new Lampa.Scroll({
+          horizontal: true,
+          step: 300
+        });
+        rows.push(hs);
+        var line = $('<div class="actors-row__line"></div>');
+        items.slice(0, ROW_LIMIT$1).forEach(function (c) {
+          var el = workTile(c, {
+            seen: isSeen(c),
+            seenText: t('actors_seen')
+          });
+          el.on('hover:focus', function () {
+            screen.setLast(el);
+            hs.update(el, false);
+            screen.scroll.update(wrap, true);
+          });
+          line.append(el);
+        });
+        hs.append(line);
+        wrap.append(hs.render());
+        screen.body.append(wrap);
+      }
+      function draw() {
+        rows.forEach(function (r) {
+          r.destroy();
+        });
+        rows = [];
+        screen.clear();
+        var groups = groupByYear(cast, type, new Date().toISOString().slice(0, 10), person.birthday ? parseInt(person.birthday.slice(0, 4), 10) : 0);
+        if (!groups.length) screen.empty(t('actors_nothing'));
+        var lastYear = groups.length ? groups[groups.length - 1].year : '';
+        groups.forEach(function (g) {
+          if (g.year === 'soon') return row('🔜 ' + t('actors_chrono_soon'), g.items.length, g.items);
+          var a = person.deathday && g.year > person.deathday.slice(0, 4) ? 0 : ageInYear(person.birthday, g.year);
+          var title = g.year + (a ? '  ·  ' + t('actors_chrono_age') + ' ' + a : '') + (g.year === lastYear ? '  ·  ' + t('actors_debut') : '');
+          row(title, g.items.length, g.items);
+        });
+        screen.refresh();
+      }
+      typeBtn = screen.button('', function () {
+        var back = Lampa.Controller.enabled().name;
+        Lampa.Select.show({
+          title: t('actors_filter_type'),
+          items: ['all', 'movie', 'tv'].map(function (k) {
+            return {
+              title: t('actors_filter_' + k),
+              value: k,
+              selected: k === type
+            };
+          }),
+          onSelect: function onSelect(it) {
+            type = it.value;
+            typeLabel();
+            Lampa.Controller.toggle(back);
+            draw();
+          },
+          onBack: function onBack() {
+            Lampa.Controller.toggle(back);
+          }
+        });
+      });
+      typeLabel();
+      this.create = function () {
+        self.activity.loader(true);
+        credits(person.id, function (c) {
+          if (!screen.alive()) return;
+          self.activity.loader(false);
+          cast = c;
+          draw();
+        }, function () {
+          if (!screen.alive()) return;
+          self.activity.loader(false);
+          screen.empty(t('actors_nothing'));
+          screen.refresh();
+        });
+        return this.render();
+      };
+      var baseDestroy = this.destroy;
+      this.destroy = function () {
+        rows.forEach(function (r) {
+          r.destroy();
+        });
+        baseDestroy.call(self);
+      };
+    }
+
     // Рядки на головній (Lampa.ContentRows): «Нове від моїх акторів» та блок улюбленого актора.
     var LOCAL_LIMIT_SUBS = 15;
     function dateOf$2(c) {
@@ -3676,6 +4025,313 @@
       });
     }
 
+    // Wikidata: родина (подружжя, діти, батьки, брати/сестри), нагороди, громадянство, зріст.
+    // Без ключів; CORS дозволено (origin=*). Зв'язок з TMDB — властивість P4985 (TMDB person ID).
+    // 3 короткі запити: пошук QID за TMDB id → claims актора → підписи + TMDB id / стать родичів.
+
+    var API = 'https://www.wikidata.org/w/api.php';
+    var SPARQL = 'https://query.wikidata.org/sparql';
+    var CACHE_KEY = 'actors_wd';
+    var CACHE_DAYS = 7;
+    var CACHE_MAX = 80;
+    var MALE = 'Q6581097';
+    var FEMALE = 'Q6581072';
+
+    // порядок показу: пара, діти, батьки, брати/сестри
+    var FAMILY = [['P26', 'spouse'], ['P451', 'partner'], ['P40', 'child'], ['P22', 'father'], ['P25', 'mother'], ['P3373', 'sibling']];
+    var AWARDS_MAX = 40;
+    function xhr(url, headers, ok, err) {
+      try {
+        var x = new XMLHttpRequest();
+        x.open('GET', url, true);
+        x.timeout = 15000;
+        for (var h in headers) x.setRequestHeader(h, headers[h]);
+        x.onload = function () {
+          if (x.status !== 200) return err();
+          try {
+            ok(JSON.parse(x.responseText));
+          } catch (e) {
+            err();
+          }
+        };
+        x.onerror = x.ontimeout = function () {
+          err();
+        };
+        x.send();
+      } catch (e) {
+        err();
+      }
+    }
+    function api(params, ok, err) {
+      var q = [];
+      params.format = 'json';
+      params.origin = '*';
+      for (var k in params) q.push(k + '=' + encodeURIComponent(params[k]));
+      xhr(API + '?' + q.join('&'), {}, ok, err);
+    }
+    function idOf(snak) {
+      var v = snak && snak.datavalue && snak.datavalue.value;
+      return v && v.id ? v.id : '';
+    }
+    function yearOf(qualifiers, prop) {
+      var q = qualifiers && qualifiers[prop] && qualifiers[prop][0];
+      var v = q && q.datavalue && q.datavalue.value;
+      var m = v && typeof v.time === 'string' ? v.time.match(/^[+-]?(\d{4})/) : null;
+      return m ? parseInt(m[1], 10) : 0;
+    }
+
+    // Чисті функції (тестуються без мережі)
+
+    // claims актора → { family: [{ qid, kind, from, to }], awards: [qid], countries: [qid], height }
+    function parseClaims(claims) {
+      claims = claims || {};
+      var seenQ = {};
+      var family = [];
+      FAMILY.forEach(function (pair) {
+        (claims[pair[0]] || []).forEach(function (c) {
+          var q = idOf(c.mainsnak);
+          if (!q || seenQ[q] || c.rank === 'deprecated') return;
+          seenQ[q] = true;
+          family.push({
+            qid: q,
+            kind: pair[1],
+            from: yearOf(c.qualifiers, 'P580'),
+            to: yearOf(c.qualifiers, 'P582')
+          });
+        });
+      });
+      var list = function list(prop, max) {
+        var out = [],
+          s = {};
+        (claims[prop] || []).forEach(function (c) {
+          var q = idOf(c.mainsnak);
+          if (q && !s[q] && c.rank !== 'deprecated' && out.length < max) {
+            s[q] = true;
+            out.push(q);
+          }
+        });
+        return out;
+      };
+      return {
+        family: family,
+        awards: list('P166', AWARDS_MAX),
+        countries: list('P27', 3),
+        height: heightOf(claims.P2048)
+      };
+    }
+
+    // зріст у см: Wikidata зберігає і в метрах (Q11573), і в сантиметрах (Q174728)
+    function heightOf(list) {
+      var c = list && list[0];
+      var v = c && c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value;
+      var n = v ? parseFloat(v.amount) : 0;
+      if (!(n > 0)) return 0;
+      if (n < 3) n = n * 100;
+      return n >= 100 && n <= 250 ? Math.round(n) : 0;
+    }
+
+    // людська назва зв'язку з урахуванням статі й розлучення
+    var REL = {
+      spouse: {
+        m: 'actors_rel_husband',
+        f: 'actors_rel_wife',
+        x: 'actors_rel_spouse'
+      },
+      partner: {
+        m: 'actors_rel_partner_m',
+        f: 'actors_rel_partner_f',
+        x: 'actors_rel_partner_m'
+      },
+      child: {
+        m: 'actors_rel_son',
+        f: 'actors_rel_daughter',
+        x: 'actors_rel_child'
+      },
+      father: {
+        m: 'actors_rel_father',
+        f: 'actors_rel_father',
+        x: 'actors_rel_father'
+      },
+      mother: {
+        m: 'actors_rel_mother',
+        f: 'actors_rel_mother',
+        x: 'actors_rel_mother'
+      },
+      sibling: {
+        m: 'actors_rel_brother',
+        f: 'actors_rel_sister',
+        x: 'actors_rel_sibling'
+      }
+    };
+    function relationKey(m) {
+      var r = REL[m.kind] || REL.sibling;
+      var key = m.gender === 'm' ? r.m : m.gender === 'f' ? r.f : r.x;
+      return (m.kind === 'spouse' || m.kind === 'partner') && m.to ? key + '_ex' : key;
+    }
+    function labelLangs() {
+      var c = langCode();
+      return c === 'en' ? ['en'] : [c, 'en', c === 'uk' ? 'ru' : 'uk'];
+    }
+    function pickLabel(entity) {
+      var l = entity && entity.labels || {};
+      var langs = labelLangs();
+      for (var i = 0; i < langs.length; i++) if (l[langs[i]]) return l[langs[i]].value;
+      for (var k in l) return l[k].value;
+      return '';
+    }
+
+    // головні премії — нагору списку (Wikidata віддає в довільному порядку)
+    var MAJOR = [/оскар|academy award|оскар/i, /глобус|golden globe/i, /емм[іи]|emmy/i, /bafta/i, /канн|cannes|пальмов/i, /венец|venice|золот(ий|ой) лев/i, /берлін|berlin|ведмід|медвед/i, /grammy|гремм|грэмм/i, /tony|тоні/i, /sag award|гільдії акторів|гильдии актёров/i];
+    function majorRank(name) {
+      if (/raspberry|малин/i.test(name)) return 99;
+      for (var i = 0; i < MAJOR.length; i++) if (MAJOR[i].test(name)) return i;
+      return 50;
+    }
+    function isMajorAward(name) {
+      return majorRank(name) < 50;
+    }
+    function sortAwards(names) {
+      return names.map(function (n, i) {
+        return {
+          n: n,
+          i: i,
+          r: majorRank(n)
+        };
+      }).sort(function (a, b) {
+        return a.r - b.r || a.i - b.i;
+      }).map(function (x) {
+        return x.n;
+      });
+    }
+
+    // ---------- кеш ----------
+
+    function cacheGet(id) {
+      var all = Lampa.Storage.get(CACHE_KEY, '{}') || {};
+      var e = all[id + ':' + langCode()];
+      return e && Date.now() - e.t < CACHE_DAYS * 864e5 ? e.d : null;
+    }
+    function cachePut(id, data) {
+      var all = Lampa.Storage.get(CACHE_KEY, '{}') || {};
+      all[id + ':' + langCode()] = {
+        t: Date.now(),
+        d: data
+      };
+      var keys = Object.keys(all);
+      if (keys.length > CACHE_MAX) {
+        keys.sort(function (a, b) {
+          return all[a].t - all[b].t;
+        });
+        keys.slice(0, keys.length - CACHE_MAX).forEach(function (k) {
+          delete all[k];
+        });
+      }
+      Lampa.Storage.set(CACHE_KEY, all);
+    }
+
+    // ---------- запит ----------
+
+    // TMDB id і стать родичів (один маленький SPARQL; якщо впаде — показуємо без них)
+    function relativesInfo(qids, ok) {
+      if (!qids.length) return ok({});
+      var q = 'SELECT ?item ?tmdb ?g WHERE { VALUES ?item {' + qids.map(function (x) {
+        return 'wd:' + x;
+      }).join(' ') + '} OPTIONAL { ?item wdt:P4985 ?tmdb } OPTIONAL { ?item wdt:P21 ?g } }';
+      xhr(SPARQL + '?format=json&query=' + encodeURIComponent(q), {
+        Accept: 'application/sparql-results+json'
+      }, function (json) {
+        var out = {};
+        (json && json.results && json.results.bindings || []).forEach(function (b) {
+          var qid = b.item.value.split('/').pop();
+          var o = out[qid] || (out[qid] = {});
+          if (b.tmdb && !o.tmdb) o.tmdb = parseInt(b.tmdb.value, 10) || 0;
+          if (b.g) {
+            var g = b.g.value.split('/').pop();
+            o.gender = g === MALE ? 'm' : g === FEMALE ? 'f' : '';
+          }
+        });
+        ok(out);
+      }, function () {
+        ok({});
+      });
+    }
+
+    // ok(info | null); info = { qid, family: [{ qid, name, kind, gender, tmdb, from, to }], awards: [назви], countries: [назви], height }
+    function personInfo(tmdbId, ok) {
+      var cached = cacheGet(tmdbId);
+      if (cached) return ok(cached.qid ? cached : null);
+      var empty = function empty() {
+        ok(null);
+      }; // мережеву помилку не кешуємо
+      api({
+        action: 'query',
+        list: 'search',
+        srsearch: 'haswbstatement:P4985=' + tmdbId,
+        srlimit: 1
+      }, function (s) {
+        var hit = s && s.query && s.query.search && s.query.search[0];
+        if (!hit) {
+          cachePut(tmdbId, {
+            qid: ''
+          });
+          return ok(null);
+        }
+        var qid = hit.title;
+        api({
+          action: 'wbgetentities',
+          ids: qid,
+          props: 'claims'
+        }, function (e) {
+          var ent = e && e.entities && e.entities[qid];
+          if (!ent) return empty();
+          var parsed = parseClaims(ent.claims);
+          var famIds = parsed.family.map(function (f) {
+            return f.qid;
+          }).slice(0, 30);
+          var ids = famIds.concat(parsed.countries, parsed.awards).slice(0, 50);
+          var finish = function finish(labels, rel) {
+            var name = function name(q) {
+              return pickLabel(labels[q]);
+            };
+            var info = {
+              qid: qid,
+              family: parsed.family.slice(0, 30).map(function (f) {
+                var r = rel[f.qid] || {};
+                return {
+                  qid: f.qid,
+                  name: name(f.qid),
+                  kind: f.kind,
+                  gender: r.gender || '',
+                  tmdb: r.tmdb || 0,
+                  from: f.from,
+                  to: f.to
+                };
+              }).filter(function (f) {
+                return f.name && !/^Q\d+$/.test(f.name);
+              }),
+              awards: sortAwards(parsed.awards.map(name).filter(Boolean)),
+              countries: parsed.countries.map(name).filter(Boolean),
+              height: parsed.height
+            };
+            cachePut(tmdbId, info);
+            ok(info);
+          };
+          if (!ids.length) return finish({}, {});
+          api({
+            action: 'wbgetentities',
+            ids: ids.join('|'),
+            props: 'labels',
+            languages: 'uk|en|ru'
+          }, function (l) {
+            var labels = l && l.entities || {};
+            relativesInfo(famIds, function (rel) {
+              finish(labels, rel);
+            });
+          }, empty);
+        }, empty);
+      }, empty);
+    }
+
     // Власна сторінка актора: шапка з фото й статистикою, дії та горизонтальні рядки робіт.
     // Підміняє стандартний компонент Lampa 'actor' (див. extras.js), стандартний лишається запасним.
     var ROW_LIMIT = 30;
@@ -3708,7 +4364,7 @@
       return a > 0 && a < 130 ? a : 0;
     }
     function yearsWord(n) {
-      var code = Lampa.Storage.get('language', 'uk');
+      var code = langCode();
       if (code === 'en') return n === 1 ? 'year' : 'years';
       var m10 = n % 10,
         m100 = n % 100;
@@ -3735,6 +4391,9 @@
       var rows = []; // горизонтальні Lampa.Scroll — знищуємо в destroy
       var buttons = {};
       var backdrop = '';
+      var wd = null; // дані Wikidata (родина, нагороди…), приходять у фоні
+      var metaEl = null;
+      var metaBase = [];
       screen.toolbar.addClass('hide');
       screen.root.addClass('actors-page');
       function personRef() {
@@ -3793,7 +4452,9 @@
         html.find('.actors-hero__dept').text(department(person$1.known_for_department));
         html.find('.actors-hero__name').text(person$1.name);
         if (orig) html.find('.actors-hero__orig').text(orig);else html.find('.actors-hero__orig').remove();
-        html.find('.actors-hero__meta').text(meta.join('   ·   '));
+        metaEl = html.find('.actors-hero__meta');
+        metaBase = meta;
+        paintMeta();
         if (person$1.biography) html.find('.actors-hero__bio').text(person$1.biography);else html.find('.actors-hero__bio').remove();
         var chipBox = html.find('.actors-hero__chips');
         chips.forEach(function (c) {
@@ -3830,6 +4491,9 @@
             page: 1
           });
         }));
+        box.append(button('📅', t('actors_chrono'), openChrono));
+        box.append(button('🎲', t('actors_pick'), pickWatch));
+        buttons.pick = box.children().last();
         box.append(button('👥', t('actors_common'), function () {
           pickSecond(personRef());
         }));
@@ -3848,6 +4512,172 @@
         }
         paintButtons();
         return html;
+      }
+
+      // ---------- Wikidata: країна, зріст, нагороди, родина ----------
+
+      function paintMeta() {
+        if (!metaEl) return;
+        var m = metaBase.slice();
+        if (wd && wd.countries.length) m.push('🌍 ' + wd.countries.join(', '));
+        if (wd && wd.height) m.push('📏 ' + wd.height + ' ' + t('actors_height_cm'));
+        metaEl.text(m.join('   ·   '));
+      }
+
+      // список нагород — у бічному меню Lampa (Select): гортається пультом, Back закриває
+      function openAwards() {
+        var list = sortAwards(wd && wd.awards || []);
+        var back = Lampa.Controller.enabled().name;
+        var close = function close() {
+          Lampa.Controller.toggle(back);
+        };
+        var items = list.map(function (a) {
+          return {
+            title: (isMajorAward(a) ? '🏆 ' : '🎖 ') + a
+          };
+        });
+        if (!items.length) items.push({
+          title: t('actors_awards_none')
+        });
+        items.push({
+          title: t('actors_wd_source'),
+          subtitle: ''
+        });
+        Lampa.Select.show({
+          title: t('actors_awards') + ' (' + list.length + ')',
+          items: items,
+          onSelect: close,
+          onBack: close
+        });
+      }
+      function relSub(m) {
+        var years = m.from ? m.from + '–' + (m.to || '') : '';
+        return t(relationKey(m)) + (years ? ' · ' + years : '');
+      }
+      function familyTile(m) {
+        var el = actorTile({
+          name: m.name,
+          profile_path: m.profile_path || ''
+        }, {
+          sub: relSub(m)
+        });
+        if (!m.tmdb) el.addClass('actors-tile--plain');
+        el.on('hover:enter', function () {
+          if (m.tmdb) Lampa.Router.call('actor', {
+            id: m.tmdb,
+            name: m.name
+          });else Lampa.Noty.show(m.name + ': ' + t('actors_rel_not_actor'));
+        });
+        return el;
+      }
+      function loadFamily(slot) {
+        personInfo(personId, function (info) {
+          if (!screen.alive()) return;
+          wd = info;
+          if (!info) return slot.remove();
+          paintMeta();
+          // кнопку «Нагороди» додаємо лише коли вони є (прихована кнопка заважала б навігації)
+          if (info.awards.length && buttons.pick && !buttons.awards) {
+            buttons.awards = button('🏆', t('actors_awards') + ' · ' + info.awards.length, openAwards);
+            buttons.pick.after(buttons.awards);
+          }
+          var fam = info.family;
+          if (!fam.length) {
+            slot.remove();
+            return screen.refresh();
+          }
+          screen.refresh();
+          // фото родичів, що мають сторінку в TMDB
+          var left = 0;
+          var done = function done() {
+            if (--left > 0 || !screen.alive()) return;
+            slot.removeClass('actors-row--loading');
+            row(t('actors_row_family'), fam, familyTile, null, slot);
+            screen.refresh();
+          };
+          left = 1;
+          fam.forEach(function (m) {
+            if (!m.tmdb) return;
+            left++;
+            person(m.tmdb, function (p) {
+              if (p && p.profile_path) m.profile_path = p.profile_path;
+              if (p && p.name) m.name = p.name;
+              done();
+            }, done);
+          });
+          done();
+        });
+      }
+
+      // ---------- «Що подивитися»: найкраще непереглянуте ----------
+
+      function pickWatch() {
+        var back = Lampa.Controller.enabled().name;
+        var now = today();
+        var pool = cast.filter(function (c) {
+          return !isNoise(c) && dateOf$1(c) && dateOf$1(c) <= now && !isSeen(c) && (c.vote_count || 0) >= 50;
+        }).sort(function (a, b) {
+          return (b.vote_average || 0) * Math.log(b.vote_count || 1) - (a.vote_average || 0) * Math.log(a.vote_count || 1);
+        }).slice(0, 12);
+        var restore = function restore() {
+          Lampa.Controller.toggle(back);
+        };
+        if (!pool.length) return Lampa.Noty.show(t('actors_pick_none'));
+        var shown = [];
+        var _show = function show() {
+          var rest = pool.filter(function (c) {
+            return shown.indexOf(c) < 0;
+          });
+          if (!rest.length) {
+            shown = [];
+            rest = pool;
+          }
+          var c = rest[Math.floor(Math.random() * rest.length)];
+          shown.push(c);
+          var y = dateOf$1(c).slice(0, 4);
+          var items = [{
+            title: '▶ ' + (c.title || c.name) + ' (' + y + ')',
+            subtitle: [c.media_type === 'tv' ? t('actors_filter_tv') : t('actors_filter_movie'), c.vote_average ? '⭐ ' + Math.round(c.vote_average * 10) / 10 : '', c.character || ''].filter(Boolean).join(' · '),
+            action: 'open'
+          }];
+          if (pool.length > 1) items.push({
+            title: '🎲 ' + t('actors_pick_again'),
+            action: 'again'
+          });
+          Lampa.Select.show({
+            title: t('actors_pick_title'),
+            items: items,
+            onSelect: function onSelect(it) {
+              if (it.action === 'again') return _show();
+              restore();
+              Lampa.Router.call('full', {
+                id: c.id,
+                name: c.name,
+                title: c.title,
+                original_title: c.original_title,
+                original_name: c.original_name || (c.media_type === 'tv' ? c.name || ' ' : undefined),
+                poster_path: c.poster_path,
+                source: 'tmdb'
+              });
+            },
+            onBack: restore
+          });
+        };
+        _show();
+      }
+      function openChrono() {
+        Lampa.Activity.push({
+          url: '',
+          title: person$1.name + ' — ' + t('actors_chrono'),
+          component: 'actors_chrono',
+          person: {
+            id: personId,
+            name: person$1.name,
+            birthday: person$1.birthday || '',
+            deathday: person$1.deathday || ''
+          },
+          page: 1
+        });
       }
 
       // ---------- рядки ----------
@@ -4033,6 +4863,13 @@
           return credit(c);
         });
 
+        // «Родина» з Wikidata — у фоні; рядок з'явиться, якщо дані є
+        var familySlot = $('<div class="actors-row actors-row--loading"><div class="actors-row__head"><div class="actors-row__title"></div></div><div class="actors-row__loading"></div></div>');
+        familySlot.find('.actors-row__title').text(t('actors_row_family'));
+        familySlot.find('.actors-row__loading').text('…');
+        screen.body.append(familySlot);
+        loadFamily(familySlot);
+
         // місце під «Часто знімається з» — заповнюється у фоні, сторінка не чекає
         var costarSlot = $('<div class="actors-row actors-row--loading"><div class="actors-row__head"><div class="actors-row__title"></div></div><div class="actors-row__loading"></div></div>');
         costarSlot.find('.actors-row__title').text(t('actors_row_costars'));
@@ -4147,6 +4984,7 @@
       Lampa.Component.add('actors_stats', ActorStats);
       Lampa.Component.add('actors_filmography', Filmography);
       Lampa.Component.add('actors_common', CommonFilms);
+      Lampa.Component.add('actors_chrono', Chrono);
       addAction(function (p) {
         return {
           title: t('actors_stats'),
